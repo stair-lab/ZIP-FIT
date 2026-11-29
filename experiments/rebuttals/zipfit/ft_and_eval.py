@@ -179,7 +179,7 @@ def evaluate_model(model_path, output_file):
 def main():
     # Configuration
     model_id = "google/gemma-2-2b"
-    hf_token = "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"
+    hf_token = os.environ.get("HF_TOKEN", "")
     cache_dir = "/lfs/skampere1/0/eobbad/model_cache"
     output_dir = "/lfs/skampere1/0/eobbad/model_cache/"
     
