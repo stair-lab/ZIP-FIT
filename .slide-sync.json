@@ -1,0 +1,22 @@
+{
+  "decks": {
+    "slides/zipfit_phd_defense_style_11-29-2026/zipfit-slides-with-backup-11-29-2026.pptx": {
+      "derivatives": {
+        "slides/zipfit_phd_defense_style_11-29-2026/zipfit-slides-with-backup-11-29-2026.pptx.md": {
+          "bytes": 32791,
+          "kind": "md",
+          "sha256": "ed69ba699d2190339f1a14ddfbf25bfc3bcf58e8ebfa5592d0ab42fff0e9d666"
+        },
+        "slides/zipfit_phd_defense_style_11-29-2026/zipfit-slides-with-backup-11-29-2026.pptx.pdf": {
+          "bytes": 3202491,
+          "kind": "pdf",
+          "renderer": "LibreOffice 26.8.3.1 861effc5289d539f15c4c18d1ba8579ffd78728b",
+          "sha256": "61dc8ad128e50e816b1dc24a943f717a98e8b891e42664607d645b0055e5157e"
+        }
+      },
+      "source_sha256": "c5ac134c01012f10711d27a1aa6373936f61bf2a0e343e1bcf7cbecbce029066"
+    }
+  },
+  "generator": "sync_slide_decks.py",
+  "version": 1
+}
