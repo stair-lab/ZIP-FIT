@@ -164,23 +164,12 @@ cython_debug/
 # Python packaging metadata files (automatically generated)
 PKG-INFO
 SOURCES.txt
-
-*.pyc
-*.pyo
-*.pyd
 *.pyw
 *.pyz
-
 *.zip
 *.tar
 *.whl
-*.egg
 *.egg-info
 *.dist-info
 *.dist-info/*
-
-build/
-dist/
-*.pyc
-__pycache__/
 .DS_Store

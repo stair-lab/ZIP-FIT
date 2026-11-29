@@ -96,7 +96,7 @@ source_dataset = "/path/to/source.jsonl"
 target_dataset = "openai/openai_humaneval"
 
 def target_load_dataset_fn(dataset):
-    return load_dataset(dataset, split="test", trust_remote_code=True)
+    return load_dataset(dataset, split="test")
 
 def target_parse_example_fn(ex):
     return f"Problem description: {ex['prompt']} \nCanonical solution: {ex['canonical_solution']}"

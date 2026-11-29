@@ -81,7 +81,7 @@ ZIP-FIT/
 from zip_fit import ZIPFIT, compute_zipfit_alignment
 ```
 
-- `ZIPFIT(..., compression_algorithm="lz4", compress_level=None)` defaults `compress_level=None` per backend: `"gzip" -> 1`, `"lz4" -> 0`, `"zstd" -> 1`, `"brotli" -> None` (library default), `"lzma" -> None` (library default). Passing `compress_level=0` with `"gzip"` emits a `UserWarning` because Python's `gzip` level `0` disables compression (store mode).
+- `ZIPFIT(..., compression_algorithm="lz4", compress_level=None)` and `compute_zipfit_alignment(..., compression_algorithm="gzip", compress_level=None)` default `compress_level=None` per backend: `"gzip" -> 1`, `"lz4" -> 0`, `"zstd" -> 1`, `"brotli" -> None` (library default), `"lzma" -> None` (library default). Passing `compress_level=0` with `"gzip"` emits a `UserWarning` because Python's `gzip` level `0` disables compression (store mode).
 - `zstandard` (`"zstd"`) and `brotli` (`"brotli"`) are optional backends imported lazily only when requested (`pip install -e ".[compression]"`). Keep core `import zip_fit` free of heavy or optional imports.
 - Multiprocessing workers in `zip_fit/zipfit.py` are module-level functions so macOS `spawn` works even when `load_fn`/`parse_fn` are local closures.
 

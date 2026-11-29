@@ -263,3 +263,86 @@ def test_example2_demo_runs():
     assert scores["identical"] > scores["aligned"] > scores["misaligned"]
     assert scores["lz4_aligned"] > 0.0
     assert zipfit_module._DEFAULT_COMPRESS_LEVELS["gzip"] == 1
+
+
+def test_edge_cases_validation_and_pathlike(tmp_path):
+    jsonl_file = tmp_path / "pathlike.jsonl"
+    jsonl_file.write_text(json.dumps({"text": "hello"}) + "\n", encoding="utf-8")
+    zf = ZIPFIT(None, None, k=1)
+
+    # PathLike object works without AttributeError
+    assert zf.load_and_process_datasets(jsonl_file, None, None) == ["hello"]
+
+    # Non-path object without load_fn/parse_fn raises ValueError, not AttributeError
+    with pytest.raises(ValueError, match="Invalid input"):
+        zf.load_and_process_datasets(["hello"], None, None)
+
+    # Providing only one of load_fn / parse_fn raises ValueError instead of silently ignoring it
+    with pytest.raises(ValueError, match="Both load_fn and parse_fn"):
+        zf.load_and_process_datasets(str(jsonl_file), lambda p: ["x"], None)
+    with pytest.raises(ValueError, match="Both load_fn and parse_fn"):
+        zf.load_and_process_datasets(str(jsonl_file), None, lambda x: x)
+
+    # bool or out-of-range compress_level rejected cleanly
+    with pytest.raises(TypeError, match="compress_level must be an int"):
+        ZIPFIT(None, None, k=1, compression_algorithm="gzip", compress_level=False)
+    with pytest.raises(ValueError, match="gzip compress_level must be in 0..9"):
+        ZIPFIT(None, None, k=1, compression_algorithm="gzip", compress_level=10)
+
+
+def test_deterministic_tie_breaking_in_ranking():
+    zf = ZIPFIT(None, None, k=2, compression_algorithm="gzip")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        zf_tie = ZIPFIT(None, None, k=1, compression_algorithm="gzip", compress_level=0)
+    # Two distinct equal-length strings under store mode produce identical NCD against target
+    candidates = ["aaaa_first_candidate", "bbbb_equal_candidate"]
+    targets = ["target_reference_1", "target_reference_2", "target_reference_3"]
+    first_picks = [
+        zf_tie.rank_sequences_by_alignment(candidates, targets)[0][0] for _ in range(2)
+    ]
+    assert first_picks == ["aaaa_first_candidate", "aaaa_first_candidate"]
+
+    # Identical source entries receive bit-identical mean scores
+    dup_ranked = zf.rank_sequences_by_alignment(
+        [PYTHON_SAMPLE_B, PYTHON_SAMPLE_B], [PYTHON_SAMPLE_A, PROSE_SAMPLE]
+    )
+    assert dup_ranked[0][1] == dup_ranked[1][1]
+
+
+def test_setup_py_and_pyproject_parity():
+    import ast
+    from pathlib import Path
+    from setuptools import find_namespace_packages
+    from setuptools.config.pyprojecttoml import read_configuration
+
+    repo_root = Path(__file__).resolve().parent.parent
+    pyproject = read_configuration(str(repo_root / "pyproject.toml"))
+    project = pyproject["project"]
+
+    setup_tree = ast.parse((repo_root / "setup.py").read_text(encoding="utf-8"))
+    setup_call = next(
+        node
+        for node in ast.walk(setup_tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "setup"
+    )
+    setup_kwargs = {kw.arg: kw.value for kw in setup_call.keywords if kw.arg}
+
+    assert ast.literal_eval(setup_kwargs["version"]) == project["version"]
+    assert ast.literal_eval(setup_kwargs["install_requires"]) == project["dependencies"]
+    assert (
+        ast.literal_eval(setup_kwargs["extras_require"])
+        == project["optional-dependencies"]
+    )
+    assert ast.literal_eval(setup_kwargs["classifiers"]) == project["classifiers"]
+    assert ast.literal_eval(setup_kwargs["project_urls"]) == project["urls"]
+
+    assert set(pyproject["tool"]["setuptools"]["packages"]) == set(
+        find_namespace_packages(
+            where=str(repo_root),
+            include=["zip_fit*"],
+            exclude=["*.tests", "*.tests.*", "tests", "tests.*"],
+        )
+    )

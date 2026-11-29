@@ -2,10 +2,12 @@
 
 from collections import defaultdict
 import gzip
+import importlib
 import json
 import lzma
 from multiprocessing import Pool, cpu_count
-from typing import Any, Callable, Dict, List, Optional, Tuple
+import os
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 import warnings
 
 import lz4.frame
@@ -19,30 +21,40 @@ _DEFAULT_COMPRESS_LEVELS: Dict[str, Optional[int]] = {
     "brotli": None,
     "lzma": None,
 }
+_OPTIONAL_MODULES: Dict[str, str] = {
+    "zstd": "zstandard",
+    "brotli": "brotli",
+}
 
 
-def _import_zstd():
+def _import_optional(module_name: str, algorithm: str) -> Any:
     try:
-        import zstandard as zstd
-
-        return zstd
+        return importlib.import_module(module_name)
     except ImportError as exc:
         raise ImportError(
-            "zstandard is required for compression_algorithm='zstd'. "
+            f"{module_name} is required for compression_algorithm='{algorithm}'. "
             "Install it with `pip install zip-fit[compression]`."
         ) from exc
 
 
-def _import_brotli():
-    try:
-        import brotli
+def _compress_brotli(encoded: bytes, level: Optional[int]) -> bytes:
+    brotli = _import_optional("brotli", "brotli")
+    return brotli.compress(encoded) if level is None else brotli.compress(encoded, quality=level)
 
-        return brotli
-    except ImportError as exc:
-        raise ImportError(
-            "brotli is required for compression_algorithm='brotli'. "
-            "Install it with `pip install zip-fit[compression]`."
-        ) from exc
+
+def _compress_lzma(encoded: bytes, level: Optional[int]) -> bytes:
+    return lzma.compress(encoded) if level is None else lzma.compress(encoded, preset=level)
+
+
+_COMPRESSORS: Dict[str, Callable[[bytes, Optional[int]], bytes]] = {
+    "gzip": lambda encoded, level: gzip.compress(encoded, compresslevel=level),
+    "lz4": lambda encoded, level: lz4.frame.compress(encoded, compression_level=level),
+    "zstd": lambda encoded, level: _import_optional("zstandard", "zstd")
+    .ZstdCompressor(level=level)
+    .compress(encoded),
+    "brotli": _compress_brotli,
+    "lzma": _compress_lzma,
+}
 
 
 def _resolve_compress_level(
@@ -50,49 +62,43 @@ def _resolve_compress_level(
 ) -> Optional[int]:
     if compression_algorithm not in SUPPORTED_ALGORITHMS:
         raise ValueError(f"Unsupported compression algorithm: {compression_algorithm}")
+    if compression_algorithm in _OPTIONAL_MODULES:
+        _import_optional(_OPTIONAL_MODULES[compression_algorithm], compression_algorithm)
     if compress_level is None:
         return _DEFAULT_COMPRESS_LEVELS[compression_algorithm]
-    if compression_algorithm == "gzip" and compress_level == 0:
-        warnings.warn(
-            "gzip compress_level=0 disables compression (store mode); "
-            "use compress_level>=1 (default 1) for meaningful alignment scores.",
-            UserWarning,
-            stacklevel=3,
+    if isinstance(compress_level, bool) or not isinstance(compress_level, int):
+        raise TypeError(
+            f"compress_level must be an int or None, got {type(compress_level).__name__}"
         )
+    if compression_algorithm == "gzip":
+        if not 0 <= compress_level <= 9:
+            raise ValueError(f"gzip compress_level must be in 0..9, got {compress_level}")
+        if compress_level == 0:
+            warnings.warn(
+                "gzip compress_level=0 disables compression (store mode); "
+                "use compress_level>=1 (default 1) for meaningful alignment scores.",
+                UserWarning,
+                stacklevel=3,
+            )
     return compress_level
 
 
 def _compress_bytes(
     data: str, compression_algorithm: str, compress_level: Optional[int]
 ) -> int:
-    encoded = data.encode("utf-8")
-    if compression_algorithm == "gzip":
-        level = 1 if compress_level is None else compress_level
-        return len(gzip.compress(encoded, compresslevel=level))
-    if compression_algorithm == "lz4":
-        level = 0 if compress_level is None else compress_level
-        return len(lz4.frame.compress(encoded, compression_level=level))
-    if compression_algorithm == "zstd":
-        zstd = _import_zstd()
-        level = 1 if compress_level is None else compress_level
-        return len(zstd.ZstdCompressor(level=level).compress(encoded))
-    if compression_algorithm == "brotli":
-        brotli = _import_brotli()
-        if compress_level is None:
-            return len(brotli.compress(encoded))
-        return len(brotli.compress(encoded, quality=compress_level))
-    if compression_algorithm == "lzma":
-        if compress_level is None:
-            return len(lzma.compress(encoded))
-        return len(lzma.compress(encoded, preset=compress_level))
-    raise ValueError(f"Unsupported compression algorithm: {compression_algorithm}")
+    compressor = _COMPRESSORS.get(compression_algorithm)
+    if compressor is None:
+        raise ValueError(f"Unsupported compression algorithm: {compression_algorithm}")
+    level = (
+        _DEFAULT_COMPRESS_LEVELS[compression_algorithm]
+        if compress_level is None
+        else compress_level
+    )
+    return len(compressor(data.encode("utf-8"), level))
 
 
-def _ncd(c1: int, c2: int, c12: int) -> float:
-    denom = max(c1, c2)
-    if denom == 0:
-        return 0.0
-    return (c12 - min(c1, c2)) / denom
+def _pool_chunksize(total_items: int, num_workers: int, max_chunk: int = 2000) -> int:
+    return max(1, min(max_chunk, total_items // max(1, num_workers * 4)))
 
 
 def _compress_worker(args: Tuple[str, str, Optional[int]]) -> int:
@@ -105,7 +111,7 @@ def _similarity_worker(
 ) -> Tuple[int, float]:
     s1, s2, c1, c2, source_idx, compression_algorithm, compress_level = args
     c12 = _compress_bytes(s1 + s2, compression_algorithm, compress_level)
-    return (source_idx, 1.0 - _ncd(c1, c2, c12))
+    return (source_idx, 1.0 - ZIPFIT.normalized_compression_distance(c1, c2, c12))
 
 
 class ZIPFIT:
@@ -145,16 +151,14 @@ class ZIPFIT:
             compression_algorithm, compress_level
         )
 
-    def load_jsonl(self, file_path: str) -> List[str]:
+    def load_jsonl(self, file_path: Union[str, os.PathLike]) -> List[str]:
         """Load text strings from a JSONL file expecting a ``'text'`` key per line."""
         data: List[str] = []
         try:
             with open(file_path, "r", encoding="utf-8") as f:
                 for line in f:
-                    if not line.strip():
-                        continue
-                    item = json.loads(line)
-                    data.append(item["text"])
+                    if line.strip():
+                        data.append(json.loads(line)["text"])
         except FileNotFoundError:
             print(f"Error: The file {file_path} was not found.")
         except json.JSONDecodeError:
@@ -163,16 +167,21 @@ class ZIPFIT:
 
     def load_and_process_datasets(
         self,
-        file_path: Optional[str],
+        file_path: Any,
         load_fn: Optional[Callable],
         parse_fn: Optional[Callable],
     ) -> List[str]:
         """Load and parse a dataset using custom callables or a ``.jsonl`` path."""
-        if load_fn and parse_fn:
-            raw_data = load_fn(file_path)
-            return [parse_fn(ex) for ex in raw_data]
-        if file_path and file_path.endswith(".jsonl"):
-            return self.load_jsonl(file_path)
+        if (load_fn is None) != (parse_fn is None):
+            raise ValueError(
+                "Invalid input: Both load_fn and parse_fn must be provided together."
+            )
+        if load_fn is not None and parse_fn is not None:
+            return [parse_fn(ex) for ex in load_fn(file_path)]
+        if isinstance(file_path, (str, os.PathLike)):
+            path_str = os.fspath(file_path)
+            if isinstance(path_str, str) and path_str.endswith(".jsonl"):
+                return self.load_jsonl(path_str)
         raise ValueError(
             "Invalid input: Provide a JSONL file path or valid loading/parsing functions."
         )
@@ -185,19 +194,23 @@ class ZIPFIT:
         compressed_size = _compress_bytes(
             data, self.compression_algorithm, self.compress_level
         )
+        if self.cache_size <= 0:
+            return compressed_size
 
-        if self.cache_size > 0:
-            if len(self.compress_cache) >= self.cache_size:
-                evict_count = max(1, self.cache_size // 2)
-                for key in list(self.compress_cache.keys())[:evict_count]:
-                    del self.compress_cache[key]
-            self.compress_cache[data] = compressed_size
-
+        if len(self.compress_cache) >= self.cache_size:
+            evict_count = max(1, self.cache_size // 2)
+            for key in list(self.compress_cache)[:evict_count]:
+                del self.compress_cache[key]
+        self.compress_cache[data] = compressed_size
         return compressed_size
 
-    def normalized_compression_distance(self, c1: int, c2: int, c12: int) -> float:
+    @staticmethod
+    def normalized_compression_distance(c1: int, c2: int, c12: int) -> float:
         """Compute Normalized Compression Distance from compressed lengths."""
-        return _ncd(c1, c2, c12)
+        denom = max(c1, c2)
+        if denom == 0:
+            return 0.0
+        return (c12 - min(c1, c2)) / denom
 
     def similarity(self, args: Tuple[str, str, int, int, int]) -> Tuple[int, float]:
         """Return ``(source_idx, 1 - NCD)`` for a single source/target pair."""
@@ -209,11 +222,13 @@ class ZIPFIT:
         """Precompute compressed byte sizes for a list of strings in parallel."""
         if not data:
             return []
+        num_workers = cpu_count()
+        chunksize = _pool_chunksize(len(data), num_workers)
         worker_args = [
             (text, self.compression_algorithm, self.compress_level) for text in data
         ]
-        with Pool(cpu_count()) as pool:
-            return pool.map(_compress_worker, worker_args, chunksize=2000)
+        with Pool(num_workers) as pool:
+            return pool.map(_compress_worker, worker_args, chunksize=chunksize)
 
     def rank_sequences_by_alignment(
         self, source_data: List[str], target_data: List[str]
@@ -227,7 +242,11 @@ class ZIPFIT:
         target_compressed = self.precompute_gzip_sizes(target_data)
 
         print("Computing similarities...")
-        args_list = [
+        num_workers = cpu_count()
+        chunksize = _pool_chunksize(
+            len(source_data) * len(target_data), num_workers
+        )
+        args_iter = (
             (
                 seq,
                 ref,
@@ -239,18 +258,18 @@ class ZIPFIT:
             )
             for i, seq in enumerate(source_data)
             for j, ref in enumerate(target_data)
-        ]
+        )
 
         similarities_by_source: Dict[int, List[float]] = defaultdict(list)
-        with Pool(cpu_count()) as pool:
-            for source_idx, similarity in pool.imap_unordered(
-                _similarity_worker, args_list, chunksize=2000
+        with Pool(num_workers) as pool:
+            for source_idx, similarity in pool.imap(
+                _similarity_worker, args_iter, chunksize=chunksize
             ):
                 similarities_by_source[source_idx].append(similarity)
 
         avg_similarities = [
-            (source_data[idx], float(np.mean(scores)))
-            for idx, scores in similarities_by_source.items()
+            (source_data[idx], float(np.mean(similarities_by_source[idx])))
+            for idx in range(len(source_data))
         ]
         return sorted(avg_similarities, key=lambda x: x[1], reverse=True)[: self.k]
 
@@ -265,16 +284,14 @@ class ZIPFIT:
         compressed_b = [self.compress(text) for text in texts_b]
 
         total_alignment = 0.0
-        count = 0
         for i, text_a in enumerate(texts_a):
             for j, text_b in enumerate(texts_b):
                 _, similarity = self.similarity(
                     (text_a, text_b, compressed_a[i], compressed_b[j], i)
                 )
                 total_alignment += similarity
-                count += 1
 
-        return total_alignment / count if count > 0 else 0.0
+        return total_alignment / (len(texts_a) * len(texts_b))
 
     def run(self) -> None:
         """Load datasets, rank sequences by alignment, and write top-k to ``output_file``."""

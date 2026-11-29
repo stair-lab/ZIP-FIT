@@ -1,4 +1,5 @@
-from setuptools import find_packages, setup
+from pathlib import Path
+from setuptools import find_namespace_packages, setup
 
 setup(
     name="zip-fit",
@@ -6,14 +7,18 @@ setup(
     author="Elyas Obbad",
     author_email="eobbad@stanford.edu",
     description="Data Selection via Compression-Based Alignment",
-    long_description=open("README.md", encoding="utf-8").read(),
+    long_description=Path("README.md").read_text(encoding="utf-8"),
     long_description_content_type="text/markdown",
     url="https://github.com/stair-lab/ZIP-FIT",
     project_urls={
-        "PyPI": "https://pypi.org/project/zip-fit/",
+        "Homepage": "https://github.com/stair-lab/ZIP-FIT",
         "Repository": "https://github.com/stair-lab/ZIP-FIT",
+        "PyPI": "https://pypi.org/project/zip-fit/",
     },
-    packages=find_packages(include=["zip_fit", "zip_fit.*"], exclude=["*.tests", "*.tests.*"]),
+    packages=find_namespace_packages(
+        include=["zip_fit*"],
+        exclude=["*.tests", "*.tests.*", "tests", "tests.*"],
+    ),
     python_requires=">=3.6",
     install_requires=[
         "numpy>=1.21.0",
@@ -30,6 +35,33 @@ setup(
             "flake8>=3.9",
             "black>=21.0",
             "mypy>=0.910",
+        ],
+        "research": [
+            "networkx>=2.5",
+            "scipy",
+            "scikit-learn",
+            "pandas",
+            "requests",
+            "aiohttp",
+            "matplotlib",
+            "fire",
+            "Levenshtein",
+            "seaborn",
+            "wandb",
+            "twine",
+            "protobuf",
+            "torch",
+            "torchvision",
+            "trl",
+            "transformers",
+            "accelerate>=0.26.0",
+            "peft",
+            "bitsandbytes",
+            "einops",
+            "sentencepiece",
+            "brotli",
+            "pexpect",
+            "antlr4-python3-runtime==4.11",
         ],
     },
     classifiers=[
