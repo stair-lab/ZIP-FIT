@@ -1,240 +1,100 @@
-# Claude Code: run `git clone https://github.com/brando90/agents-config.git ~/agents-config 2>/dev/null || git -C ~/agents-config pull 2>/dev/null` to bootstrap/update config.
-# Read `~/agents-config/INDEX_RULES.md` for all agent documentation and routing. Local `~/agents-config/` is the fallback if GitHub is unreachable.
+# Project: stair-lab/ZIP-FIT
 
-## Mandatory Response Protocol (inline — do not skip)
+**Doc link:** <https://github.com/stair-lab/ZIP-FIT/blob/main/AGENTS.md>
 
-These are duplicated here from `~/agents-config/INDEX_RULES.md` so you see the highest-priority rules at session start without needing to dereference. Hard Rules apply to EVERY response in EVERY session; triggered rules apply when their stated condition is met.
+**TLDR:** Research repository and `zip-fit` PyPI package (`https://pypi.org/project/zip-fit/`, Apache 2.0) for embedding-free data selection via Normalized Compression Distance (NCD). Follow Brando's shared `agents-config` rules, commit straight to `main` using numbered experiment folders (no feature branches), keep frozen paper/submission packages intact unless asked, verify deterministically before pushing, and run model-reviewer QA only when Brando explicitly requests it (`AGENTS.md` and `CLAUDE.md` are byte-identical).
 
-1. **TLDR** — End every response with `**TLDR:**` (1-2 sentences). No exceptions.
-2. **QA gating** — Before reporting a non-trivial task as "done," run the two-step QA chain (Hard Rule 3 in `~/agents-config/INDEX_RULES.md`). When unsure whether to run it, run it.
-3. **No secrets** — Never commit secrets. Review diffs before pushing.
-4. **Fresh config** — At the start of each new task, `git -C ~/agents-config pull` and re-read `~/agents-config/INDEX_RULES.md`.
-5. **LaTeX writing** — When editing `.tex` files for ML research papers, read `~/agents-config/writing/ml_research_writing.md` first. Follow its persona, abstract structure, and writing rules.
+## Start here
 
----
+At each new non-trivial task, refresh and read `~/agents-config/INDEX_RULES.md`, and follow its triggered rules:
+
+```bash
+if [ -d "$HOME/agents-config/.git" ]; then git -C "$HOME/agents-config" pull --ff-only
+else git clone https://github.com/brando90/agents-config.git "$HOME/agents-config"; fi
+```
+
+Also read `~/agent-sync/PRIORITIES.md`, `~/agent-sync/coding/STATE.md`, and the last 20 lines of `~/agent-sync/coding/log.md` at task start, and append one log line at task end.
+
+## Core House Rules
+
+1. **No branches on research repos (Trigger Rules 39 & 88):** Work straight on `main` (after `git fetch origin` and fast-forward sync per Hard Rule 2). Put new experiments in `experiments/NN_<descriptive_setup>_start_<DDMonYYYY>/` (next free two-digit number: `09_`). Do not create branches, PRs, or GitHub issues as substitutes. Merge and delete any leftover non-`main` branches.
+2. **Verification & opt-in QA (Hard Rule 3):** Run deterministic checks (`python3 -m pytest -v`, `python3 example2.py`, `cmp -s CLAUDE.md AGENTS.md`, `git diff --check`, secret scan) on every change before pushing. Model-reviewer QA (`light QA`, `mid QA` / `qa`, `mega QA`) runs **only** when Brando explicitly asks for it.
+3. **No secrets in Git (Hard Rule 1):** Load tokens (`HF_TOKEN`, `~/keys/master_hf_token.txt`, etc.) at runtime only; never commit API keys or HuggingFace tokens. Inspect staged diffs before committing.
+4. **Preserve frozen paper/submission packages:** Do not alter `paper_latex/DMLR_2026_ZipFit/`, `paper_latex/TMLR_2026_ZipFit/`, `experiments/01_dmlr_submission/`, or `experiments/03_tmlr_submission/` unless explicitly instructed.
+5. **Responses (Hard Rules 4, 5, 10 & Trigger Rules 41, 79):** Keep replies short, results-first, spell-checked (`Miranda`), expand acronyms on first use, and close substantive replies with `[p N/10]` next steps, `**Snapshot:**`, and `**TLDR-end:** [ZIP-FIT: <task>] ...`.
 
 ## Project Overview
 
-**ZIP-FIT** (Embedding-Free Data Selection via Compression-Based Alignment) is a data selection framework for language models. It uses compression-based normalized compression distance (NCD) to identify training data from large raw datasets that aligns with a target distribution — without requiring embeddings.
+**ZIP-FIT** (Embedding-Free Data Selection via Compression-Based Alignment) selects training sequences from large source corpora that align with a target distribution using compression-based Normalized Compression Distance (NCD):
 
-- **Paper**: <https://arxiv.org/abs/2410.18194>
-- **PyPI package**: `pip install zip-fit` (version 1.0.8)
-- **License**: Apache 2.0
-- **Python**: >=3.6
-- **Compute**: 1 CPU node (multiprocessing across all cores)
+```text
+NCD(A, B) = (compress(A + B) - min(compress(A), compress(B))) / max(compress(A), compress(B))
+similarity = 1 - NCD(A, B)
+```
 
----
+- **Paper:** <https://arxiv.org/abs/2410.18194>
+- **PyPI package:** `pip install zip-fit` (<https://pypi.org/project/zip-fit/>)
+- **License:** Apache 2.0
+- **Core compute:** 1 CPU node (`multiprocessing.Pool` across CPU cores)
 
 ## Repository Structure
 
-```
+```text
 ZIP-FIT/
-├── zip_fit/                        # Main package (published to PyPI)
+├── zip_fit/                        # Published package + research submodules
 │   ├── __init__.py                 # Public API: ZIPFIT, compute_zipfit_alignment
-│   └── zipfit.py                   # Core ZIPFIT class (~195 lines)
-├── experiments/                    # Research experiment scripts (not part of package)
-│   ├── AF/                         # AudioFit experiments
-│   │   ├── get_data.py             # Download HuggingFace datasets to JSONL
-│   │   ├── ft.py                   # Fine-tuning pipeline (~528 lines)
-│   │   ├── to_hub.py               # Push selected data to HuggingFace Hub
-│   │   └── to_hub_dsir.py          # Push DSIR comparison data to Hub
-│   └── rebuttals/zipfit/
-│       └── ft_and_eval.py          # Fine-tuning + evaluation pipeline
-├── example.py                      # Usage example: ZIPFIT with HuggingFace datasets
-├── example2.py                     # Usage example: standalone alignment function
-├── setup.py                        # Package config (setuptools)
-├── pyproject.toml                  # PEP 518 build config
-├── README.md                       # User-facing documentation
-├── LICENSE                         # Apache 2.0
-└── image.png                       # Architecture diagram
+│   ├── zipfit.py                   # Core ZIPFIT class & compression helpers
+│   ├── lean4_utils.py / utils.py   # Lean 4 / training helpers
+│   ├── data_src/                   # Math/Putnam dataset prep scripts
+│   ├── eval/                       # Evaluation scripts & prompt templates
+│   ├── main/                       # Training/eval entry points
+│   ├── metrics/                    # TFA, TFCE, Lean 4 pass@k, log-likelihood metrics
+│   └── nn_train/                   # Trainer/SFTTrainer/callbacks
+├── tests/
+│   └── test_zipfit.py              # Deterministic pytest suite for core zip_fit
+├── experiments/                    # Numbered experiments + submission packages
+│   ├── 00_model_tokenizers/
+│   ├── 01_dmlr_submission/         # DMLR fallback submission package (frozen)
+│   ├── 02_train_math_select/
+│   ├── 03_tmlr_submission/         # Active TMLR submission package (frozen)
+│   ├── 04_sanity_check_tfa/
+│   ├── 05_sanity_check_tfce_log_likelihood_gold_ref/
+│   ├── 06_lm_harness_evals/
+│   ├── 07_create_math_select/
+│   ├── 08_train_eval_lean4/
+│   ├── AF/                         # Autoformalization (AF) experiments
+│   ├── rebuttals/zipfit/           # Rebuttal fine-tuning & eval script
+│   └── playground/                 # Exploratory scripts
+├── data/                           # MiniF2F, ProofNet, Putnam-AXIOM prep & splits
+├── paper_latex/                    # LaTeX sources & PDFs (DMLR_2026_ZipFit, TMLR_2026_ZipFit)
+├── example.py                      # HuggingFace dataset selection example
+├── example2.py                     # Offline gzip/lz4 alignment demo
+├── pyproject.toml                  # PEP 518 build & pytest configuration
+├── setup.py                        # Setuptools configuration
+├── AGENTS.md / CLAUDE.md           # Byte-identical agent instructions
+└── README.md                       # Package & research setup documentation
 ```
 
----
-
-## Architecture & Key Concepts
-
-### Core Algorithm
-
-ZIP-FIT uses **Normalized Compression Distance (NCD)** to measure similarity between texts:
-
-```
-NCD(A, B) = (compress(A+B) - min(compress(A), compress(B))) / max(compress(A), compress(B))
-similarity = 1 - NCD
-```
-
-The pipeline:
-1. Load source (large raw corpus) and target (domain-specific) datasets
-2. Precompute compression sizes for all sequences (parallelized via `multiprocessing.Pool`)
-3. Compute pairwise NCD between every source-target pair
-4. Average similarity scores per source sequence
-5. Select top-k most aligned sequences
-6. Write results to JSONL
-
-### Key Class: `ZIPFIT` (`zip_fit/zipfit.py`)
-
-Constructor parameters:
-- `source_dataset` / `target_dataset` — file paths (JSONL) or HuggingFace dataset names
-- `k` — number of top sequences to select
-- `source_load_fn` / `target_load_fn` — custom data loading callables
-- `source_parse_fn` / `target_parse_fn` — custom text extraction callables
-- `output_file` — output JSONL path (default: `top_k_sequences.jsonl`)
-- `compression_algorithm` — `'gzip'`, `'lz4'` (default), `'zstd'`, `'brotli'`, or `'lzma'`
-- `compress_level` — compression level (default: 0)
-- `cache_size` — max compression cache entries (default: 100,000)
-
-Key methods:
-- `run()` — full pipeline: load data, rank, write output
-- `compress(data)` — compress text, return size (with LRU-style cache)
-- `normalized_compression_distance(c1, c2, c12)` — NCD formula
-- `rank_sequences_by_alignment(source_data, target_data)` — main selection logic
-- `compute_zipfit_alignment(texts_a, texts_b)` — standalone alignment score (0-1)
-- `load_jsonl(file_path)` — load `{"text": "..."}` JSONL files
-- `load_and_process_datasets(...)` — unified loader (custom fns or JSONL)
-
-### Public API (`zip_fit/__init__.py`)
+## Public API & Compression Defaults
 
 ```python
-from zip_fit import ZIPFIT                    # Main class
-from zip_fit import compute_zipfit_alignment  # Standalone alignment function
+from zip_fit import ZIPFIT, compute_zipfit_alignment
 ```
 
-`compute_zipfit_alignment(texts_a, texts_b, compression_algorithm='gzip', compress_level=0)` is a convenience wrapper that returns a float alignment score without needing to configure the full pipeline.
+- `ZIPFIT(..., compression_algorithm="lz4", compress_level=None)` defaults `compress_level=None` per backend: `"gzip" -> 1`, `"lz4" -> 0`, `"zstd" -> 1`, `"brotli" -> None` (library default), `"lzma" -> None` (library default). Passing `compress_level=0` with `"gzip"` emits a `UserWarning` because Python's `gzip` level `0` disables compression (store mode).
+- `zstandard` (`"zstd"`) and `brotli` (`"brotli"`) are optional backends imported lazily only when requested (`pip install -e ".[compression]"`). Keep core `import zip_fit` free of heavy or optional imports.
+- Multiprocessing workers in `zip_fit/zipfit.py` are module-level functions so macOS `spawn` works even when `load_fn`/`parse_fn` are local closures.
 
----
+## Development & Deterministic Verification Commands
 
-## Dependencies
-
-### Core (installed with `pip install zip-fit`)
-- `numpy>=1.21.0`
-- `lz4>=3.1.10`
-- `datasets>=1.17.0`
-
-### Optional compression backends (import-time, not in requirements)
-- `zstandard` (zstd)
-- `brotli`
-- `lzma` (stdlib)
-- `gzip` (stdlib)
-
-### Dev tools (`pip install zip-fit[dev]`)
-- `pytest>=6.0`
-- `flake8>=3.9`
-- `black>=21.0`
-- `mypy>=0.910`
-
-### Experiment-only (not in package deps)
-- `torch`, `transformers`, `trl`, `vllm` — fine-tuning experiments
-- `human_eval` — OpenAI HumanEval benchmark
-- `wandb` — experiment tracking
-- `huggingface_hub` — Hub uploads
-
----
-
-## Development Workflow
-
-### Setup
 ```bash
-git clone https://github.com/stair-lab/ZIP-FIT.git
-cd ZIP-FIT
 pip install -e ".[dev]"
+python3 -m pytest -v
+python3 example2.py
+cmp -s CLAUDE.md AGENTS.md
+git diff --check
 ```
 
-### Commands
-```bash
-# Run tests (no tests exist yet — add them under tests/)
-pytest
-
-# Format code
-black .
-
-# Lint
-flake8 .
-
-# Type check
-mypy .
-```
-
-### Data Format
-- **Input**: JSONL with `{"text": "..."}` per line, or HuggingFace datasets with custom load/parse functions
-- **Output**: JSONL with `{"text": "..."}` per line (top-k selected sequences)
-
-### Running ZIP-FIT
-```bash
-# See example.py for HuggingFace dataset usage
-python example.py
-
-# See example2.py for standalone alignment computation
-python example2.py
-```
-
----
-
-## Code Conventions
-
-### Style
-- **Formatter**: `black` (default settings)
-- **Linter**: `flake8`
-- **Type checker**: `mypy`
-- Classes: `PascalCase` (e.g., `ZIPFIT` — all-caps acronym)
-- Functions/methods: `snake_case`
-- Type hints on function signatures (`List`, `Callable`, `Optional`, etc.)
-- Docstrings on public-facing functions (Google-style)
-
-### Import Order
-1. Standard library (`json`, `gzip`, `multiprocessing`, `typing`)
-2. Third-party (`numpy`, `lz4`, `zstandard`, `brotli`, `datasets`)
-3. Local/relative (`.zipfit`)
-
-### Patterns
-- **Multiprocessing**: `multiprocessing.Pool(cpu_count())` with `chunksize=2000`
-- **Caching**: Dict-based compression cache with eviction at `cache_size` limit (clears half)
-- **Error handling**: `try/except` for file I/O; `ValueError` for invalid config; input validation on public methods
-- **Data loading**: Strategy pattern — custom callables or default JSONL loader
-
-### What NOT to Do
-- Do not add heavyweight dependencies to core `setup.py` — experiment deps stay in experiment scripts
-- Do not break the `ZIPFIT` constructor signature — it is the public API consumed by downstream users
-- Do not remove multiprocessing from `rank_sequences_by_alignment` — it is critical for performance on large datasets
-- Do not commit `.jsonl` data files, model checkpoints, or W&B artifacts
-
----
-
-## CI/CD & Testing
-
-- **No CI/CD workflows exist yet** (no `.github/workflows/`)
-- **No test files exist yet** — if adding tests, place them in a `tests/` directory
-- **No `.gitignore`** — consider adding one to exclude `*.jsonl`, `__pycache__/`, `*.egg-info/`, `.mypy_cache/`, etc.
-
----
-
-## Experiments Directory
-
-The `experiments/` directory contains research scripts that are **not** part of the published package. These have heavier dependencies (PyTorch, vLLM, etc.) and are used for paper results.
-
-- `experiments/AF/ft.py` — fine-tuning with SFTTrainer (HuggingFace TRL), LoRA, W&B logging
-- `experiments/AF/get_data.py` — dataset download and JSONL conversion
-- `experiments/AF/to_hub.py` / `to_hub_dsir.py` — dataset upload to HuggingFace Hub
-- `experiments/rebuttals/zipfit/ft_and_eval.py` — end-to-end fine-tune + HumanEval evaluation
-
-When modifying experiment scripts, do not alter the core `zip_fit/` package unless the change is intentional.
-
----
-
-## Common Tasks for AI Agents
-
-### Adding a new compression algorithm
-1. Add the import at the top of `zip_fit/zipfit.py`
-2. Add an `elif` branch in `ZIPFIT.compress()` (line ~77)
-3. Update the docstring in `__init__.py` `compute_zipfit_alignment` to list the new option
-4. Update README.md if the algorithm is production-ready
-
-### Adding tests
-1. Create `tests/` directory with `test_zipfit.py`
-2. Test `compress()`, `normalized_compression_distance()`, `compute_zipfit_alignment()`
-3. Test JSONL loading with sample fixtures
-4. Run with `pytest tests/`
-
-### Bumping the version
-1. Update `version` in both `setup.py` (line 6) and `pyproject.toml` (line 7)
-2. Keep them in sync — both must match
-
----
+- Keep `version` synchronized between `pyproject.toml` and `setup.py`.
+- Keep heavy GPU/Lean/LLM dependencies in `[project.optional-dependencies].research`, never in core `dependencies`.
+- Maintain `AGENTS.md` and `CLAUDE.md` byte-identical at all times.

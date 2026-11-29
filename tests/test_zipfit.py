@@ -1,0 +1,265 @@
+import importlib
+import json
+import sys
+import warnings
+
+import pytest
+
+import example2
+import zip_fit.zipfit as zipfit_module
+from zip_fit import ZIPFIT, compute_zipfit_alignment
+
+
+PYTHON_SAMPLE_A = (
+    "def merge_sort(items):\n"
+    "    if len(items) <= 1:\n"
+    "        return items\n"
+    "    mid = len(items) // 2\n"
+    "    left = merge_sort(items[:mid])\n"
+    "    right = merge_sort(items[mid:])\n"
+    "    return left + right\n"
+)
+
+PYTHON_SAMPLE_B = (
+    "def quick_sort(items):\n"
+    "    if len(items) <= 1:\n"
+    "        return items\n"
+    "    pivot = items[len(items) // 2]\n"
+    "    left = [x for x in items if x < pivot]\n"
+    "    mid = [x for x in items if x == pivot]\n"
+    "    right = [x for x in items if x > pivot]\n"
+    "    return quick_sort(left) + mid + quick_sort(right)\n"
+)
+
+PROSE_SAMPLE = (
+    "The Mediterranean coastline features rocky cliffs, olive groves, and warm "
+    "summer breezes blowing gently across ancient harbor towns at sunset."
+)
+
+
+def test_gzip_default_alignment_ordering():
+    identical = compute_zipfit_alignment(
+        [PYTHON_SAMPLE_A], [PYTHON_SAMPLE_A], compression_algorithm="gzip"
+    )
+    aligned = compute_zipfit_alignment(
+        [PYTHON_SAMPLE_B], [PYTHON_SAMPLE_A], compression_algorithm="gzip"
+    )
+    misaligned = compute_zipfit_alignment(
+        [PROSE_SAMPLE], [PYTHON_SAMPLE_A], compression_algorithm="gzip"
+    )
+    assert identical > aligned > misaligned
+    assert 0.0 < misaligned < 1.0
+    assert 0.0 < identical <= 1.0
+
+
+def test_gzip_explicit_levels_and_level_zero_warning():
+    with pytest.warns(UserWarning, match="compress_level=0 disables compression"):
+        compute_zipfit_alignment(
+            [PYTHON_SAMPLE_A],
+            [PYTHON_SAMPLE_B],
+            compression_algorithm="gzip",
+            compress_level=0,
+        )
+
+    for level in (1, 6):
+        aligned = compute_zipfit_alignment(
+            [PYTHON_SAMPLE_B],
+            [PYTHON_SAMPLE_A],
+            compression_algorithm="gzip",
+            compress_level=level,
+        )
+        misaligned = compute_zipfit_alignment(
+            [PROSE_SAMPLE],
+            [PYTHON_SAMPLE_A],
+            compression_algorithm="gzip",
+            compress_level=level,
+        )
+        assert aligned > misaligned
+
+
+def test_empty_inputs_return_zero():
+    assert compute_zipfit_alignment([], [PYTHON_SAMPLE_A]) == 0.0
+    assert compute_zipfit_alignment([PYTHON_SAMPLE_A], []) == 0.0
+    assert compute_zipfit_alignment([], []) == 0.0
+
+
+@pytest.mark.parametrize("algorithm", ["lz4", "lzma"])
+def test_builtin_and_core_algorithms(algorithm):
+    identical = compute_zipfit_alignment(
+        [PYTHON_SAMPLE_A], [PYTHON_SAMPLE_A], compression_algorithm=algorithm
+    )
+    aligned = compute_zipfit_alignment(
+        [PYTHON_SAMPLE_B], [PYTHON_SAMPLE_A], compression_algorithm=algorithm
+    )
+    misaligned = compute_zipfit_alignment(
+        [PROSE_SAMPLE], [PYTHON_SAMPLE_A], compression_algorithm=algorithm
+    )
+    assert identical > aligned > misaligned
+
+
+def test_optional_brotli_if_installed():
+    try:
+        importlib.import_module("brotli")
+    except ImportError:
+        pytest.skip("brotli not installed or incompatible in this environment")
+    aligned = compute_zipfit_alignment(
+        [PYTHON_SAMPLE_B], [PYTHON_SAMPLE_A], compression_algorithm="brotli"
+    )
+    misaligned = compute_zipfit_alignment(
+        [PROSE_SAMPLE], [PYTHON_SAMPLE_A], compression_algorithm="brotli"
+    )
+    assert aligned > misaligned
+
+
+def test_optional_zstd_if_installed():
+    try:
+        importlib.import_module("zstandard")
+    except ImportError:
+        pytest.skip("zstandard not installed or incompatible in this environment")
+    aligned = compute_zipfit_alignment(
+        [PYTHON_SAMPLE_B], [PYTHON_SAMPLE_A], compression_algorithm="zstd"
+    )
+    misaligned = compute_zipfit_alignment(
+        [PROSE_SAMPLE], [PYTHON_SAMPLE_A], compression_algorithm="zstd"
+    )
+    assert aligned > misaligned
+
+
+def test_unsupported_algorithm_raises_value_error():
+    with pytest.raises(ValueError, match="Unsupported compression algorithm"):
+        ZIPFIT(None, None, k=1, compression_algorithm="unknown_algo")
+
+
+def test_missing_optional_backend_raises_clear_importerror(monkeypatch):
+    monkeypatch.setitem(sys.modules, "zstandard", None)
+    with pytest.raises(ImportError, match=r"zip-fit\[compression\]"):
+        compute_zipfit_alignment(
+            [PYTHON_SAMPLE_A], [PYTHON_SAMPLE_B], compression_algorithm="zstd"
+        )
+
+    monkeypatch.setitem(sys.modules, "brotli", None)
+    with pytest.raises(ImportError, match=r"zip-fit\[compression\]"):
+        compute_zipfit_alignment(
+            [PYTHON_SAMPLE_A], [PYTHON_SAMPLE_B], compression_algorithm="brotli"
+        )
+
+
+def test_cache_eviction_and_zero_cache():
+    zf = ZIPFIT(None, None, k=1, compression_algorithm="gzip", cache_size=2)
+    zf.compress("alpha")
+    zf.compress("beta")
+    assert len(zf.compress_cache) == 2
+    zf.compress("gamma")
+    assert len(zf.compress_cache) == 2
+    assert "gamma" in zf.compress_cache
+
+    zf_nocache = ZIPFIT(None, None, k=1, compression_algorithm="gzip", cache_size=0)
+    assert zf_nocache.compress("alpha") > 0
+    assert zf_nocache.compress_cache == {}
+
+
+def test_ncd_and_similarity():
+    zf = ZIPFIT(None, None, k=1, compression_algorithm="gzip")
+    assert zf.normalized_compression_distance(0, 0, 0) == 0.0
+    assert zf.normalized_compression_distance(10, 20, 20) == pytest.approx(0.5)
+    c1 = zf.compress(PYTHON_SAMPLE_A)
+    c2 = zf.compress(PYTHON_SAMPLE_B)
+    idx, sim = zf.similarity((PYTHON_SAMPLE_A, PYTHON_SAMPLE_B, c1, c2, 3))
+    assert idx == 3
+    assert 0.0 < sim < 1.0
+
+
+def test_load_jsonl_and_process_datasets(tmp_path):
+    jsonl_file = tmp_path / "data.jsonl"
+    jsonl_file.write_text(
+        json.dumps({"text": "first"}) + "\n\n" + json.dumps({"text": "second"}) + "\n",
+        encoding="utf-8",
+    )
+    zf = ZIPFIT(None, None, k=1)
+    assert zf.load_jsonl(str(jsonl_file)) == ["first", "second"]
+    assert zf.load_and_process_datasets(str(jsonl_file), None, None) == [
+        "first",
+        "second",
+    ]
+
+    assert zf.load_jsonl(str(tmp_path / "missing.jsonl")) == []
+
+    bad_json = tmp_path / "bad.jsonl"
+    bad_json.write_text("{not valid json}\n", encoding="utf-8")
+    assert zf.load_jsonl(str(bad_json)) == []
+
+    with pytest.raises(ValueError, match="Invalid input"):
+        zf.load_and_process_datasets("not_a_jsonl.txt", None, None)
+
+
+def test_rank_sequences_empty_and_k_zero():
+    zf = ZIPFIT(None, None, k=2, compression_algorithm="gzip")
+    assert zf.rank_sequences_by_alignment([], [PYTHON_SAMPLE_A]) == []
+    assert zf.rank_sequences_by_alignment([PYTHON_SAMPLE_A], []) == []
+
+    zf_zero = ZIPFIT(None, None, k=0, compression_algorithm="gzip")
+    assert zf_zero.rank_sequences_by_alignment([PYTHON_SAMPLE_A], [PYTHON_SAMPLE_B]) == []
+
+
+def test_run_end_to_end_jsonl_and_local_closures(tmp_path):
+    source_path = tmp_path / "source.jsonl"
+    target_path = tmp_path / "target.jsonl"
+    out_path = tmp_path / "out.jsonl"
+
+    source_texts = [PROSE_SAMPLE, PYTHON_SAMPLE_B]
+    target_texts = [PYTHON_SAMPLE_A]
+
+    source_path.write_text(
+        "".join(json.dumps({"text": t}) + "\n" for t in source_texts), encoding="utf-8"
+    )
+    target_path.write_text(
+        "".join(json.dumps({"text": t}) + "\n" for t in target_texts), encoding="utf-8"
+    )
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        zf = ZIPFIT(
+            source_dataset=str(source_path),
+            target_dataset=str(target_path),
+            k=1,
+            output_file=str(out_path),
+            compression_algorithm="gzip",
+        )
+        zf.run()
+
+    selected = [json.loads(line)["text"] for line in out_path.read_text(encoding="utf-8").splitlines()]
+    assert selected == [PYTHON_SAMPLE_B]
+
+    # Verify local unpicklable closures for load_fn/parse_fn do not break macOS spawn Pool
+    closure_out = tmp_path / "closure_out.jsonl"
+
+    def local_load(items):
+        return [{"body": s} for s in items]
+
+    def local_parse(ex):
+        return ex["body"]
+
+    zf_closure = ZIPFIT(
+        source_dataset=source_texts,
+        target_dataset=target_texts,
+        k=1,
+        source_load_fn=local_load,
+        source_parse_fn=local_parse,
+        target_load_fn=local_load,
+        target_parse_fn=local_parse,
+        output_file=str(closure_out),
+        compression_algorithm="lz4",
+    )
+    zf_closure.run()
+    closure_selected = [
+        json.loads(line)["text"]
+        for line in closure_out.read_text(encoding="utf-8").splitlines()
+    ]
+    assert closure_selected == [PYTHON_SAMPLE_B]
+
+
+def test_example2_demo_runs():
+    scores = example2.run_examples()
+    assert scores["identical"] > scores["aligned"] > scores["misaligned"]
+    assert scores["lz4_aligned"] > 0.0
+    assert zipfit_module._DEFAULT_COMPRESS_LEVELS["gzip"] == 1
