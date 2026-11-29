@@ -7,6 +7,7 @@ setup(
     author="Elyas Obbad",
     author_email="eobbad@stanford.edu",
     description="Data Selection via Compression-Based Alignment",
+    license="Apache-2.0",
     long_description=Path("README.md").read_text(encoding="utf-8"),
     long_description_content_type="text/markdown",
     url="https://github.com/stair-lab/ZIP-FIT",
@@ -72,6 +73,6 @@ setup(
         "Topic :: Text Processing :: Linguistic",
         "Intended Audience :: Developers",
     ],
-    keywords="data selection compression zip-fit nlp language models",
+    keywords=["data selection", "compression", "zip-fit", "nlp", "language models"],
     include_package_data=True,
 )

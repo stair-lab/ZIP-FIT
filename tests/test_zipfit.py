@@ -338,6 +338,8 @@ def test_setup_py_and_pyproject_parity():
     )
     assert ast.literal_eval(setup_kwargs["classifiers"]) == project["classifiers"]
     assert ast.literal_eval(setup_kwargs["project_urls"]) == project["urls"]
+    assert ast.literal_eval(setup_kwargs["keywords"]) == project["keywords"]
+    assert ast.literal_eval(setup_kwargs["python_requires"]) == project["requires-python"]
 
     assert set(pyproject["tool"]["setuptools"]["packages"]) == set(
         find_namespace_packages(
@@ -346,3 +348,115 @@ def test_setup_py_and_pyproject_parity():
             exclude=["*.tests", "*.tests.*", "tests", "tests.*"],
         )
     )
+
+
+def test_compress_level_bounds_and_zstd_validation(monkeypatch):
+    import types
+
+    for algo, bad_levels in [("lz4", (-1, 17)), ("lzma", (-1, 10))]:
+        for level in bad_levels:
+            with pytest.raises(ValueError, match=f"{algo} compress_level must be in"):
+                ZIPFIT(None, None, k=1, compression_algorithm=algo, compress_level=level)
+
+    assert compute_zipfit_alignment(["a" * 30], ["a" * 30], compression_algorithm="lz4", compress_level=0) > 0.0
+    assert compute_zipfit_alignment(["a" * 30], ["a" * 30], compression_algorithm="lz4", compress_level=16) > 0.0
+    assert compute_zipfit_alignment(["a" * 30], ["a" * 30], compression_algorithm="lzma", compress_level=0) > 0.0
+    assert compute_zipfit_alignment(["a" * 30], ["a" * 30], compression_algorithm="lzma", compress_level=9) > 0.0
+
+    try:
+        importlib.import_module("brotli")
+    except ImportError:
+        pass
+    else:
+        for level in (-1, 12):
+            with pytest.raises(ValueError, match="brotli compress_level must be in"):
+                ZIPFIT(None, None, k=1, compression_algorithm="brotli", compress_level=level)
+
+    class _FakeZstdCompressor:
+        def __init__(self, level=1):
+            self.level = level
+
+        def compress(self, data):
+            return data
+
+    fake_zstd = types.SimpleNamespace(ZstdCompressor=_FakeZstdCompressor)
+    monkeypatch.setitem(sys.modules, "zstandard", fake_zstd)
+    with pytest.raises(ValueError, match="zstd compress_level must be in"):
+        ZIPFIT(None, None, k=1, compression_algorithm="zstd", compress_level=23)
+
+
+def test_init_validation_and_cache_resize():
+    with pytest.raises(ValueError, match="k must be non-negative"):
+        ZIPFIT(None, None, k=-1)
+    with pytest.raises(TypeError, match="k must be an int"):
+        ZIPFIT(None, None, k=True)
+    with pytest.raises(TypeError, match="k must be an int"):
+        ZIPFIT(None, None, k=1.5)
+    with pytest.raises(TypeError, match="cache_size must be an int"):
+        ZIPFIT(None, None, k=1, cache_size=False)
+    with pytest.raises(TypeError, match="cache_size must be an int"):
+        ZIPFIT(None, None, k=1, cache_size=None)
+    with pytest.raises(ValueError, match="Both load_fn and parse_fn"):
+        ZIPFIT("s.jsonl", "t.jsonl", k=1, source_load_fn=lambda x: [])
+    with pytest.raises(ValueError, match="Both load_fn and parse_fn"):
+        ZIPFIT("s.jsonl", "t.jsonl", k=1, target_parse_fn=lambda x: "")
+
+    zf_one = ZIPFIT(None, None, k=1, compression_algorithm="gzip", cache_size=1)
+    zf_one.compress("alpha")
+    zf_one.compress("beta")
+    assert list(zf_one.compress_cache) == ["beta"]
+
+    zf_shrink = ZIPFIT(None, None, k=1, compression_algorithm="gzip", cache_size=5)
+    for item in ("a", "b", "c", "d"):
+        zf_shrink.compress(item)
+    zf_shrink.cache_size = 2
+    zf_shrink.compress("e")
+    assert len(zf_shrink.compress_cache) <= 2
+    assert "e" in zf_shrink.compress_cache
+
+
+def test_load_jsonl_schema_and_midfile_decode_error(tmp_path):
+    zf = ZIPFIT(None, None, k=1)
+
+    non_dict = tmp_path / "non_dict.jsonl"
+    non_dict.write_text("[1, 2, 3]\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Invalid JSONL record on line 1"):
+        zf.load_jsonl(non_dict)
+
+    missing_key = tmp_path / "missing_key.jsonl"
+    missing_key.write_text(json.dumps({"body": "x"}) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Invalid JSONL record on line 1"):
+        zf.load_jsonl(missing_key)
+
+    non_str_text = tmp_path / "non_str.jsonl"
+    non_str_text.write_text(json.dumps({"text": 123}) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Invalid JSONL record on line 1"):
+        zf.load_jsonl(non_str_text)
+
+    mid_bad = tmp_path / "mid_bad.jsonl"
+    mid_bad.write_text(json.dumps({"text": "ok"}) + "\n{bad\n", encoding="utf-8")
+    assert zf.load_jsonl(mid_bad) == []
+
+
+def test_empty_and_whitespace_texts():
+    for algo in ("gzip", "lz4", "lzma"):
+        assert compute_zipfit_alignment([""], [""], compression_algorithm=algo) == pytest.approx(1.0)
+        assert compute_zipfit_alignment(["   "], ["   "], compression_algorithm=algo) > 0.0
+    zf = ZIPFIT(None, None, k=2, compression_algorithm="gzip")
+    ranked = zf.rank_sequences_by_alignment(["", "   ", PYTHON_SAMPLE_A], [PYTHON_SAMPLE_A])
+    assert ranked[0][0] == PYTHON_SAMPLE_A
+
+
+def test_lazy_import_without_optional_deps():
+    import subprocess
+
+    script = "\n".join([
+        "import sys",
+        "for m in ('zstandard', 'brotli', 'datasets', 'torch', 'transformers'):",
+        "    sys.modules[m] = None",
+        "import zip_fit",
+        "score = zip_fit.compute_zipfit_alignment(['def f(): pass'], ['def g(): pass'], compression_algorithm='gzip')",
+        "assert 0.0 <= score <= 1.0",
+    ])
+    proc = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, proc.stderr

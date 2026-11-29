@@ -21,6 +21,13 @@ _DEFAULT_COMPRESS_LEVELS: Dict[str, Optional[int]] = {
     "brotli": None,
     "lzma": None,
 }
+_COMPRESS_LEVEL_BOUNDS: Dict[str, Tuple[int, int]] = {
+    "gzip": (0, 9),
+    "lz4": (0, 16),
+    "zstd": (-131072, 22),
+    "brotli": (0, 11),
+    "lzma": (0, 9),
+}
 _OPTIONAL_MODULES: Dict[str, str] = {
     "zstd": "zstandard",
     "brotli": "brotli",
@@ -57,6 +64,24 @@ _COMPRESSORS: Dict[str, Callable[[bytes, Optional[int]], bytes]] = {
 }
 
 
+def _validate_int(name: str, value: Any, *, non_negative: bool = False) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"{name} must be an int, got {type(value).__name__}")
+    if non_negative and value < 0:
+        raise ValueError(f"{name} must be non-negative, got {value}")
+    return value
+
+
+def _parse_jsonl_text(line: str, line_num: int) -> str:
+    record = json.loads(line)
+    if not isinstance(record, dict) or not isinstance(record.get("text"), str):
+        raise ValueError(
+            f"Invalid JSONL record on line {line_num}: "
+            "expected a JSON object with a string 'text' key."
+        )
+    return record["text"]
+
+
 def _resolve_compress_level(
     compression_algorithm: str, compress_level: Optional[int]
 ) -> Optional[int]:
@@ -70,16 +95,18 @@ def _resolve_compress_level(
         raise TypeError(
             f"compress_level must be an int or None, got {type(compress_level).__name__}"
         )
-    if compression_algorithm == "gzip":
-        if not 0 <= compress_level <= 9:
-            raise ValueError(f"gzip compress_level must be in 0..9, got {compress_level}")
-        if compress_level == 0:
-            warnings.warn(
-                "gzip compress_level=0 disables compression (store mode); "
-                "use compress_level>=1 (default 1) for meaningful alignment scores.",
-                UserWarning,
-                stacklevel=3,
-            )
+    lo, hi = _COMPRESS_LEVEL_BOUNDS[compression_algorithm]
+    if not lo <= compress_level <= hi:
+        raise ValueError(
+            f"{compression_algorithm} compress_level must be in {lo}..{hi}, got {compress_level}"
+        )
+    if compression_algorithm == "gzip" and compress_level == 0:
+        warnings.warn(
+            "gzip compress_level=0 disables compression (store mode); "
+            "use compress_level>=1 (default 1) for meaningful alignment scores.",
+            UserWarning,
+            stacklevel=3,
+        )
     return compress_level
 
 
@@ -124,18 +151,24 @@ class ZIPFIT:
 
     def __init__(
         self,
-        source_dataset: Optional[str],
-        target_dataset: Optional[str],
+        source_dataset: Any,
+        target_dataset: Any,
         k: int,
-        source_load_fn: Optional[Callable[[str], List[Any]]] = None,
+        source_load_fn: Optional[Callable[[Any], List[Any]]] = None,
         source_parse_fn: Optional[Callable[[Any], str]] = None,
-        target_load_fn: Optional[Callable[[str], List[Any]]] = None,
+        target_load_fn: Optional[Callable[[Any], List[Any]]] = None,
         target_parse_fn: Optional[Callable[[Any], str]] = None,
-        output_file: str = "top_k_sequences.jsonl",
+        output_file: Union[str, os.PathLike] = "top_k_sequences.jsonl",
         compression_algorithm: str = "lz4",
         compress_level: Optional[int] = None,
         cache_size: int = 100000,
     ):
+        if (source_load_fn is None) != (source_parse_fn is None) or (
+            target_load_fn is None
+        ) != (target_parse_fn is None):
+            raise ValueError(
+                "Invalid input: Both load_fn and parse_fn must be provided together."
+            )
         self.source_dataset = source_dataset
         self.target_dataset = target_dataset
         self.source_load_fn = source_load_fn
@@ -144,8 +177,8 @@ class ZIPFIT:
         self.target_parse_fn = target_parse_fn
         self.output_file = output_file
         self.compress_cache: Dict[str, int] = {}
-        self.cache_size = cache_size
-        self.k = k
+        self.cache_size = _validate_int("cache_size", cache_size)
+        self.k = _validate_int("k", k, non_negative=True)
         self.compression_algorithm = compression_algorithm
         self.compress_level = _resolve_compress_level(
             compression_algorithm, compress_level
@@ -153,17 +186,18 @@ class ZIPFIT:
 
     def load_jsonl(self, file_path: Union[str, os.PathLike]) -> List[str]:
         """Load text strings from a JSONL file expecting a ``'text'`` key per line."""
-        data: List[str] = []
         try:
             with open(file_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    if line.strip():
-                        data.append(json.loads(line)["text"])
+                return [
+                    _parse_jsonl_text(line, line_num)
+                    for line_num, line in enumerate(f, start=1)
+                    if line.strip()
+                ]
         except FileNotFoundError:
             print(f"Error: The file {file_path} was not found.")
         except json.JSONDecodeError:
             print("Error: Failed to decode JSON from the file.")
-        return data
+        return []
 
     def load_and_process_datasets(
         self,
@@ -198,7 +232,10 @@ class ZIPFIT:
             return compressed_size
 
         if len(self.compress_cache) >= self.cache_size:
-            evict_count = max(1, self.cache_size // 2)
+            evict_count = max(
+                len(self.compress_cache) - self.cache_size + 1,
+                self.cache_size // 2,
+            )
             for key in list(self.compress_cache)[:evict_count]:
                 del self.compress_cache[key]
         self.compress_cache[data] = compressed_size
@@ -308,7 +345,7 @@ class ZIPFIT:
 
         top_k = self.rank_sequences_by_alignment(source_data, target_data)
 
-        print(f"Writing top {self.k} sequences to {self.output_file}")
+        print(f"Writing top {len(top_k)} sequences to {self.output_file}")
         with open(self.output_file, "w", encoding="utf-8") as f:
             for text, _score in top_k:
                 f.write(json.dumps({"text": text}) + "\n")
