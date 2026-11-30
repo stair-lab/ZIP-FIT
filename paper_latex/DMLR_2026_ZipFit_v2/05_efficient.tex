@@ -1,0 +1,52 @@
+\section{Comparative Evaluation: Convergence Diagnostics and HumanEval Pass@$k$}
+\label{sec:efficient}
+
+\begin{figure*}[t]
+  \centering
+  {\includegraphics[width=\textwidth]{./plots/af_all_models3.png}}
+  \caption{\textbf{Autoformalization (CE Convergence Diagnostic):} Cross-entropy test loss vs.\ training tokens on ProofNet test for InternLM-Math-Plus-1.8B, Gemma2-2B, and Mistral-7B. Across these mixed web/formal pools ($\sim 185\,\text{k}$ sequences; Appendix~\ref{app:subsec:dataset_composition_af}), \texttt{ZIP-FIT} (blue) reaches DSIR's minimum CE loss with $13.79\%$--$62.79\%$ fewer tokens than DSIR (green) and well below task-agnostic D4 (red).}
+  \label{fig:af-all-models}
+\end{figure*}
+
+We evaluate \texttt{ZIP-FIT} against hashed $n$-gram importance resampling (DSIR) \citep{dsir} and task-agnostic embedding deduplication (D4) \citep{d4} on two mixed source pools deliberately containing web text (C4 and WikiText) alongside domain corpora (exact pool compositions and training settings appear in Appendix~\ref{app:subsec:dataset_composition_af}--\ref{app:subsec:training_hps}).
+
+\subsection{Autoformalization Convergence Diagnostics}
+\label{app:subsec:autoformalization_dataset}
+Across $\sim 185\,\text{k}$ mixed sequences (UDACA/AF, LeanDojo, Proof-Pile~2, C4, WikiText) ranked against ProofNet validation ($n=185$), Figure~\ref{fig:af-all-models} shows that \texttt{ZIP-FIT} lowers ProofNet test CE faster than DSIR and D4 across all three fine-tuned models (InternLM-Math-Plus-1.8B \citep{ying2024internlmmathopenmathlarge}: $62.79\%$ faster at $353\,\text{k}$ tokens, $57.65\%$ faster at $695\,\text{k}$; Gemma2-2B \citep{team2024gemma}: $13.79\%$ / $40.35\%$; Mistral-7B: $56.25\%$ / $37.50\%$; additional token budgets in Appendix~\ref{sec:more-af-plots}).
+On this target corpus, \texttt{ZIP-FIT} selection runs up to $65.8\%$ faster than DSIR on CPU.
+\emph{Diagnostic caveat:} These curves measure target cross-entropy only; functional Lean~4 theorem compilation and semantic equivalence on ProofNet remain important next-step evaluations noted in Section~\ref{sec:conclusion}.
+
+\subsection{Python Code Generation: Cross-Entropy and HumanEval Pass@$k$}
+\label{sec:humaneval_main}
+Using mixed code and web sources (MBPP, Python Code Instructions, Python Docstrings, Algebraic Stack, C4, WikiText; Appendix~\ref{app:subsec:dataset_composition_code}), \texttt{ZIP-FIT} lowers test CE faster than DSIR and D4 for both Gemma2-2B ($52.55\%$--$82.65\%$) and CodeGemma-2B ($61.48\%$--$85.11\%$; Figure~\ref{fig:code-all-models}) while executing selection in $32\,\text{s}$--$85\,\text{s}$ vs.\ $97\,\text{s}$ for DSIR (CPU) and $5\,\text{h}$ for D4 (\texttt{opt-125m} on GPU, Appendix~\ref{sec:profiling_run_times}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{HumanEval Pass@$1$, Pass@$10$, and data selection cost on Gemma2-2B (top 1M selected tokens).} Selection times exclude fine-tuning time. Single-run binomial standard errors (SE) over $n=164$ tasks are $\pm 2.55$--$3.05\,\text{pp}$ for Pass@$1$ ($\pm 3.85\,\text{pp}$ Pass@$10$); differences without error bars are single-trajectory observations. See text for full split-overlap and uncertainty disclosure.}
+\label{tab:humaneval_main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+\textbf{Fine-tuning} & \textbf{Data Selection} & \textbf{Pass@1 (\%)} & \textbf{Pass@10 (\%)} & \textbf{Selection Time (Hardware)} \\
+\midrule
+None & Pre-trained Gemma2-2B & $15.24$ & $38.81$ & --- \\
+None & Pre-trained Gemma2-2B (4-bit QLoRA base) & $6.09$ & --- & --- \\
+\midrule
+Full FT & \texttt{ZIP-FIT} & $\mathbf{18.86}$ & $41.78$ & $\mathbf{32\,\text{s}}$ (CPU) \\
+Full FT & LESS \citep{xia2024less} & $18.06$ & $40.19$ & $19\,\text{h}$ (4 GPUs) \\
+Full FT & DSIR \citep{dsir} & $17.98$ & $\mathbf{44.27}$ & $97\,\text{s}$ (CPU) \\
+\midrule
+4-bit QLoRA & \texttt{ZIP-FIT} & $\mathbf{12.19}$ & --- & $\mathbf{32\,\text{s}}$ (CPU) \\
+4-bit QLoRA & DSIR & $9.14$ & --- & $97\,\text{s}$ (CPU) \\
+4-bit QLoRA & D4 (task-agnostic dedup) & $6.09$ & --- & $7\,\text{h}\,40\,\text{m}$ (1 GPU) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Promoting the HumanEval functional evaluation (Table~\ref{tab:humaneval_main}) into the main text, we report three empirical findings together with mandatory statistical and split transparency:
+\begin{enumerate}
+    \item \textbf{Large selection-compute advantage at matched Full-FT Pass@$1$:} Under Full FT on Gemma2-2B ($1\text{M}$ tokens), \texttt{ZIP-FIT} reaches $18.86\%$ Pass@$1$ in $32\,\text{s}$ on CPU vs.\ $18.06\%$ for gradient-based LESS ($19\,\text{h}$ on GPU, $2{,}137.5\times$ selection time) and $17.98\%$ for DSIR ($97\,\text{s}$, $3.03\times$). However, these margins ($+0.80\,\text{pp}$ vs.\ LESS; $+0.88\,\text{pp}$ vs.\ DSIR) lie deep within single-run binomial uncertainty (independent-proportion $\text{SE}_{\text{diff}} = \pm 4.28\,\text{pp}$, $z_{\text{ind}} = +0.19$ and $+0.21$), and \textbf{DSIR leads Pass@$10$ by $+2.49\,\text{pp}$} ($44.27\%$ vs.\ $41.78\%$), consistent with unfiltered top-$K$ NCD selecting lower-diversity sequences. Under 4-bit QLoRA, \texttt{ZIP-FIT} achieves $12.19\%$ ($20/164$) vs.\ DSIR $9.14\%$ ($15/164$, $+3.05\,\text{pp}$, $z_{\text{ind}}=+0.90$) and Base/D4 $6.09\%$ ($10/164$, $+6.10\,\text{pp}$, $z_{\text{ind}}=+1.93$).
+    \item \textbf{Explicit disclosure of legacy HumanEval split overlap:} While our original text described splitting HumanEval ($82$ validation target problems vs.\ held-out test), an inspection of our evaluation script and denominator fractions ($15.24\% = 25/164$, $6.09\% = 10/164$, $9.14\% = 15/164$, $18.86\% = 928/4920$) confirms that Table~\ref{tab:humaneval_main} evaluated all $n=164$ HumanEval tasks, overlapping $50\%$ with the $82$-problem selection target. Target-aware selectors (\texttt{ZIP-FIT}, DSIR, LESS) shared the same target slice, whereas gains over Pre-trained Base and task-agnostic D4 include target-task exposure; resolving this on a strict $82$-task disjoint split is prioritized in Section~\ref{sec:conclusion}.
+    \item \textbf{D4 comparison context:} Because D4 \citep{d4} is a task-agnostic deduplication method rather than a target-aware retriever, its poor showing in web-polluted pools ($6.09\%$ QLoRA) reflects lack of task conditioning; benchmarking against target-aware dense-embedding nearest-neighbor retrieval remains open.
+\end{enumerate}

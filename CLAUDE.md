@@ -17,7 +17,7 @@ Also read `~/agent-sync/PRIORITIES.md`, `~/agent-sync/coding/STATE.md`, and the 
 
 ## Core House Rules
 
-1. **No branches on research repos (Trigger Rules 39 & 88):** Work straight on `main` (after `git fetch origin` and fast-forward sync per Hard Rule 2). Put new experiments in `experiments/NN_<descriptive_setup>_start_<DDMonYYYY>/` (next free two-digit number: `10_`). Do not create branches, PRs, or GitHub issues as substitutes. Merge and delete any leftover non-`main` branches.
+1. **No branches on research repos (Trigger Rules 39 & 88):** Work straight on `main` (after `git fetch origin` and fast-forward sync per Hard Rule 2). Put new experiments in `experiments/NN_<descriptive_setup>_start_<DDMonYYYY>/` (next free two-digit number: `11_`). Do not create branches, PRs, or GitHub issues as substitutes. Merge and delete any leftover non-`main` branches.
 2. **Verification & opt-in QA (Hard Rule 3):** Run deterministic checks (`python3 -m pytest -v`, `python3 example2.py`, `cmp -s CLAUDE.md AGENTS.md`, `git diff --check`, secret scan) on every change before pushing. Model-reviewer QA (`light QA`, `mid QA` / `qa`, `mega QA`) runs **only** when Brando explicitly asks for it.
 3. **No secrets in Git (Hard Rule 1):** Load tokens (`HF_TOKEN`, `~/keys/master_hf_token.txt`, etc.) at runtime only; never commit API keys or HuggingFace tokens. Inspect staged diffs before committing.
 4. **Preserve frozen paper/submission packages:** Do not alter `paper_latex/DMLR_2026_ZipFit/`, `paper_latex/TMLR_2026_ZipFit/`, `experiments/01_dmlr_submission/`, or `experiments/03_tmlr_submission/` unless explicitly instructed.
@@ -63,6 +63,7 @@ ZIP-FIT/
 │   ├── 07_create_math_select/
 │   ├── 08_train_eval_lean4/
 │   ├── 09_tmlr_10742_major_revision_start_29Nov2026/ # TMLR #10742 reviews & major revision plan
+│   ├── 10_dmlr_submission_v2_start_29Nov2026/ # DMLR v2 submission package + CPU mechanics study
 │   ├── AF/                         # Autoformalization (AF) experiments
 │   ├── rebuttals/zipfit/           # Rebuttal fine-tuning & eval script
 │   └── playground/                 # Exploratory scripts

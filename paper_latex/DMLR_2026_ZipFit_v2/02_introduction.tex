@@ -1,0 +1,39 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Choosing training data strongly governs the performance of language models (LMs) in both general-purpose and domain-specific adaptation \citep{brown2020languagemodelsfewshotlearners, dontstoppretrainingadapt, trainingcomputeoptimallargelanguage}.
+Most research on data curation focuses on filtering large pre-training corpora for broad capability \citep{sorscher2022beyond,dsir, d4, semdedup, doremi,lee2023beyond,wettig2024quratingselectinghighqualitydata,penedo2024finewebdatasetsdecantingweb,li2024datacomp,sachdeva2024train}. While effective at web scale, task-agnostic curation falls short in specialized fine-tuning, raising a practical question:
+\textit{How can we rapidly select fine-tuning data for a domain-specific target task using only a small target set and CPU compute?}
+
+Trained binary classifiers such as the FastText filter used by DeepSeekMath \citep{deepseekmath, openwebmathopendatasethighquality, enrichingWordVectorsWithSubwordInfo} require large labeled domain pools that are unavailable in scarce niches.
+Dense neural embedding retrievers \citep{efficientcontinualpretrainingbuilding, sgptgptsentenceembeddings} or gradient-based influence selectors such as LESS \citep{xia2024less} capture rich task similarity but require expensive GPU forward/backward passes.
+Among embedding-free alternatives, DSIR (Data Selection via Importance Resampling) \citep{dsir} matches hashed unigram and bigram counts against a target distribution, avoiding neural forward passes but losing multi-token syntax (e.g., nested Python calls or Lean~4 proof terms \citep{deMoura2015lean}) and suffering hash collisions.
+
+\begin{figure*}[t]
+  \centering
+  {\includegraphics[width=\textwidth]{./diagrams/zip-fit-final-schematic.png}}
+  \caption{\textbf{\texttt{ZIP-FIT} pipeline for embedding-free target-aligned data selection.}
+  (0)~Obtain source pool $D$ and small target set $T$.
+  (1)~Compute \texttt{ZIP-FIT} compression-based alignment between each candidate $x_i \in D$ and targets $x'_j \in T$ using a standard lossless compressor (\texttt{LZ4} or \texttt{gzip}).
+  (2)~Rank all source examples by alignment score.
+  (3)~Select the top-$K$ budget (or fixed token budget).
+  (4)~Fine-tune the LM on the selected subset.}
+  \label{fig:zip-fit-vs-baselines}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  {\includegraphics[width=1.0\textwidth]{./plots/code_all_models.png}}
+  \caption{\textbf{Python Code Generation (CE Convergence Diagnostic):} Cross-entropy test loss vs.\ training tokens for Gemma2-2B (top) and CodeGemma-2B (bottom). \texttt{ZIP-FIT} (blue) reduces target CE loss faster than hashed $n$-gram DSIR (green) and task-agnostic D4 (red), matching DSIR's minimum loss with $52.55\%$--$85.11\%$ fewer tokens in these polluted pools. Execution Pass@$k$ results are reported in Table~\ref{tab:humaneval_main}.}
+  \label{fig:code-all-models}
+\end{figure*}
+
+Motivated by information-theoretic similarity metrics \citep{li2004similarity, clusteringByCompression} and zero-shot gzip text classification \citep{jiang-etal-2023-low, languagemodelingcompression}, we propose \texttt{ZIP-FIT}, a training-free, embedding-free selection framework based on Normalized Compression Distance (NCD).
+Rather than claiming that compression replaces dense semantic representations across all natural language tasks, we investigate \texttt{ZIP-FIT} honestly across two structured domains—Autoformalization (AF) and Python code generation—and pair empirical fine-tuning results with a careful mechanistic analysis of lossless code-length behavior.
+
+Our \textbf{contributions} are:
+\begin{enumerate}
+    \item \textbf{Method \& Theoretical Grounding:} We formalize \texttt{ZIP-FIT} (Section~\ref{sec:method}) with explicit NCD motivation, unify both target domains (AF and Code), and prove a \emph{Length-Ratio Ceiling Proposition} explaining why symmetric NCD rewards length-matched candidates.
+    \item \textbf{Empirical Comparison \& Transparent Reporting:} Across mixed web/domain pools, \texttt{ZIP-FIT} reduces target CE faster than DSIR and D4 on CPU ($32\,\text{s}$--$85\,\text{s}$ vs.\ $97\,\text{s}$ DSIR and $5\,\text{h}$--$19\,\text{h}$ D4/LESS). We promote HumanEval Pass@$1$/Pass@$10$ into the main paper alongside single-seed statistical uncertainty and explicit disclosure of the legacy script's $n=164$ split overlap, and report leave-one-out leverage diagnostics on observational loss regressions.
+    \item \textbf{Lossless Mechanics, Framing Overhead \& $O(N)$ Dictionary Fix:} Replacing misconceptions about compressor levels with controlled CPU experiments (Section~\ref{sec:mechanics}), we show that standard \texttt{gzip-1}/\texttt{LZ4-0} NCD collapses on length-mixed pools (AUROC $1.0000 \to 0.5694$) due to length normalization plus $11\,\text{B}$--$20\,\text{B}$ container headers, whereas headerless \texttt{LZ4.block} ($0.9982$ AUROC) and asymmetric $O(N)$ raw \texttt{DEFLATE} target-dictionary (\texttt{zdict}) scoring ($1.0000$ AUROC, $68.9\times$ faster than \texttt{gzip-1} at $n=185$) restore cross-length invariance and match character $4$-gram TF-IDF accuracy.
+\end{enumerate}

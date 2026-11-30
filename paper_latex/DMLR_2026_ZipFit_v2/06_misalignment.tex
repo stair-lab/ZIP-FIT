@@ -1,0 +1,14 @@
+\section{Impact of Data Misalignment on Training Efficiency}
+\label{sec:misalignment}
+
+\textbf{Experiment:} We fine-tuned Mistral-7B on the mixed Autoformalization pool (Section~\ref{app:subsec:autoformalization_dataset}) filtered at nested \texttt{ZIP-FIT} thresholds ($>0.1$ covering $\sim 222\,\text{k}$ tokens, $>0.2$ covering $\sim 79\,\text{k}$ tokens, and $>0.3$ covering $\sim 34\,\text{k}$ tokens), where higher subsets are strict subsets of lower ones.
+
+\begin{figure*}[t]
+  \centering
+  {\includegraphics[width=1.0\textwidth]{./plots/remove_misaligned_data2.png}}
+  \caption{\textbf{Filtering misaligned data improves ProofNet test CE efficiency on Mistral-7B.} Higher \texttt{ZIP-FIT} alignment thresholds ($>0.2$ and $>0.3$) descend substantially steeper than the $>0.1$ superset (dashed line: pretrained Mistral-7B baseline $\approx 1.20$). Removing low-alignment sequences cuts required training tokens by $\sim 2.8\times$ ($\sim 79\,\text{k}$ vs.\ $\sim 222\,\text{k}$).}
+  \label{fig:misaligned-data}
+\end{figure*}
+
+\textbf{Results:} Figure~\ref{fig:misaligned-data} demonstrates a clear quality-over-quantity trade-off within this mixed pool: restricting training to the $>0.2$ subset achieves slightly lower ProofNet test CE ($\sim 0.81$) using $\sim 2.8\times$ fewer tokens than the $>0.1$ superset ($\sim 79\,\text{k}$ vs.\ $\sim 222\,\text{k}$ tokens), while $>0.3$ exhibits the steepest initial drop over its $\sim 34\,\text{k}$ qualifying tokens.
+Because the pool mixes off-domain C4/WikiText sequences with formal Lean data, removing low-alignment examples avoids optimizer updates wasted on irrelevant tokens. Testing misalignment thresholding inside clean within-domain pools (without C4/WikiText distractors) remains an important follow-up experiment.

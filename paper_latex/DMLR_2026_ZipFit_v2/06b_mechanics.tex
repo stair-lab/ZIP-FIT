@@ -1,0 +1,67 @@
+\section{Mechanistic Analysis: Lossless Compression Levels, Framing Headers, Length Bias, and $O(N)$ Dictionary Scoring}
+\label{sec:mechanics}
+
+To understand \emph{why} lossless compression selection behaves as it does—and to diagnose its failure modes on heterogeneous corpora—we combine the downstream compressor-level ablation with a deterministic CPU study across $17$ algorithmic variants and controls on ProofNet ($n=185$ validation target, $n=186$ test) vs.\ $186$ distinct, non-repeating English prose items (details in Appendix~\ref{app:sec:cpu_mechanics_setup}).
+
+\subsection{Compressor-Level Ablation Under Lossless Compression Mechanics}
+Figure~\ref{fig:compression_comparison} shows that on Gemma2-2B 4-bit QLoRA HumanEval, minimum-effort \texttt{LZ4} (level $0$, $12.19\%$ Pass@$1$) and light \texttt{gzip} (level $1$, $11.58\%$) substantially outperform higher compression settings (\texttt{gzip-9}: $6.09\%$ equal to base; \texttt{LZ4-16}: $5.49\%$; \texttt{zstd}: peaking at $8.54\%$ and dropping to $4.27\%$--$4.88\%$).
+
+\paragraph{Correcting the lossless-compression interpretation.}
+All evaluated compressors (\texttt{gzip}/\texttt{DEFLATE}, \texttt{LZ4}, \texttt{zstd}, \texttt{lzma}) are strictly \textbf{lossless}: higher compression levels never discard information from the decompressed text. Instead, changing the compressor or effort level alters the \emph{code-length estimator} $C(\cdot)$ inside Eq.~\eqref{eq:ncd}. At higher levels, entropy coding (\texttt{zstd} FSE tables, optimal parsing) shrinks individual denominator lengths $C(x)$ and absorbs short strings into fixed container/Huffman metadata, changing the numerator-to-denominator scaling of $1-\text{NCD}(x, x')$ rather than erasing syntax.
+
+\begin{figure}[t]
+\centering
+    \includegraphics[width=0.92\textwidth]{plots/zipf.png}
+\caption{\textbf{Impact of compressor choice and lossless level on Gemma2-2B 4-bit QLoRA HumanEval.} Minimum \texttt{LZ4} ($12.19\%$, $20/164$) and light \texttt{gzip} ($11.58\%$, $19/164$) outperform higher compression levels and \texttt{zstd} (dashed line: $6.09\%$ base, $10/164$). All algorithms are lossless; differences arise from code-length estimation and overhead weighting.}
+\label{fig:compression_comparison}
+\end{figure}
+
+\subsection{Framing Overhead, Length-Ratio Collapse, and Lexical Baselines}
+Table~\ref{tab:cpu_mechanics} tests Proposition~\ref{prop:length_ceiling} directly on both a \textbf{Matched-Length Pool} ($186$ \texttt{ProofNet\_test} vs.\ $186$ distinct English prose sentences, median $148.5\,\text{B}$ vs.\ $124\,\text{B}$) and a \textbf{Length-Mixed Pool} adding $30$ multi-theorem Lean~4 documents (\texttt{Long\_PN}, median $2{,}424.5\,\text{B}$, each concatenating $15$ distinct \texttt{ProofNet\_test} theorems) and $30$ multi-sentence prose documents (\texttt{Long\_prose}, median $1{,}858\,\text{B}$).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{CPU mechanistic ablation and lexical controls on ProofNet vs.\ non-repeating prose.} Every standard framed NCD variant gets $1.0000$ AUROC when lengths match, yet drops to $0.5694$ (near random) when $2.4\,\text{KB}$ in-domain documents compete against $124\,\text{B}$ prose. Removing container headers (\texttt{LZ4.block}) or using asymmetric $O(N)$ \texttt{zlib zdict} per-byte gain restores $\ge 0.9982$ AUROC at $4.7\times$--$68.9\times$ lower runtime.}
+\label{tab:cpu_mechanics}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method (Single-Thread CPU)} & \textbf{Matched AUROC} & \textbf{Mixed AUROC} & \textbf{Long\_PN Mean} & \textbf{Short\_Prose Mean} & \textbf{Time (Mixed, ms)} \\
+\midrule
+\texttt{gzip-1} NCD ($x \oplus y$, default) & $1.0000$ & $0.5694$ & $+0.0693$ & $+0.1890$ & $850.9$ \\
+\texttt{gzip-9} NCD (max level) & $1.0000$ & $0.5694$ & $+0.0802$ & $+0.1884$ & $1095.2$ \\
+\texttt{gzip-1} reverse / symmetrized / sep & $1.0000$ & $0.5694$ & $+0.0676$--$0.0714$ & $+0.1788$--$0.1879$ & $845.9$--$1695.4$ \\
+\texttt{lz4.frame-0} NCD (default) & $1.0000$ & $0.5694$ & $+0.0496$ & $+0.1288$ & $119.0$ \\
+\texttt{lzma} NCD (default) & $0.9703$ & $0.5407$ & $+0.1240$ & $+0.3904$ & $22698.3$ \\
+\midrule
+Raw \texttt{DEFLATE} (\texttt{wbits=-15}, L1) & $1.0000$ & $0.5927$ & $+0.0527$ & $+0.0724$ & $818.7$ \\
+\textbf{Raw \texttt{LZ4.block} (headerless)} & $1.0000$ & $\mathbf{0.9982}$ & $+0.0335$ & $-0.0009$ & $110.3$ \\
+\textbf{\texttt{zlib zdict} $O(N)$ per-byte gain (L1)} & $1.0000$ & $\mathbf{1.0000}$ & $+0.0906$ & $-0.0941$ & $\mathbf{16.9}$ \\
+\textbf{Char $4$-gram TF-IDF (CPU)} & $1.0000$ & $\mathbf{1.0000}$ & $+0.1155$ & $+0.0010$ & $61.5$ \\
+Token TF-IDF (CPU) & $1.0000$ & $1.0000$ & $+0.0693$ & $+0.0001$ & $19.0$ \\
+Byte-length-only control & $0.3737$ & $0.2806$ & $+0.0653$ & $+0.8014$ & $0.2$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  {\includegraphics[width=\textwidth]{plots/fig_length_window_ablation.pdf}}
+  \caption{\textbf{Length-tier sweep ($141\,\text{B}$ to $42.9\,\text{KB}$) and $32\,\text{KB}$ sliding-window boundary.} (a)~Framed \texttt{gzip-1} and \texttt{LZ4-0} NCD decay rapidly as document byte length grows relative to the $155\,\text{B}$ target median, causing $2.5\,\text{KB}$--$42.9\,\text{KB}$ Lean~4 documents ($0.0700 \to 0.0052$) to score well below short $124\,\text{B}$ prose ($0.1921$). (b)~Asymmetric $O(N)$ \texttt{zlib zdict} gain ($+0.3767 \to +0.0274$ vs.\ negative prose) and Char $4$-gram TF-IDF preserve clear domain separation past the $32\,\text{KB}$ window.}
+  \label{fig:length_window}
+\end{figure*}
+
+Three mechanistic findings emerge directly from Table~\ref{tab:cpu_mechanics} and Figures~\ref{fig:length_window}--\ref{fig:zdict_scaling}:
+\begin{enumerate}
+    \item \textbf{Framing header inflation + length-ratio collapse:} Python's \texttt{gzip.compress(b"")} emits $20\,\text{B}$ of headers/footers and \texttt{lz4.frame.compress(b"")} emits $11\,\text{B}$ (growing to $\sim 15\,\text{B}$ with payload blocks), whereas raw \texttt{lz4.block(store\_size=False)} emits only $1\,\text{B}$. Subtracting container headers on every pairwise call injects phantom similarity ($h_{\text{hdr}} / \max \approx +0.13$--$0.19$) to unrelated short prose. Consequently, framed \texttt{gzip-1}/\texttt{LZ4-0} collapses to $0.5694$ AUROC on the length-mixed pool (\texttt{Long\_PN} $+0.0693 <$ \texttt{Short\_Prose} $+0.1890$), directly confirming Proposition~\ref{prop:length_ceiling} and explaining why short non-Python texts enter Appendix Table~\ref{tab:code_top_20_zip_fit}. Eliminating headers via \texttt{LZ4.block} drops unrelated \texttt{Short\_Prose} similarity to $-0.0009$ and restores AUROC to $0.9982$.
+    \item \textbf{Invariance to concatenation order \& separators:} Reversing concatenation ($y \oplus x$), symmetrizing, or inserting newlines/NUL bytes leaves both matched ($1.0000$) and mixed AUROC ($0.5694$) unchanged; length normalization dominates framing behavior.
+    \item \textbf{$O(N)$ target-dictionary compression vs.\ TF-IDF:} Pre-loading the target set as a single $32\,\text{KB}$ raw \texttt{DEFLATE} dictionary (\texttt{zlib zdict}, \texttt{wbits=-15}) eliminates both pairwise $O(N \times n)$ concatenation and framing-header bias—achieving $1.0000$ AUROC on matched ($17.4\,\text{ms}$) and mixed pools ($16.9\,\text{ms}$) while running $68.9\times$ faster than \texttt{gzip-1} ($19.4\,\text{ms}$ vs.\ $1{,}337.7\,\text{ms}$) and $4.7\times$ faster than \texttt{LZ4-0} ($91.2\,\text{ms}$) at $n=185$ targets (Figure~\ref{fig:zdict_scaling}). Character $4$-gram TF-IDF also achieves $1.0000$ AUROC ($61.5\,\text{ms}$), confirming that standard lexical baselines are strong controls on structured syntax.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+    \includegraphics[width=0.68\textwidth]{plots/fig_zdict_scaling.pdf}
+\caption{\textbf{Single-thread CPU scaling across target size $n \in \{10, 25, 50, 100, 185\}$ ($N=400$ candidates, 3-trial median).} Pairwise NCD grows linearly in $n$ ($O(N \times n)$), whereas target-dictionary \texttt{zlib zdict} stays nearly constant ($O(N)$, $19.4\,\text{ms}$ vs.\ $1{,}337.7\,\text{ms}$ for \texttt{gzip-1} at $n=185$).}
+\label{fig:zdict_scaling}
+\end{figure}

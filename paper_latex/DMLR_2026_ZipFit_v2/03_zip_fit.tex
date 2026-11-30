@@ -1,0 +1,56 @@
+\section{Methodology: Target Domains and Compression-Based Selection}
+\label{sec:method}
+
+\begin{figure*}[t]
+    \centering
+    {\includegraphics[width=\textwidth]{plots/ce_loss_combined.png}}
+    \caption{\textbf{Observational alignment-to-CE correlation and leverage check.} Relationship between \texttt{ZIP-FIT} \texttt{gzip} alignment against ProofNet validation and ProofNet test CE loss at 22k training tokens for (a) GPT-2 ($n=7$, $R^2 = 0.9036, p=0.00101$) and (b) Mistral-7B ($n=6$, $R^2 = 0.7513, p=0.02544$). Dashed grey shows pretrained baseline CE. As quantified in Table~\ref{tab:regression_loo}, Mistral-7B's slope relies heavily on the single in-split \texttt{ProofNet\_Val} point (leverage $h=0.746$, Cook's $D=4.724$).}
+    \label{fig:ce_vs_gzip_align}
+\end{figure*}
+
+Effective fine-tuning data selectors should be accurate on downstream syntax, fast on commodity CPU hardware, and grounded cleanly in how candidate similarity is defined.
+
+\subsection{Target Task Domains: Autoformalization and Python Code Generation}
+To consolidate task definitions prior to our experiments, we evaluate \texttt{ZIP-FIT} on two structured synthesis domains where curated fine-tuning examples are valuable:
+\begin{itemize}
+    \item \textbf{Autoformalization (AF):} Translating natural-language mathematical statements into formal theorem statements and proofs in Lean~4 \citep{deMoura2015lean, Wang_2020, autoformalizationlargelanguagemodels}, benchmarked via ProofNet \citep{proofnet} (validation split $n=185$ as target; test split $n=186$). Formal Lean~4 syntax mixes mathematical symbols, type signatures, and Mathlib identifiers, making human-curated parallel corpora scarce.
+    \item \textbf{Python Code Generation:} Synthesizing executable Python function bodies from natural-language docstrings and signatures, evaluated on HumanEval \citep{chen2021codex} ($82$-task target split; see Section~\ref{sec:humaneval_main} for split-overlap disclosure). Both domains reward local syntactic templates and identifier structure, whereas free-form paraphrastic natural language remains outside our empirical scope.
+\end{itemize}
+
+\subsection{Motivation for Normalized Compression Distance (NCD)}
+Let $K(\cdot)$ denote Kolmogorov complexity \citep{li2004similarity}. The idealized Normalized Information Distance measures shared algorithmic information between two strings $x$ and $y$, and \citet{clusteringByCompression} approximate $K(\cdot)$ with the compressed byte length $C(\cdot)$ produced by a standard lossless compressor (\texttt{gzip}, \texttt{LZ4}, \texttt{zstd}):
+\begin{equation}
+\label{eq:ncd}
+\text{NCD}(x_i, x'_j) \defeq \frac{C(x_i \oplus x'_j) - \min\bigl(C(x_i), C(x'_j)\bigr)}{\max\bigl(C(x_i), C(x'_j)\bigr)},
+\qquad
+\text{\texttt{ZIP-FIT}-Alignment}(x_i) \defeq 1 - \frac{1}{n} \sum_{j=1}^{n} \text{NCD}(x_i, x'_j),
+\end{equation}
+where $x_i \in D$ is a source sequence (encoded in UTF-8), $x'_j \in T$ is a target sequence, $\oplus$ denotes direct string concatenation without added separators (order $x_i \oplus x'_j$), and $C(s)$ includes any framing headers of the chosen compressor. Unlike \citet{jiang-etal-2023-low}, who apply $1$-nearest-neighbor compression distance for zero-shot classification, \texttt{ZIP-FIT} averages pairwise similarities across the target set $T$ to rank candidates for LM fine-tuning. Note that practical finite-window compressors violate strict symmetry ($C(x \oplus y) \neq C(y \oplus x)$) and subadditivity ($C(x \oplus y)$ can fall slightly below $\max(C(x), C(y))$ only by header sharing, or exceed $C(x)+C(y)$ via state resets), motivating the mechanistic ablations in Section~\ref{sec:mechanics}.
+
+\subsection{The Length-Ratio Ceiling Proposition}
+A critical property of Equation~\eqref{eq:ncd} is its structural dependence on sequence length when a source pool contains both short and long documents:
+
+\begin{proposition}[Length-Ratio Ceiling of Lossless NCD]
+\label{prop:length_ceiling}
+For any compressor whose non-negative payload size exceeds a constant framing/header overhead $h_{\mathrm{hdr}} \ge 0$ (so $C(x_i \oplus x'_j) \ge \max(C(x_i), C(x'_j)) - h_{\mathrm{hdr}}$), similarity is upper-bounded regardless of shared content by
+\begin{equation}
+\label{eq:length_ceiling}
+1 - \text{NCD}(x_i, x'_j) \;\le\; \frac{\min\bigl(C(x_i), C(x'_j)\bigr)}{\max\bigl(C(x_i), C(x'_j)\bigr)} \;+\; \frac{h_{\mathrm{hdr}}}{\max\bigl(C(x_i), C(x'_j)\bigr)}.
+\end{equation}
+\end{proposition}
+
+Proposition~\ref{prop:length_ceiling} yields two falsifiable predictions tested directly in Section~\ref{sec:mechanics}: (i) a long in-domain candidate ($C(x_i) \gg C(x'_j)$) suffers severe attenuation of $1 - \text{NCD}$ relative to short candidates of comparable byte size to $T$, and (ii) framing overhead $h_{\mathrm{hdr}}$ creates baseline positive similarity ($h_{\mathrm{hdr}}/\max$) even between completely unrelated short texts. We preserve the symmetric NCD definition in Algorithm~\ref{alg:zipfit} to match our earlier fine-tuning runs, and evaluate headerless and asymmetric $O(N)$ target-dictionary alternatives in Section~\ref{sec:mechanics}.
+
+\begin{algorithm}[t]
+\caption{\texttt{ZIP-FIT} Data Selection Algorithm}
+\label{alg:zipfit}
+\begin{algorithmic}[1]
+\State \textbf{Input:} Source pool $D = \{x_1, \dots, x_N\}$, target validation set $T = \{x'_1, \dots, x'_n\}$, lossless compressor $C(\cdot)$ at level $\ell$ (default \texttt{LZ4} level $0$ or \texttt{gzip} level $1$), selection budget $K \ll N$.
+\State \textbf{Output:} Top-$K$ ranked subset $S \subset D$.
+\State Precompute $C(x_i)$ for all $x_i \in D$ and $C(x'_j)$ for all $x'_j \in T$ across CPU workers.
+\For{$i = 1$ to $N$}
+    \State Compute $\text{\texttt{ZIP-FIT}-Alignment}(x_i) = 1 - \frac{1}{n}\sum_{j=1}^{n} \frac{C(x_i \oplus x'_j) - \min(C(x_i), C(x'_j))}{\max(C(x_i), C(x'_j))}$ via Eq.~\eqref{eq:ncd}.
+\EndFor
+\State \Return top-$K$ sequences from $D$ sorted by descending alignment score.
+\end{algorithmic}
+\end{algorithm}

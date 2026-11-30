@@ -1,0 +1,37 @@
+\section{Observational Alignment Correlation and Leverage Diagnostics}
+\label{sec:correlation}
+
+\paragraph{Setup (Non-Causal Scope Clarification).}
+To test whether \texttt{gzip}-based \texttt{ZIP-FIT} alignment tracks downstream validation-to-test cross-entropy (CE) loss, we evaluate fine-tuned GPT-2 \citep{radford2019language} and Mistral-7B \citep{mistral7b} across heterogeneous candidate corpora—including C4 \citep{raffel2020exploring}, WikiText \citep{merity2016pointer}, Python Docstrings, AF-split, AF, LeanDojo \citep{yang2023leandojo}, and ProofNet validation—scored against ProofNet validation and evaluated on ProofNet test CE loss at $22\,\text{k}$ training tokens (controlling token count across corpora; larger corpora run up to $100\,\text{k}$ tokens in Figure~\ref{fig:more-alignment-lower-loss}).
+We emphasize that this analysis is \emph{observational} rather than a causal intervention on compression alignment: the candidate points span distinct domains and surface vocabularies, so corpus identity and Lean~4 domain proximity co-vary with alignment score.
+
+\begin{figure*}[t]
+  \centering
+  {\includegraphics[width=1.0\textwidth]{./plots/more_alignment_lower_loss.png}}
+  \caption{\textbf{Cross-entropy test loss vs.\ training tokens across corpora (GPT-2 left, Mistral-7B right).} High-alignment Formal Lean~4 sources ($a \in [0.27, 0.32]$) reduce ProofNet test CE rapidly within $25\,\text{k}$ tokens, whereas low-alignment web corpora ($a \in [0.08, 0.18]$) plateau near or above pretrained baselines through $100\,\text{k}$ tokens. Notice that on Mistral-7B, LeanDojo-AF ($a=0.11$) and AF-Isabelle ($a=0.21$) remain near the baseline ($1.18$--$1.19$), indicating domain formatting sensitivity beyond alignment score alone.}
+  \label{fig:more-alignment-lower-loss}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Regression and Leave-One-Out (LOO) Leverage Diagnostics on Figure~\ref{fig:ce_vs_gzip_align}.} Digitized from the 22k-token centroids in Figure~\ref{fig:ce_vs_gzip_align}. \texttt{ProofNet\_Val} dominates Mistral-7B's linear fit (Cook's $D = 4.724$, $7.09\times$ the standard $4/n=0.67$ threshold).}
+\label{tab:regression_loo}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model / Subset} & \textbf{$n$} & \textbf{OLS $R^2$} & \textbf{OLS $p$} & \textbf{Spearman $\rho$ ($p$)} & \textbf{Leverage $h$} & \textbf{Cook's $D$} \\
+\midrule
+GPT-2 (all plotted corpora) & $7$ & $0.9036$ & $0.00101$ & $-0.9643$ ($0.00045$) & $0.543$ (\texttt{ProofNet\_Val}) & $2.193$ \\
+GPT-2 (LOO \texttt{ProofNet\_Val}) & $6$ & $0.9122$ & $0.00298$ & $-0.9429$ ($0.00480$) & --- & --- \\
+GPT-2 (5 shared non-Lean corpora) & $5$ & $0.8323$ & $0.03080$ & $-0.9000$ ($0.03740$) & --- & --- \\
+\midrule
+Mistral-7B (all plotted; \texttt{LeanDojo} omitted) & $6$ & $0.7513$ & $0.02544$ & $-0.8286$ ($0.04156$) & $0.746$ (\texttt{ProofNet\_Val}) & $4.724$ \\
+\textbf{Mistral-7B (LOO \texttt{ProofNet\_Val})} & \textbf{$5$} & \textbf{$0.1868$} & \textbf{$0.46734$ (n.s.)} & \textbf{$-0.7000$ ($0.18812$, n.s.)} & --- & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Results \& Honest Leverage Qualification.}
+Figure~\ref{fig:ce_vs_gzip_align} shows negative correlation between \texttt{ZIP-FIT} alignment and ProofNet test CE at $22\,\text{k}$ tokens ($R^2 = 0.9036, p = 0.00101$ for GPT-2; $R^2 = 0.7513, p = 0.02544$ for Mistral-7B), and Figure~\ref{fig:more-alignment-lower-loss} shows steep early loss reduction for aligned Lean~4 splits vs.\ flat trajectories for C4 ($a=0.08$) and WikiText ($a=0.11$).
+However, Table~\ref{tab:regression_loo} reveals an important asymmetry: whereas GPT-2's trend remains statistically reliable after leaving out \texttt{ProofNet\_Val} ($\text{LOO } R^2 = 0.9122, p = 0.00298$), Mistral-7B's linear fit is driven largely by that single in-split point ($h = 0.746$, Cook's $D = 4.724$), collapsing to $\text{LOO } R^2 = 0.1868$ ($p = 0.467$, non-significant) across the remaining five non-ProofNet corpora where Python Docstrings ($a \approx 0.15$) reach lower CE ($1.04$) than Isabelle AF splits ($1.08$--$1.09$). Thus, in these multi-corpus plots, compression alignment acts as a strong indicator separating target Lean~4 data from general web text, rather than guaranteeing smooth causal ordering across unrelated intermediate domains.
