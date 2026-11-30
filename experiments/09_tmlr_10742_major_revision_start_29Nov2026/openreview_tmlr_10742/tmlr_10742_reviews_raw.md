@@ -1,19 +1,26 @@
-# OpenReview Record: TMLR Submission #10742 (`R6xyADAmh5`)
+# OpenReview Record: TMLR Submission #10742 (`R6xyADAmh5`) (11-29-2026)
 
-**As of:** 11-29-2026  
-**OpenReview Forum:** <https://openreview.net/forum?id=R6xyADAmh5>  
-**Revisions URL:** <https://openreview.net/revisions?id=R6xyADAmh5>  
-**Title:** ZIP-FIT: Embedding-Free Data Selection via Compression-Based Alignment  
-**Authors:** Elyas Obbad, Brando Miranda, Iddah Mlauzi, Rylan Schaeffer, Kamal Obbad, Suhana Bedi, Sanmi Koyejo  
-**Submitted / Modified Dates:** `07-22-2026` (modified `10-13-2026`)  
-**Submission Type:** Regular submission (no more than 12 pages of main content)  
-**License:** CC BY 4.0  
-**Assigned Action Editor:** Yen-Chang Hsu (`qYmT`)  
-**Decision:** **Reject** (`Resubmission Of Major Revision: The authors may consider submitting a major revision at a later time.`)  
-**Author Rebuttal / Discussion Replies Posted:** **0** (no author response was posted during the `09-02-2026` to `10-10-2026` discussion period)
+**Doc link:** <https://github.com/stair-lab/ZIP-FIT/blob/main/experiments/09_tmlr_10742_major_revision_start_29Nov2026/openreview_tmlr_10742/tmlr_10742_reviews_raw.md>
+
+- **Date:** 11-29-2026
+- **As of:** 11-29-2026
+- **OpenReview Forum:** <https://openreview.net/forum?id=R6xyADAmh5>
+- **Revisions URL:** <https://openreview.net/revisions?id=R6xyADAmh5>
+- **Title:** ZIP-FIT: Embedding-Free Data Selection via Compression-Based Alignment
+- **Authors:** Elyas Obbad (`~Elyas_Obbad1`), Brando Miranda (`~Brando_Miranda1`), Iddah Mlauzi (`~Iddah_Mlauzi1`), Rylan Schaeffer (`~Rylan_Schaeffer2`), Kamal Obbad (`~Kamal_Obbad1`), Suhana Bedi (`~Suhana_Bedi1`), Sanmi Koyejo (`~Sanmi_Koyejo1`)
+- **Submitted / Modified Dates:** `07-22-2026` (`22 Jul 2026`, modified `10-13-2026` / `13 Oct 2026`)
+- **Submission Type:** Regular submission (no more than 12 pages of main content)
+- **Competing Interests:** `N/A`
+- **Human Subjects Reporting:** `N/A`
+- **License:** CC BY 4.0
+- **Assigned Action Editor:** Yen-Chang Hsu (`qYmT`, `~Yen-Chang_Hsu1`)
+- **Decision:** **Reject** (`Resubmission Of Major Revision: The authors may consider submitting a major revision at a later time.`)
+- **Author Rebuttal / Discussion Replies Posted:** **0** (no author response was posted during the `09-02-2026` to `10-10-2026` discussion period)
+
+**TLDR:** Verbatim OpenReview archive for Transactions on Machine Learning Research (TMLR) submission `#10742` (`R6xyADAmh5`, *"ZIP-FIT: Embedding-Free Data Selection via Compression-Based Alignment"*), preserving the submitted abstract, Action Editor (AE) `qYmT`'s review approval and decision, and all three reviews (`6hRP`, `gHwi`, `Rh92`).
 
 > [!NOTE]
-> The blocks below preserve the exact text pasted by Brando Miranda from the OpenReview console on `11-29-2026` (`5 / 5 replies shown`), including original typo formatting inside reviewer blocks (for example, `Weaknessess`, `trengths`, `Strenghten`).
+> The blocks below preserve the exact text pasted by Brando Miranda from the OpenReview console on `11-29-2026` (`5 / 5 replies shown`), including original typo formatting inside reviewer blocks (for example, `Weaknessess`, `trengths`, `Strenghten`), with only a single space inserted immediately after five OpenReview HTML field-label colons (`Summary Of Contributions:`, `Explain your answer above:`, `Requested Changes:`, `Broader Impact Concerns:`, `Additional Comments:`).
 
 ---
 
@@ -52,7 +59,7 @@ The score and baselines are not well justified. The alignment score is not motiv
 - **Posted / Modified:** `02 Sept 2026, 22:15` (modified: `02 Sept 2026, 22:15`)
 - **Visibility:** `Everyone`
 - **Revisions URL:** <https://openreview.net/revisions?id=Ix1yCA0Dn8>
-- **Note from AE Decision:** AE `qYmT` reports that `6hRP`'s final recommendation at decision time was `Leaning Reject` after no author response was posted.
+- **Note from AE Decision:** AE `qYmT` reports that `6hRP`'s final recommendation at decision time was `Leaning Reject` and that both `6hRP` and `gHwi` ultimately judged that claims and evidence were not aligned after no author response was posted.
 
 ```text
 Summary Of Contributions: Contributions:
