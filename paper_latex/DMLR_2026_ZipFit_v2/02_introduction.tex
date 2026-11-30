@@ -3,10 +3,10 @@
 
 Choosing training data strongly governs the performance of language models (LMs) in both general-purpose and domain-specific adaptation \citep{brown2020languagemodelsfewshotlearners, dontstoppretrainingadapt, trainingcomputeoptimallargelanguage}.
 Most research on data curation focuses on filtering large pre-training corpora for broad capability \citep{sorscher2022beyond,dsir, d4, semdedup, doremi,miranda2024scalediversitycoefficientdata,wettig2024quratingselectinghighqualitydata,penedo2024finewebdatasetsdecantingweb,li2024datacomp,sachdeva2024train}. While effective at web scale, task-agnostic curation falls short in specialized fine-tuning, raising a practical question:
-\textit{How can we rapidly select fine-tuning data for a domain-specific target task using only a small target set and CPU compute?}
+\textit{How can we rapidly select fine-tuning data for a domain-specific target task using only a small target set and central processing unit (CPU) compute?}
 
 Trained binary classifiers such as the FastText filter used by DeepSeekMath \citep{deepseekmath, openwebmathopendatasethighquality, enrichingWordVectorsWithSubwordInfo} require large labeled domain pools that are unavailable in scarce niches.
-Dense neural embedding retrievers \citep{efficientcontinualpretrainingbuilding, sgptgptsentenceembeddings} or gradient-based influence selectors such as Low-rank gradiEnt Similarity Search (LESS) \citep{xia2024less} capture rich task similarity but require expensive GPU forward/backward passes.
+Dense neural embedding retrievers \citep{efficientcontinualpretrainingbuilding, sgptgptsentenceembeddings} or gradient-based influence selectors such as Low-rank gradiEnt Similarity Search (LESS) \citep{xia2024less} capture rich task similarity but require expensive graphics processing unit (GPU) forward/backward passes.
 Among embedding-free alternatives, Data Selection via Importance Resampling (DSIR) \citep{dsir} matches hashed unigram and bigram counts against a target distribution, avoiding neural forward passes but losing multi-token syntax (e.g., nested Python calls or Lean~4 proof terms \citep{deMoura2015lean}) and suffering hash collisions.
 
 \begin{figure*}[t]
@@ -24,7 +24,7 @@ Among embedding-free alternatives, Data Selection via Importance Resampling (DSI
 \begin{figure*}[t]
   \centering
   {\includegraphics[width=1.0\textwidth]{./plots/code_all_models.png}}
-  \caption{\textbf{Python Code Generation (CE Convergence Diagnostic):} Cross-entropy test loss vs.\ training tokens for Gemma2-2B (top) and CodeGemma-2B (bottom). \texttt{ZIP-FIT} (blue) reduces target CE loss faster than hashed $n$-gram DSIR (green) and task-agnostic D4 (red), matching DSIR's minimum loss with $52.55\%$--$85.11\%$ fewer tokens in these polluted pools. Execution Pass@$k$ results are reported in Table~\ref{tab:humaneval_main}.}
+  \caption{\textbf{Python Code Generation (Cross-Entropy [CE] Convergence Diagnostic):} Test CE loss vs.\ training tokens for Gemma2-2B (top) and CodeGemma-2B (bottom). \texttt{ZIP-FIT} (blue) reduces target CE loss faster than hashed $n$-gram DSIR (green) and task-agnostic Document De-Duplication and Diversification (D4; red), matching DSIR's minimum loss with $52.55\%$--$85.11\%$ fewer tokens in these polluted pools. Execution Pass@$k$ results are reported in Table~\ref{tab:humaneval_main}.}
   \label{fig:code-all-models}
 \end{figure*}
 

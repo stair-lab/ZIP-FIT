@@ -1,4 +1,4 @@
-\section{Comparative Evaluation: Convergence Diagnostics and HumanEval Pass@$k$}
+\section{Comparative Evaluation: Convergence Diagnostics and HumanEval \texorpdfstring{Pass@$k$}{Pass@k}}
 \label{sec:efficient}
 
 \begin{figure*}[t]
@@ -16,7 +16,7 @@ Across $\sim 185\,\text{k}$ mixed sequences (UDACA/AF, LeanDojo, Algebraic Stack
 On this target corpus, \texttt{ZIP-FIT} selection runs up to $65.8\%$ faster than DSIR on CPU.
 \emph{Diagnostic caveat:} These curves measure target cross-entropy only; functional Lean~4 theorem compilation and semantic equivalence on ProofNet remain important next-step evaluations noted in Section~\ref{sec:conclusion}.
 
-\subsection{Python Code Generation: Cross-Entropy and HumanEval Pass@$k$}
+\subsection{Python Code Generation: Cross-Entropy and HumanEval \texorpdfstring{Pass@$k$}{Pass@k}}
 \label{sec:humaneval_main}
 Using mixed code and web sources (Mostly Basic Python Problems [MBPP] \citep{austin2021programsynthesislargelanguage}, Python Code Instructions, Python Docstrings, Algebraic Stack, C4, WikiText; Appendix~\ref{app:subsec:dataset_composition_code}), \texttt{ZIP-FIT} lowers test CE faster than DSIR and D4 for both Gemma2-2B ($52.55\%$--$82.65\%$) and CodeGemma-2B ($61.48\%$--$85.11\%$; Figure~\ref{fig:code-all-models}) while executing selection in $32\,\text{s}$--$85\,\text{s}$ vs.\ $97\,\text{s}$ for DSIR (CPU) and $5\,\text{h}$ for D4 (\texttt{opt-125m} on GPU, Appendix~\ref{sec:profiling_run_times}).
 
@@ -33,12 +33,12 @@ None & Pretrained Gemma2-2B & $15.24$ & $38.81$ & --- \\
 None & Pretrained Gemma2-2B (4-bit Quantized Low-Rank Adaptation [QLoRA] base) & $6.09$ & --- & --- \\
 \midrule
 Full fine-tuning (FT) & \texttt{ZIP-FIT} & $\mathbf{18.86}$ & $41.78$ & $\mathbf{32\,\text{s}}$ (CPU) \\
-Full FT & LESS \citep{xia2024less} & $18.06$ & $40.19$ & $19\,\text{h}$ (4 GPUs) \\
+Full FT & LESS \citep{xia2024less} & $18.06$ & $40.19$ & $19\,\text{h}$ (GPU) \\
 Full FT & DSIR \citep{dsir} & $17.98$ & $\mathbf{44.27}$ & $97\,\text{s}$ (CPU) \\
 \midrule
 4-bit QLoRA & \texttt{ZIP-FIT} & $\mathbf{12.19}$ & --- & $\mathbf{32\,\text{s}}$ (CPU) \\
 4-bit QLoRA & DSIR & $9.14$ & --- & $97\,\text{s}$ (CPU) \\
-4-bit QLoRA & D4 (task-agnostic dedup) & $6.09$ & --- & $7\,\text{h}\,40\,\text{m}$ (1 GPU) \\
+4-bit QLoRA & D4 (task-agnostic dedup) & $6.09$ & --- & $7\,\text{h}\,40\,\text{m}$ (GPU) \\
 \bottomrule
 \end{tabular}%
 }

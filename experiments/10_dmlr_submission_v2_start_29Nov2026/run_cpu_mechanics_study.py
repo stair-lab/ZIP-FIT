@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import gzip
 import json
 import math
@@ -492,8 +493,10 @@ def digitize_fig3_and_stats() -> Dict[str, object]:
         }
 
     gpt2 = reg_diag(left_pts, left_names)
+    gpt2_loo_pn = reg_diag(left_pts[:-1], left_names[:-1])
     gpt2_shared5 = reg_diag(left_pts[:5], left_names[:5])
     mistral = reg_diag(right_pts, right_names)
+    mistral_loo_pn = reg_diag(right_pts[:-1], right_names[:-1])
 
     # HumanEval Table 1 statistical summary
     he_rows = []
@@ -522,10 +525,87 @@ def digitize_fig3_and_stats() -> Dict[str, object]:
             "count_164_or_4920": (n164_a, n164_b),
         })
 
-    return {"fig3_gpt2": gpt2, "fig3_gpt2_shared5": gpt2_shared5, "fig3_mistral7b": mistral, "humaneval_table1": he_rows}
+    return {
+        "fig3_gpt2": gpt2,
+        "fig3_gpt2_loo_proofnet_val": gpt2_loo_pn,
+        "fig3_gpt2_shared5": gpt2_shared5,
+        "fig3_mistral7b": mistral,
+        "fig3_mistral7b_loo_proofnet_val": mistral_loo_pn,
+        "humaneval_table1": he_rows,
+    }
+
+
+def generate_plots(exp_b_rows: List[Dict[str, object]], exp_c_rows: List[Dict[str, object]]) -> None:
+    """Generate vector PDF and high-DPI PNG figures for length-window ablation and CPU scaling."""
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10.0})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.6), dpi=300)
+
+    x_kb = [r["lean_median_bytes"] / 1024.0 for r in exp_b_rows]
+    prose_x_kb = [r["prose_median_bytes"] / 1024.0 for r in exp_b_rows[:-1]]
+    ax1.plot(x_kb, [r["lean_gzip1_mean"] for r in exp_b_rows], "o-", color="#8C1515", lw=2.2, label="In-domain Lean 4 (gzip-1 NCD)")
+    ax1.plot(prose_x_kb, [r["prose_gzip1_mean"] for r in exp_b_rows[:-1]], "s--", color="#4D4F53", lw=1.8, label="Off-domain prose (gzip-1 NCD)")
+    ax1.plot(x_kb, [r["lean_lz4_0_mean"] for r in exp_b_rows], "^-", color="#006B81", lw=1.9, label="In-domain Lean 4 (LZ4-0 NCD)")
+    ax1.axvline(32.0, color="#B1040E", ls=":", lw=1.4, label="32 KB gzip sliding window")
+    ax1.set_xscale("log")
+    ax1.set_xlabel("Candidate Document Length (KB, log scale)", fontweight="bold")
+    ax1.set_ylabel("Mean Pairwise NCD Similarity\n(1 - NCD)", fontweight="bold")
+    ax1.set_title("(a) Pairwise NCD Collapses Across Length Tiers", fontweight="bold", fontsize=10.5, pad=8)
+    ax1.grid(True, alpha=0.25)
+    ax1.legend(frameon=True, fontsize=8.3, loc="upper right")
+
+    ax2.plot(x_kb, [r["lean_zdict1_mean"] for r in exp_b_rows], "o-", color="#175E54", lw=2.2, label="In-domain Lean 4 (zlib zdict O(N))")
+    ax2.plot(prose_x_kb, [r["prose_zdict1_mean"] for r in exp_b_rows[:-1]], "s--", color="#4D4F53", lw=1.8, label="Off-domain prose (zlib zdict O(N))")
+    ax2.plot(x_kb, [r["lean_char4_tfidf_mean"] for r in exp_b_rows], "d-", color="#820000", lw=1.8, label="In-domain Lean 4 (Char 4-gram TF-IDF)")
+    ax2.plot(prose_x_kb, [r["prose_char4_tfidf_mean"] for r in exp_b_rows[:-1]], "x:", color="#8C8C8C", lw=1.6, label="Off-domain prose (Char 4-gram TF-IDF)")
+    ax2.set_xscale("log")
+    ax2.set_xlabel("Candidate Document Length (KB, log scale)", fontweight="bold")
+    ax2.set_ylabel("Normalized Score\n(Byte-Saving Ratio / Cosine)", fontweight="bold")
+    ax2.set_title("(b) Target-Dict O(N) & Char TF-IDF Separation", fontweight="bold", fontsize=10.5, pad=8)
+    ax2.grid(True, alpha=0.25)
+    ax2.legend(frameon=True, fontsize=8.1, loc="best")
+
+    fig.tight_layout(w_pad=3.2)
+    fig.savefig(PLOTS_DIR / "fig_length_window_ablation.pdf", bbox_inches="tight")
+    fig.savefig(PLOTS_DIR / "fig_length_window_ablation.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+    # Generate Figure C: fig_zdict_scaling.pdf / png
+    fig, ax = plt.subplots(figsize=(7.2, 4.5), dpi=300)
+    ns = [r["n_targets"] for r in exp_c_rows]
+    ax.plot(ns, [r["gzip1_ms"] for r in exp_c_rows], "o-", color="#8C1515", lw=2.2, label="gzip-1 NCD (O(N × n) pairwise)")
+    ax.plot(ns, [r["lz4_0_ms"] for r in exp_c_rows], "^-", color="#006B81", lw=2.0, label="LZ4-0 NCD (O(N × n) pairwise)")
+    ax.plot(ns, [r["zdict1_ms"] for r in exp_c_rows], "s-", color="#175E54", lw=2.2, label="zlib zdict per-byte gain (O(N))")
+    ax.plot(ns, [r["char4_tfidf_ms"] for r in exp_c_rows], "d--", color="#4D4F53", lw=1.9, label="Char 4-gram TF-IDF (CPU baseline)")
+    ax.set_yscale("log")
+    ax.set_ylim(4.0, 6500.0)
+    ax.set_xlabel("Target Validation Set Size (n examples)", fontweight="bold")
+    ax.set_ylabel("Single-Core Wall Time for N = 400\nCandidates (ms, log scale)", fontweight="bold")
+    ax.set_title("CPU Scaling: O(N × n) Pairwise NCD vs. O(N) Target-Dict Gain", fontweight="bold", fontsize=11.0, pad=8)
+    ax.grid(True, alpha=0.25)
+    ax.legend(frameon=True, fontsize=8.2, loc="upper left", ncol=2)
+    fig.tight_layout()
+    fig.savefig(PLOTS_DIR / "fig_zdict_scaling.pdf", bbox_inches="tight")
+    fig.savefig(PLOTS_DIR / "fig_zdict_scaling.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Deterministic CPU compression-mechanics study for ZIP-FIT DMLR v2.")
+    parser.add_argument(
+        "--plots-and-reanalysis-only",
+        action="store_true",
+        help="Regenerate plots from existing cpu_mechanics_results.json and recompute reanalysis_stats.json without rerunning timed benchmarks.",
+    )
+    args = parser.parse_args()
+
+    if args.plots_and_reanalysis_only:
+        cpu_results = json.loads((RESULTS_DIR / "cpu_mechanics_results.json").read_text(encoding="utf-8"))
+        generate_plots(cpu_results["experiment_b_length_window"], cpu_results["experiment_c_scaling"])
+        reanalysis = digitize_fig3_and_stats()
+        (RESULTS_DIR / "reanalysis_stats.json").write_text(json.dumps(reanalysis, indent=2), encoding="utf-8")
+        print(json.dumps({"status": "OK", "mode": "plots-and-reanalysis-only"}, indent=2))
+        return
+
     t0_all = time.perf_counter()
     pn_val = load_proofnet_split(ROOT / "data/split_data/proofnet/valid.jsonl")
     pn_test = load_proofnet_split(ROOT / "data/split_data/proofnet/test.jsonl")
@@ -673,55 +753,7 @@ def main() -> None:
             timings[k] = round(float(np.median(trials)), 2)
         exp_c_rows.append(timings)
 
-    # Generate Figure B: fig_length_window_ablation.pdf / png
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10.0})
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.6), dpi=300)
-
-    x_kb = [r["lean_median_bytes"] / 1024.0 for r in exp_b_rows]
-    ax1.plot(x_kb, [r["lean_gzip1_mean"] for r in exp_b_rows], "o-", color="#8C1515", lw=2.2, label="In-domain Lean 4 (gzip-1 NCD)")
-    ax1.plot(x_kb[:-1], [r["prose_gzip1_mean"] for r in exp_b_rows[:-1]], "s--", color="#4D4F53", lw=1.8, label="Off-domain prose (gzip-1 NCD)")
-    ax1.plot(x_kb, [r["lean_lz4_0_mean"] for r in exp_b_rows], "^-", color="#006B81", lw=1.9, label="In-domain Lean 4 (LZ4-0 NCD)")
-    ax1.axvline(32.0, color="#B1040E", ls=":", lw=1.4, label="32 KB gzip sliding window")
-    ax1.set_xscale("log")
-    ax1.set_xlabel("Candidate Document Length (KB, log scale)", fontweight="bold")
-    ax1.set_ylabel("Mean Pairwise NCD Similarity\n(1 - NCD)", fontweight="bold")
-    ax1.set_title("(a) Pairwise NCD Collapses Across Length Tiers", fontweight="bold", fontsize=10.5, pad=8)
-    ax1.grid(True, alpha=0.25)
-    ax1.legend(frameon=True, fontsize=8.3, loc="upper right")
-
-    ax2.plot(x_kb, [r["lean_zdict1_mean"] for r in exp_b_rows], "o-", color="#175E54", lw=2.2, label="In-domain Lean 4 (zlib zdict O(N))")
-    ax2.plot(x_kb[:-1], [r["prose_zdict1_mean"] for r in exp_b_rows[:-1]], "s--", color="#4D4F53", lw=1.8, label="Off-domain prose (zlib zdict O(N))")
-    ax2.plot(x_kb, [r["lean_char4_tfidf_mean"] for r in exp_b_rows], "d-", color="#820000", lw=1.8, label="In-domain Lean 4 (Char 4-gram TF-IDF)")
-    ax2.plot(x_kb[:-1], [r["prose_char4_tfidf_mean"] for r in exp_b_rows[:-1]], "x:", color="#8C8C8C", lw=1.6, label="Off-domain prose (Char 4-gram TF-IDF)")
-    ax2.set_xscale("log")
-    ax2.set_xlabel("Candidate Document Length (KB, log scale)", fontweight="bold")
-    ax2.set_ylabel("Normalized Score\n(Byte-Saving Ratio / Cosine)", fontweight="bold")
-    ax2.set_title("(b) Target-Dict O(N) & Char TF-IDF Separation", fontweight="bold", fontsize=10.5, pad=8)
-    ax2.grid(True, alpha=0.25)
-    ax2.legend(frameon=True, fontsize=8.1, loc="best")
-
-    fig.tight_layout(w_pad=3.2)
-    fig.savefig(PLOTS_DIR / "fig_length_window_ablation.pdf", bbox_inches="tight")
-    fig.savefig(PLOTS_DIR / "fig_length_window_ablation.png", dpi=300, bbox_inches="tight")
-    plt.close(fig)
-
-    # Generate Figure C: fig_zdict_scaling.pdf / png
-    fig, ax = plt.subplots(figsize=(7.2, 4.5), dpi=300)
-    ns = [r["n_targets"] for r in exp_c_rows]
-    ax.plot(ns, [r["gzip1_ms"] for r in exp_c_rows], "o-", color="#8C1515", lw=2.2, label="gzip-1 NCD (O(N × n) pairwise)")
-    ax.plot(ns, [r["lz4_0_ms"] for r in exp_c_rows], "^-", color="#006B81", lw=2.0, label="LZ4-0 NCD (O(N × n) pairwise)")
-    ax.plot(ns, [r["zdict1_ms"] for r in exp_c_rows], "s-", color="#175E54", lw=2.2, label="zlib zdict per-byte gain (O(N))")
-    ax.plot(ns, [r["char4_tfidf_ms"] for r in exp_c_rows], "d--", color="#4D4F53", lw=1.9, label="Char 4-gram TF-IDF (CPU baseline)")
-    ax.set_yscale("log")
-    ax.set_xlabel("Target Validation Set Size (n examples)", fontweight="bold")
-    ax.set_ylabel("Single-Core Wall Time for N = 400\nCandidates (ms, log scale)", fontweight="bold")
-    ax.set_title("CPU Scaling: O(N × n) Pairwise NCD vs. O(N) Target-Dict Gain", fontweight="bold", fontsize=11.0, pad=8)
-    ax.grid(True, alpha=0.25)
-    ax.legend(frameon=True, fontsize=8.8, loc="upper left")
-    fig.tight_layout()
-    fig.savefig(PLOTS_DIR / "fig_zdict_scaling.pdf", bbox_inches="tight")
-    fig.savefig(PLOTS_DIR / "fig_zdict_scaling.png", dpi=300, bbox_inches="tight")
-    plt.close(fig)
+    generate_plots(exp_b_rows, exp_c_rows)
 
     reanalysis = digitize_fig3_and_stats()
     header_overhead = {

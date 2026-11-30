@@ -30,3 +30,10 @@ python3 experiments/10_dmlr_submission_v2_start_29Nov2026/run_cpu_mechanics_stud
 python3 -m pytest -v
 cmp -s CLAUDE.md AGENTS.md
 ```
+
+---
+
+## 2-Stage Mid QA Summary (`QA_BASE=a22572ad4691c655b90240b9c778d72b34f9786e`)
+
+- **Stage 1 (`agy --model gemini-4-carbon-high`):** `PASS_WITH_FIXES` — synced Table 3 mixed-pool runtimes & Table 1 5-corpus ordinary least squares (`OLS`) precision to JSON telemetry, wrote full formal Proposition 1 `\begin{proof}` with exact container-header identity $c_{\mathrm{hdr}}$ and boundary slack $\delta$, fixed Figure 4 y-axis caption range, deduplicated `.bbl` entries, expanded first-use acronyms, and matched `01_abstract.tex` verbatim to `openreview_checklist_v2.md`.
+- **Stage 2 (`agy --model gemini-pro-orchestrator`):** `PASS_WITH_FIXES` — fixed Figure 8 off-domain prose x-coordinates (`prose_median_bytes`), moved Figure 9 legend to avoid curve overlap, persisted `fig3_gpt2_loo_proofnet_val` / `fig3_mistral7b_loo_proofnet_val` into `reanalysis_stats.json`, tightened `lz4.frame` framing (`23 B` non-empty) + verified `0` monotonicity violations across all `79,920` Table 3 pairs, removed ungrounded Table 2 GPU counts, cleared `hyperref`/overfull warnings, and rebuilt `00_dmlr_zipfit_v2.pdf` (`26` pp.) + `DMLR_2026_ZipFit_v2_source.tar.gz`.

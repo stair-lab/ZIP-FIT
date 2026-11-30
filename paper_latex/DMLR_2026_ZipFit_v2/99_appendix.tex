@@ -1,4 +1,4 @@
-\section{\texttt{gzip} and Lossless Compression Mechanics Details}
+\section{\texorpdfstring{\texttt{gzip}}{gzip} and Lossless Compression Mechanics Details}
 \label{app:sec:gzip_compression_details}
 
 \texttt{gzip} implements \texttt{DEFLATE}, combining Lempel--Ziv 1977 (LZ77) backward-reference matching (across a $32\,\text{KB}$ sliding window) with variable-length Huffman entropy coding. Note that \texttt{gzip}, \texttt{LZ4}, \texttt{zstd}, \texttt{Snappy}, and \texttt{lzma} are all strictly \textbf{lossless}: varying effort levels alters code-length estimation (e.g., match depth, window utilization, and entropy header tables) without discarding recoverable bytes from the input sequence.
@@ -13,7 +13,7 @@ The source pool combines: \textbf{MBPP} ($964$), \textbf{Python Code Instruction
 
 \subsection{Hyperparameters for Model Fine-Tuning}
 \label{app:subsec:training_hps}
-The unified training configuration reports block size $1024$, learning rate $7.5 \times 10^{-7}$, per-device batch size $4$, $1$ epoch, weight decay $0.01$, and maximum gradient norm $1.0$ using Hugging Face \texttt{Trainer} and \texttt{Accelerate} on InternLM-Math-Plus-1.8B, Gemma2-2B, CodeGemma-2B, and Mistral-7B (with the standalone HumanEval rebuttal runner at \url{experiments/rebuttals/zipfit/ft_and_eval.py} using learning rate $8 \times 10^{-6}$ and $n=30$ vLLM samples per prompt).
+The unified training configuration reports block size $1024$, learning rate $7.5 \times 10^{-7}$, per-device batch size $4$, $1$ epoch, weight decay $0.01$, and maximum gradient norm $1.0$ using Hugging Face \texttt{Trainer} and \texttt{Accelerate} on InternLM-Math-Plus-1.8B, Gemma2-2B, CodeGemma-2B, and Mistral-7B (with the standalone HumanEval runner \nolinkurl{experiments/rebuttals/zipfit/ft_and_eval.py} using learning rate $8 \times 10^{-6}$ and $n=30$ vLLM samples per prompt).
 
 \newpage
 \section{Additional Autoformalization Convergence Curves}
@@ -40,7 +40,7 @@ Figure~\ref{fig:profiling_run_times} profiles selection wall time vs.\ final tes
 \newpage
 \section{CPU Mechanics Experimental Setup and Container-Header Measurements}
 \label{app:sec:cpu_mechanics_setup}
-All Section~\ref{sec:mechanics} experiments executed deterministically on a single CPU thread (\texttt{macOS-27.2.1-arm64}, 10-core Apple Silicon ARM64, Python 3.11.6, \texttt{zlib} 1.2.11, \texttt{lz4} 4.4.5, \texttt{scikit-learn} 1.8.0rc1) in $76.95\,\text{s}$ total (\url{experiments/10_dmlr_submission_v2_start_29Nov2026/run_cpu_mechanics_study.py}).
+All Section~\ref{sec:mechanics} experiments ran deterministically on a single CPU thread (\texttt{macOS-27.2.1-arm64}, 10-core Apple Silicon ARM64, Python~3.11.6, \texttt{zlib}~1.2.11, \texttt{lz4}~4.4.5, \texttt{scikit-learn}~1.8.0rc1) in $76.95\,\text{s}$ total via \nolinkurl{experiments/10_dmlr_submission_v2_start_29Nov2026/run_cpu_mechanics_study.py}.
 Measured empty-input container overhead bytes confirm: \texttt{gzip-1} $= 20\,\text{B}$, \texttt{lz4.frame-0} $= 11\,\text{B}$ (header+endmark), raw \texttt{DEFLATE} (\texttt{wbits=-15}) $= 2\,\text{B}$, and headerless \texttt{lz4.block(store\_size=False)} $= 1\,\text{B}$.
 To avoid synthetic repetition bias, the $186$ off-domain English prose items are completely unique ($186/186$ distinct strings, mean pairwise word Jaccard $= 0.0118$, max $= 0.1379$, corpus \texttt{gzip-6} ratio $= 0.4563$).
 

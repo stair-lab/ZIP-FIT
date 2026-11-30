@@ -33,7 +33,7 @@ A critical property of Eq.~(\ref{eq:ncd}) is its structural dependence on sequen
 
 \begin{proposition}[Length-Ratio Ceiling and Header Floor of Lossless NCD]
 \label{prop:length_ceiling}
-Decompose compressed byte length on any input $s$ as $C(s) = c_{\mathrm{hdr}} + P(s)$, where $c_{\mathrm{hdr}} \ge 0$ is a constant per-stream framing/header overhead and $P(s) \ge 0$ is the compressed payload size. For any pair $(x_i, x'_j)$ with $\max(C(x_i), C(x'_j)) > 0$:
+On any input $s$, decompose its compressed byte length as $C(s) = c_{\mathrm{hdr}} + P(s)$, where $c_{\mathrm{hdr}} \ge 0$ is a constant per-stream framing/header overhead and $P(s) \ge 0$ is the compressed payload size. For any pair $(x_i, x'_j)$ with $\max(C(x_i), C(x'_j)) > 0$:
 \begin{enumerate}
     \item \emph{(Exact decomposition \& unrelated-strings header floor)} Pairwise similarity satisfies the exact identity
     \begin{equation}
@@ -46,7 +46,7 @@ Decompose compressed byte length on any input $s$ as $C(s) = c_{\mathrm{hdr}} + 
     \label{eq:length_ceiling}
     1 - \mathrm{NCD}(x_i, x'_j) \le \frac{\min(C(x_i), C(x'_j)) + \delta}{\max(C(x_i), C(x'_j))} \le \frac{\min(P(x_i), P(x'_j))}{\max(P(x_i), P(x'_j))} + \frac{c_{\mathrm{hdr}} + \delta}{\max(C(x_i), C(x'_j))},
     \end{equation}
-    where the second inequality holds whenever $\max(P(x_i), P(x'_j)) > 0$, and the first bound is tight at $\delta = 0$ whenever $P(x_i \oplus x_i) = P(x_i)$.
+    where the second inequality holds whenever $\max(P(x_i), P(x'_j)) > 0$, and the first bound is tight at $\delta = 0$ whenever $x_i = x'_j$ and $P(x_i \oplus x_i) = P(x_i)$.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
