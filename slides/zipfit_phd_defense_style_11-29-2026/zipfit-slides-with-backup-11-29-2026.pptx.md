@@ -5,7 +5,7 @@ so the deck is readable, greppable and diffable inside Cursor. **Do not edit by 
 — edit the deck and re-run `~/agents-config/scripts/sync_slide_decks.py`.
 
 - source: `zipfit-slides-with-backup-11-29-2026.pptx`
-- source-sha256: `51dacb62605630f13f325b4fb1347d5cacfd302953cf359df86dc26b4af44250`
+- source-sha256: `dc66cdd42829972d0e23570f9539f97a9280ce4ed0373050c940ef4144d10e9d`
 - slides: 17
 - rendered PDF: `zipfit-slides-with-backup-11-29-2026.pptx.pdf`
 - freshness gate: `.slide-sync.json` at the repo root (authoritative)
@@ -47,7 +47,7 @@ via Compression-Based Alignment
 
 - No GPUs, embeddings, or gradients needed: 32s vs. 97s (DSIR), 7h 40m (D4), 19h (LESS).
 
-- Sources: arXiv:2410.18194 v2 (paper_latex/{DMLR,TMLR}_2026_ZipFit/) & stair-lab/ZIP-FIT @ 4ba8d4c (11-29-2026). DSIR = Data Selection via Importance Resampling; CE = cross-entropy; FT = fine-tuning; pp = percentage points; CPU/GPU = central/graphics processing unit; TMLR = Transactions on Machine Learning Research.
+- Sources: arXiv:2410.18194 v2 (paper_latex/{DMLR,TMLR}_2026_ZipFit/) & stair-lab/ZIP-FIT @ 4ba8d4c (11-29-2026). DSIR = Data Selection via Importance Resampling; D4 = Document De-Duplication and Diversification; LESS = Low-rank gradiEnt Similarity Search; CE = cross-entropy; FT = fine-tuning; pp = percentage points; CPU/GPU = central/graphics processing unit; TMLR = Transactions on Machine Learning Research.
 
 > **Speaker notes:** Title slide for ZIP-FIT (Embedding-Free Data Selection via Compression-Based Alignment). As of 11-29-2026: TMLR double-blind package in paper_latex/TMLR_2026_ZipFit/ (23 pp), DMLR fallback in paper_latex/DMLR_2026_ZipFit/ (30 pp), and open-source repo stair-lab/ZIP-FIT synced at 4ba8d4c (PyPI package zip-fit). Acronyms expanded: LM = language model, NCD = Normalized Compression Distance, DSIR = Data Selection via Importance Resampling, LESS = Low-rank gradiEnt Similarity Search, D4 = Document De-Duplication and Diversification, CE = cross-entropy, FT = fine-tuning, pp = percentage points, CPU = central processing unit, GPU = graphics processing unit, TMLR = Transactions on Machine Learning Research.
 
@@ -70,8 +70,8 @@ via Compression-Based Alignment
 
 - 2. Neural Embeddings & Gradients
 
-- Examples: D4 (OPT-125M embedding clustering) and LESS (gradient-based influence).
-- Compute bottleneck: D4 takes 5h (AF pool) to 7h 40m and LESS takes 19h (code pool, top 1M tokens).
+- Examples: D4 (Document De-Duplication and Diversification, OPT-125M) and LESS (Low-rank gradiEnt Similarity Search).
+- Compute bottleneck: D4 takes 5h (App. F code profiling) to 7h 40m (Table 1) and LESS takes 19h (code pool, top 1M tokens).
 - Domain sensitivity: Dense embeddings depend heavily on the pre-training corpus and proxy model.
 - Result: Too slow and GPU-bound for rapid domain iteration.
 
@@ -86,7 +86,7 @@ via Compression-Based Alignment
 
 - Sources: Section 1 (02_introduction.tex) & Appendix D, Table 1 / Appendix F (99_appendix.tex); AF = Autoformalization; DSIR = Data Selection via Importance Resampling.
 
-> **Speaker notes:** Motivation slide contrasting three prior selection paradigms: (1) binary classifiers like FastText in DeepSeekMath (Shao et al., 2024), (2) embedding/gradient selection like D4 (Tirumala et al., 2023, Document De-Duplication and Diversification using OPT-125M: 5h on the ~185k AF pool in Appendix F and 7h 40m selecting top 1M tokens on the code pool in Appendix D, Table 1) and LESS (19h selecting top 1M tokens on the code pool), (3) hashed n-gram importance resampling DSIR (Xie et al., 2023). Acronyms expanded: AF = Autoformalization, DSIR = Data Selection via Importance Resampling, GPU = graphics processing unit, CPU = central processing unit.
+> **Speaker notes:** Motivation slide contrasting three prior selection paradigms: (1) binary classifiers like FastText in DeepSeekMath (Shao et al., 2024), (2) embedding/gradient selection like D4 (Tirumala et al., 2023, Document De-Duplication and Diversification using OPT-125M: 5h in Appendix F Fig. 9 code-selection profiling and 7h 40m selecting top 1M tokens on the code pool in Appendix D, Table 1) and LESS (19h selecting top 1M tokens on the code pool), (3) hashed n-gram importance resampling DSIR (Xie et al., 2023). Acronyms expanded: AF = Autoformalization, DSIR = Data Selection via Importance Resampling, GPU = graphics processing unit, CPU = central processing unit.
 
 ## Slide 3
 
@@ -100,7 +100,7 @@ via Compression-Based Alignment
 
 - NCD Alignment Score (Higher = Stronger Alignment)
 
-- Pairwise NCD(xᵢ, x'ⱼ): [C(xᵢ ⊕ x'ⱼ) − min(C(xᵢ), C(x'ⱼ))] / max(C(xᵢ), C(x'ⱼ)) ∈ [0, 1]
+- Pairwise NCD(xᵢ, x'ⱼ): [C(xᵢ ⊕ x'ⱼ) − min(C(xᵢ), C(x'ⱼ))] / max(C(xᵢ), C(x'ⱼ)), where C(·) = compressed byte length and ⊕ = concatenation.
 - Mean similarity: ZIP-FIT-Alignment(xᵢ) = 1 − (1/n) ∑ⱼ NCD(xᵢ, x'ⱼ)
 - Selection step: Rank all N source sequences across CPU cores in parallel; keep top-K.
 
@@ -193,21 +193,21 @@ _(1 image on this slide)_
 
 - InternLM-Math-Plus-1.8B: 62.79% faster (353k tokens) and 57.65% faster (695k) than DSIR.
 - Mistral-7B: 56.25% faster (390k) and 37.50% faster (780k) than DSIR.
-- Gemma2-2B: 13.79% faster (346k) and 40.35% faster (693k) than DSIR; D4 stalls near base.
+- Gemma2-2B: 13.79% faster (346k) and 40.35% faster (693k) than DSIR; D4 lags sharply across all 3 models.
 
 - Compute & Metric Scope
 
-- Selection time: Up to 65.8% faster than DSIR and ~211x faster than D4 (85s vs. 5h; Appendix F).
+- Selection time: Up to 65.8% faster than DSIR (§5.1); ~211x faster than D4 (85s vs. 5h in App. F code profiling).
 - Mixed pool (~185k): UDACA/AF, LeanDojo, Algebraic Stack, C4, WikiText.
 - Caveat (important): Measured via ProofNet test CE loss; Lean 4 execution Pass@k is pending.
 
 - Takeaway: even math-specialized InternLM-Math-Plus-1.8B converges 62.8% faster when filtered by ZIP-FIT instead of DSIR.
 
-- Sources: Figure 5 (af_all_models3.png), Section 5.1 (05_efficient.tex), and Appendix A.2 & F (99_appendix.tex). Speedup = token savings to reach DSIR min CE.
+- Sources: Figure 5 (af_all_models3.png), §5.1 (05_efficient.tex), App. A.2 & F. Lower CE = better; speedup = (DSIR − ZIP-FIT) / DSIR tokens to reach DSIR min CE.
 
 _(1 image on this slide)_
 
-> **Speaker notes:** Autoformalization results from Section 5.1 (05_efficient.tex) and Figure 5 (af_all_models3.png; Appendix C Figure 7 also shows 22.2%–64.3% speedups at 42k–115k tokens). Source pool (~185k sequences, Appendix A.2): UDACA/AF (4.3k), C4 (10k), LeanDojo (10k), LeanDojo Informalized (10k), UDACA/AF-split (10k), WikiText (10k), Algebraic Stack subsets (<=10k each). Target: ProofNet validation (n=185). Evaluation: ProofNet test CE loss (Lower = better). Appendix F (99_appendix.tex L210) reports up to 65.8% faster selection vs. DSIR and 5h/85s = ~211x faster than D4 (OPT-125M). Important caveat: AF evaluation here is CE loss, not Lean 4 theorem compilation Pass@k.
+> **Speaker notes:** Autoformalization results from Section 5.1 (05_efficient.tex) and Figure 5 (af_all_models3.png; Appendix C Figure 7 also shows 22.2%–64.3% speedups at 42k–115k tokens). Source pool (~185k sequences, Appendix A.2): UDACA/AF (4.3k), C4 (10k), LeanDojo (10k), LeanDojo Informalized (10k), UDACA/AF-split (10k), WikiText (10k), Algebraic Stack subsets (<=10k each). Target: ProofNet validation (n=185). Evaluation: ProofNet test CE loss (Lower = better). Section 5.1 reports up to 65.8% faster selection vs. DSIR, and Appendix F (99_appendix.tex L210) reports 5h/85s = ~211x faster than D4 (OPT-125M) in Appendix F Fig. 9 code-selection profiling. Important caveat: AF evaluation here is CE loss, not Lean 4 theorem compilation Pass@k.
 
 ## Slide 7
 
@@ -228,12 +228,12 @@ _(1 image on this slide)_
 - Dataset Mix & Selection Cost
 
 - Mixed source pool: MBPP (964), Alpaca Python (5k), Docstrings/Code (10k), Algebraic Stack, C4 (10k), WikiText (10k).
-- Selection speed: 85s vs. 97s for DSIR in Fig. 9 (Section 5.2 also cites 25% faster processing).
+- Selection speed: 85s vs. 97s DSIR & 5h D4 in Fig. 9 (Section 5.2 also cites 25% faster processing vs. DSIR).
 - Target split: n = 82 HumanEval validation vs. n = 82 held-out HumanEval test.
 
 - Takeaway: ZIP-FIT captures Python syntax missed by hashed n-grams, lifting even code-pretrained CodeGemma-2B.
 
-- Sources: Figure 2 (code_all_models.png), Section 5.2 (05_efficient.tex), and Appendix A.3 & F (99_appendix.tex). Lower CE = better; MBPP = Mostly Basic Python Problems.
+- Sources: Figure 2 (code_all_models.png), §5.2 (05_efficient.tex), App. A.3 & F. Lower CE = better; speedup = (DSIR − ZIP-FIT) / DSIR tokens to reach DSIR min CE; MBPP = Mostly Basic Python Problems.
 
 _(1 image on this slide)_
 
@@ -260,7 +260,7 @@ _(1 image on this slide)_
 - Honest Caveats & Pass@10
 
 - Pass@10 (Full FT): DSIR leads at 44.27% vs. ZIP-FIT 41.78%, LESS 40.19%, Base 38.81%.
-- Scope: Single model (Gemma2-2B); no multi-seed CIs in Table 1.
+- Scope: Single model (Gemma2-2B, n = 82 test); no multi-seed CIs in Table 1.
 
 - Takeaway: ZIP-FIT outperforms gradient-based LESS on Pass@1 (18.86% vs. 18.06%) at 2,138x lower selection time (32s vs. 19h).
 
@@ -283,24 +283,24 @@ _(1 image on this slide)_
 - Nested Threshold Setup
 
 - Pool (~185k seqs): Filtered at ZIP-FIT alignment >0.1, >0.2, and >0.3 vs. ProofNet validation.
-- Strict subsets: >0.3 (~33k tokens) is inside >0.2 (~78k), inside >0.1 (~220k).
+- Strict subsets: >0.3 (~34k tokens) is inside >0.2 (~79k), inside >0.1 (~222k).
 
 - Quality Beats Token Quantity
 
-- Alignment >0.2: Reaches ~0.82 test CE loss in ~78k tokens, beating >0.1 (~220k tokens).
-- Alignment >0.3: Drops fastest in the first ~33k tokens before running out of qualifying data.
+- Alignment >0.2: Reaches ~0.81 test CE loss in ~79k tokens, slightly beating >0.1 (~222k tokens).
+- Alignment >0.3: Drops fastest in the first ~34k tokens before running out of qualifying data.
 
 - Practical Implication
 
 - No free lunch from noise: Adding misaligned sequences forces extra optimizer steps to overcome irrelevant patterns.
 
-- Takeaway: dropping low-alignment examples improves both final ProofNet CE loss and token efficiency (~3x fewer tokens).
+- Takeaway: dropping low-alignment examples improves both final ProofNet CE loss and token efficiency (~2.8x fewer tokens).
 
 - Sources: Figure 6 (remove_misaligned_data2.png) and Section 6 (06_misalignment.tex). Pretrained Mistral-7B ProofNet test CE baseline = 1.20; Lower CE = better.
 
 _(1 image on this slide)_
 
-> **Speaker notes:** Misalignment ablation from Section 6 (06_misalignment.tex) and Figure 6 (remove_misaligned_data2.png). Mistral-7B fine-tuned on nested subsets of the ~185k Autoformalization source pool filtered by ZIP-FIT alignment thresholds >0.1, >0.2, >0.3. Training on >0.2 (~78k tokens) achieves lower ProofNet test CE loss than training on ~220k tokens at >0.1, while >0.3 achieves the steepest initial descent over ~33k tokens.
+> **Speaker notes:** Misalignment ablation from Section 6 (06_misalignment.tex) and Figure 6 (remove_misaligned_data2.png). Mistral-7B fine-tuned on nested subsets of the ~185k Autoformalization source pool filtered by ZIP-FIT alignment thresholds >0.1, >0.2, >0.3. Training on >0.2 (~79k tokens, ~0.81 CE) achieves slightly lower ProofNet test CE loss than training on ~222k tokens at >0.1 (~0.81 CE), while >0.3 achieves the steepest initial descent over ~34k tokens.
 
 ## Slide 10
 
@@ -326,7 +326,7 @@ _(1 image on this slide)_
 
 - Takeaway: light compression retains alignment signals; zip-fit @ 4ba8d4c enforces paper defaults and tested reliability.
 
-- Sources: Appendix E, Figure 8 (zipf.png, 99_appendix.tex L185-206) and stair-lab/ZIP-FIT @ 4ba8d4c (zip_fit/zipfit.py, tests/test_zipfit.py).
+- Sources: Appendix E, Figure 8 (zipf.png, 99_appendix.tex L185-206) & stair-lab/ZIP-FIT @ 4ba8d4c. Higher Pass@1 = better; Δ = method − 6.09% base.
 
 _(1 image on this slide)_
 
@@ -347,7 +347,7 @@ _(1 image on this slide)_
 - Alignment predicts CE loss: R² = 0.90 (GPT-2) and R² = 0.75 (Mistral-7B) on ProofNet test at 22k tokens.
 - Consistent CE speedups: Up to 62.79% faster than DSIR on Autoformalization and 85.11% faster on Python code across 4 models (3 model families).
 - HumanEval Pass@1 + compute: 18.86% (Full FT) and 12.19% (4-bit QLoRA) in 32s on 1 CPU node vs. 97s (DSIR), 7h 40m (D4), 19h (LESS).
-- Quality > quantity: Thresholding (>0.2) beats training on ~3x more noisy tokens (>0.1).
+- Quality > quantity: Thresholding (>0.2) beats training on ~2.8x more noisy tokens (>0.1).
 - Light-compression mechanism: LZ4-0 / gzip-1 preserve alignment signals; enforced in pip install zip-fit (4ba8d4c).
 
 - Limitations & Open Gaps (Paper §§8–9 + Reviews)
@@ -360,7 +360,7 @@ _(1 image on this slide)_
 
 - Synthesis: ZIP-FIT excels on structured code and formal math; semantic NLU and multi-seed checks remain open.
 
-- Sources: Sections 3–10 (03–07_*.tex), Appendix D Table 1 (99_appendix.tex), and OpenReview gap log (experiments/01_dmlr_submission/or_reviews/REVIEWS_ANALYSIS.md).
+- Sources: Sections 2–10 (03–07_*.tex), Appendix D Table 1 (99_appendix.tex), and OpenReview gap log (experiments/01_dmlr_submission/or_reviews/REVIEWS_ANALYSIS.md).
 
 > **Speaker notes:** Balanced synthesis pairing established claims with explicit limitations from Sections 8–9 (07_conclusion.tex) and the OpenReview ICLR 2025/2026 review log. Note especially: (1) DSIR achieves higher Full-FT Pass@10 (44.27% vs. 41.78%); (2) AF uses CE loss rather than Lean 4 Pass@k; (3) compression misses semantic paraphrases in general NLU; (4) target-set size n ablation and dense embedding selector comparisons remain open; (5) Section 5 evaluates 4 models across 3 model families (InternLM-Math-Plus-1.8B, Gemma2-2B, CodeGemma-2B, Mistral-7B).
 
@@ -376,9 +376,9 @@ _(1 image on this slide)_
 
 - 1. Publication & Package
 
-- TMLR submission ready: 23-page double-blind Portable Document Format (PDF) and anonymized source tarball verified in paper_latex/TMLR_2026_ZipFit/.
+- TMLR submission ready: 23-page double-blind Portable Document Format (PDF) in paper_latex/TMLR_2026_ZipFit/ and anonymized source tarball in paper_latex/.
 - DMLR fallback ready: 30-page single-blind dmlr2e package kept unchanged as fallback.
-- Open-source repo clean: stair-lab/ZIP-FIT & brando90/ZIP-FIT synced on main (4ba8d4c); next step: bump version and publish PyPI v1.0.10+ with gzip default fix.
+- Open-source repo clean: stair-lab/ZIP-FIT & brando90/ZIP-FIT synced on main (4ba8d4c); next step: bump version and publish Python Package Index (PyPI) v1.0.10+ with gzip default fix.
 
 - 2. Empirical Follow-Ups
 
@@ -410,7 +410,7 @@ _(1 image on this slide)_
 
 - 1. Headline Claim — Compression Measures Task Alignment
 
-- Normalized Compression Distance (NCD(x, x') = [C(x ⊕ x') − min(C(x), C(x'))] / max(C(x), C(x'))) via gzip or LZ4 predicts target cross-entropy (CE) loss without embeddings or graphics processing units (GPUs).
+- Normalized Compression Distance (NCD(x, x') = [C(x ⊕ x') − min(C(x), C(x'))] / max(C(x), C(x')); C = compressed length, ⊕ = concat) via gzip or LZ4 predicts target cross-entropy (CE) loss without embeddings or graphics processing units (GPUs).
 
 - 2. Impact — Faster Convergence at Orders-of-Magnitude Lower Cost
 
@@ -457,16 +457,16 @@ _(1 image on this slide)_
 - Setup, Subtraction Order & Caveats
 
 - Pool & speedup metric: ~185k pool, ProofNet val target (n = 185); speedup % = (DSIR tokens − ZIP-FIT tokens) / DSIR tokens to reach DSIR min CE.
-- Selection speed: Up to 65.8% faster than DSIR and ~211x faster than D4 (85s vs. 5h; OPT-125M).
+- Selection speed: Up to 65.8% faster than DSIR (§5.1); ~211x faster than D4 (85s vs. 5h in App. F code profiling).
 - Scope caveats: Evaluated via ProofNet test CE loss (regular Lean 4 syntax); Lean 4 Pass@k and NLU text remain open.
 
 - Result 1: gzip alignment directly tracks downstream ProofNet CE loss and beats DSIR & D4 across all 3 AF models.
 
-- Backup 2/5. Sources: Fig. 3 (03_zip_fit.tex), §3 (04_interventional.tex), Fig. 5 / §5.1 (05_efficient.tex), App. A.2 & F. CE = cross-entropy; DSIR = Data Selection via Importance Resampling; AF = Autoformalization; NLU = natural language understanding.
+- Backup 2/5. Sources: Fig. 3 (03_zip_fit.tex), §3 (04_interventional.tex), Fig. 5 / §5.1 (05_efficient.tex), App. A.2 & F. CE = cross-entropy; DSIR = Data Selection via Importance Resampling; D4 = Document De-Duplication and Diversification; AF = Autoformalization; NLU = natural language understanding.
 
 _(1 image on this slide)_
 
-> **Speaker notes:** BACKUP 2/5 — Backing Result 1 (standalone). Re-expands acronyms: CE = cross-entropy, AF = Autoformalization, DSIR = Data Selection via Importance Resampling, NLU = natural language understanding. Shows both the interventional R^2 regression (Figure 3: GPT-2 0.90 p=0.001, Mistral-7B 0.75 p=0.025 at 22k tokens) and the exact Autoformalization speedup percentages from Figure 5 on the ~185k pool with n=185 ProofNet validation target, with explicit token-savings subtraction order and CE-loss / regular-syntax caveats.
+> **Speaker notes:** BACKUP 2/5 — Backing Result 1 (standalone). Re-expands acronyms: CE = cross-entropy, AF = Autoformalization, DSIR = Data Selection via Importance Resampling, D4 = Document De-Duplication and Diversification, NLU = natural language understanding. Shows both the interventional R^2 regression (Figure 3: GPT-2 0.90 p=0.001, Mistral-7B 0.75 p=0.025 at 22k tokens) and the exact Autoformalization speedup percentages from Figure 5 on the ~185k pool with n=185 ProofNet validation target, with explicit token-savings subtraction order, CE-loss / regular-syntax caveats, and the note that 85s vs. 5h is from Appendix F code profiling.
 
 ## Slide 15
 
@@ -521,7 +521,7 @@ _(1 image on this slide)_
 
 - Quality Over Quantity (Mistral-7B, Lower CE = better)
 
-- Threshold >0.2 (~78k tokens): Reaches ~0.82 ProofNet test CE loss (vs. 1.20 base), beating >0.1 (~220k); >0.3 (~33k) drops steepest.
+- Threshold >0.2 (~79k tokens): Reaches ~0.81 ProofNet test CE loss (vs. 1.20 base), slightly beating >0.1 (~222k); >0.3 (~34k) drops steepest.
 - Scope caveat: Single model (Mistral-7B, n = 185 ProofNet val target); evaluated on CE loss only.
 
 - Compressor Sensitivity (Δ = Method − 6.09% Base, Higher = better)
@@ -549,7 +549,7 @@ _(2 images on this slide)_
 
 - Prior Literature Streams (Verified Paper Citations)
 
-- Pre-training curation & classifiers: Brown et al. (2020), Gururangan et al. (2020), Shao et al. (2024, DeepSeekMath), Wettig et al. (2024, QuRating), Penedo et al. (2024, FineWeb), Li et al. (2024, DCLM) — need large labeled pools or pre-training scale.
+- Pre-training curation & classifiers: Brown et al. (2020), Gururangan et al. (2020), Shao et al. (2024, DeepSeekMath), Wettig et al. (2024, QuRating), Penedo et al. (2024, FineWeb), Li et al. (2024, DataComp-LM) — need large labeled pools or pre-training scale.
 - Embedding deduplication & selection: Abbas et al. (2023, SemDeDup) and Tirumala et al. (2023, D4) cluster neural embeddings; task-agnostic and GPU-heavy.
 - Importance resampling & reweighting: Xie et al. (2023, DSIR) matches hashed n-grams; Xie et al. (2023, DoReMi) reweights whole domains rather than individual examples.
 - Compression, LMs & Autoformalization: Jiang et al. (2022, 2023, gzip NCD + kNN), Delétang et al. (2024), Huang et al. (2024), Pandey (2024), Shaib et al. (2024), Yoran et al. (2025); AF: Wang et al. (2020), Wu et al. (2022).
@@ -558,12 +558,12 @@ _(2 images on this slide)_
 
 - 1. Task-aware compression selection: First framework using lossless NCD between source candidates and a small target set for LLM fine-tuning (embedding-free, 1 CPU node).
 - 2. Interventional alignment-to-loss link: Shows compression alignment predicts target CE loss (R² = 0.90 GPT-2, 0.75 Mistral-7B) and thresholded quality (>0.2) beats larger noisy sets.
-- 3. Speed & accuracy wins: Up to 85.1% faster CE convergence than DSIR and 18.86% HumanEval Pass@1 in 32s (beats 19h LESS & 7h 40m D4).
+- 3. Speed & accuracy wins: Up to 85.1% faster CE convergence than DSIR; HumanEval Pass@1 18.86% Full FT (vs. 18.06% LESS, 19h) and 12.19% QLoRA (vs. 6.09% D4, 7h 40m) in 32s.
 - 4. Light-compression finding: Shows lighter compression (LZ4-0, gzip-1) preserves alignment signals that aggressive levels erase.
 - Follow-up code release (11-29-2026 @ 4ba8d4c): pip install zip-fit hardened with gzip level-1 default, lazy optional backends, and 22 passing pytest checks (separate from paper claims).
 
 - Novelty: adapts gzip NCD (Jiang et al. 2023) & LM-compression insight (Delétang et al. 2024) to fine-tuning selection.
 
-- Backup 5/5. Citations verified in §1 (02_introduction.tex), §7 (07_conclusion.tex) & 00_dmlr_zipfit.bbl. NCD = Normalized Compression Distance; LM/LLM = (large) language model; DSIR = Data Selection via Importance Resampling; AF = Autoformalization; CE = cross-entropy; CPU/GPU = central/graphics processing unit; kNN = k-nearest neighbors.
+- Backup 5/5. Citations verified in §1 (02_introduction.tex), §7 (07_conclusion.tex) & 00_dmlr_zipfit.bbl. NCD = Normalized Compression Distance; LM/LLM = (large) language model; DSIR = Data Selection via Importance Resampling; AF = Autoformalization; CE = cross-entropy; CPU/GPU = central/graphics processing unit; kNN = k-nearest neighbors; FT = fine-tuning; QLoRA = quantized Low-Rank Adaptation.
 
 > **Speaker notes:** BACKUP 5/5 — Related Work & Novelty. Every single citation and year verified directly against 02_introduction.tex (§1), 07_conclusion.tex (§7 Related Works), and 00_dmlr_zipfit.bbl: Brown et al. 2020 (arXiv:2005.14165), Gururangan et al. 2020 (arXiv:2004.10964), Shao et al. 2024 (arXiv:2402.03300), Wettig et al. 2024 (arXiv:2402.09739), Penedo et al. 2024 (arXiv:2406.17557), Li et al. 2024 (arXiv:2406.11794), Abbas et al. 2023 (arXiv:2303.09540), Tirumala et al. 2023 (arXiv:2308.12284), Xie et al. 2023b DSIR (arXiv:2302.03169), Xie et al. 2023a DoReMi (arXiv:2305.10429), Jiang et al. 2022 (arXiv:2212.09410) & Jiang et al. 2023b (Findings ACL 2023), Delétang et al. 2024 (arXiv:2309.10668), Huang et al. 2024 (arXiv:2404.09937), Pandey 2024 (arXiv:2405.16684), Shaib et al. 2024 (arXiv:2403.00553), Yoran et al. 2025 (arXiv:2503.13992), Wang et al. 2020 (CPP/POPL), Wu et al. 2022 (arXiv:2205.12615). Follow-up open-source hardening at 4ba8d4c (11-29-2026) is explicitly separated from the paper's contributions.

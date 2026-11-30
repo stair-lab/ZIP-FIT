@@ -3,18 +3,18 @@
     "slides/zipfit_phd_defense_style_11-29-2026/zipfit-slides-with-backup-11-29-2026.pptx": {
       "derivatives": {
         "slides/zipfit_phd_defense_style_11-29-2026/zipfit-slides-with-backup-11-29-2026.pptx.md": {
-          "bytes": 35193,
+          "bytes": 35986,
           "kind": "md",
-          "sha256": "ea9b5873dd973c885b9572b4a9eb41ab03fcff037d1b37d68f9f601e17240f86"
+          "sha256": "8e7f596c75449f9f365c6bdf94ec41f091b3d135b7b32a1048c2548faa2e71e8"
         },
         "slides/zipfit_phd_defense_style_11-29-2026/zipfit-slides-with-backup-11-29-2026.pptx.pdf": {
-          "bytes": 3431394,
+          "bytes": 3425402,
           "kind": "pdf",
           "renderer": "LibreOffice 26.8.3.1 861effc5289d539f15c4c18d1ba8579ffd78728b",
-          "sha256": "12122e805954191e18a0aaa5118ede0a1f6a239cf5a7a195bb9239f9e80ee576"
+          "sha256": "7a044421efffa950290f21521c62465a3dae0614f435de133cb9eb1222e2dbb9"
         }
       },
-      "source_sha256": "51dacb62605630f13f325b4fb1347d5cacfd302953cf359df86dc26b4af44250"
+      "source_sha256": "dc66cdd42829972d0e23570f9539f97a9280ce4ed0373050c940ef4144d10e9d"
     }
   },
   "generator": "sync_slide_decks.py",
