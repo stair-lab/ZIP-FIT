@@ -49,26 +49,8 @@ TOTAL_SLIDES = 17
 
 
 # --------------------------------------------------------------------------- charts
-def generate_charts() -> dict[str, Path]:
-    """Generate crisp 300-DPI Stanford-palette charts from 99_appendix.tex Table 1."""
-    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    plt.rcParams.update(
-        {
-            "font.family": "sans-serif",
-            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
-            "axes.edgecolor": "#D1D5DB",
-            "axes.linewidth": 0.9,
-            "figure.facecolor": "#FFFFFF",
-            "axes.facecolor": "#FFFFFF",
-        }
-    )
-
-    fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(11.8, 4.35), dpi=300, gridspec_kw={"width_ratios": [1.35, 1.0]}
-    )
-    fig.patch.set_facecolor("#FFFFFF")
-
-    # Panel A: HumanEval Pass@1 (%) across Full FT and 4-bit QLoRA (99_appendix.tex Table 1)
+def _plot_pass1_panel(ax1) -> None:
+    """Plot Panel A: HumanEval Pass@1 (%) across Full FT and 4-bit QLoRA (Appendix D, Table 1)."""
     labels = [
         "Base\n(Full)",
         "DSIR\n(Full)",
@@ -93,7 +75,7 @@ def generate_charts() -> dict[str, Path]:
     xs = np.array([0, 1, 2, 3, 4.5, 5.5, 6.5, 7.5])
     bars = ax1.bar(xs, values, width=0.68, color=colors, edgecolor="#FFFFFF", linewidth=0.6)
     for bar, val, col in zip(bars, values, colors):
-        txt_col = "#8C1515" if col == "#8C1515" else "#1F2937"
+        is_crimson = col == "#8C1515"
         ax1.text(
             bar.get_x() + bar.get_width() / 2,
             val + 0.38,
@@ -101,8 +83,8 @@ def generate_charts() -> dict[str, Path]:
             ha="center",
             va="bottom",
             fontsize=8.2,
-            fontweight="bold" if col == "#8C1515" else "normal",
-            color=txt_col,
+            fontweight="bold" if is_crimson else "normal",
+            color="#8C1515" if is_crimson else "#1F2937",
         )
     ax1.axvline(3.75, color="#D1D5DB", linestyle="--", linewidth=1.0)
     ax1.text(1.5, 21.3, "Full Fine-Tuning (1M tokens)", ha="center", fontsize=8.8, fontweight="bold", color="#374151")
@@ -112,7 +94,7 @@ def generate_charts() -> dict[str, Path]:
     ax1.set_ylim(0, 23.0)
     ax1.set_ylabel("HumanEval Pass@1 (%, Higher = better)", fontsize=9.0, color="#1F2937")
     ax1.set_title(
-        "A. Gemma2-2B HumanEval Pass@1 (Table 1)",
+        "A. Gemma2-2B HumanEval Pass@1 (Appendix D, Table 1)",
         fontsize=10.2,
         fontweight="bold",
         color="#1F2937",
@@ -123,11 +105,13 @@ def generate_charts() -> dict[str, Path]:
     ax1.grid(True, axis="y", linestyle=":", alpha=0.55, color="#D1D5DB")
     ax1.set_axisbelow(True)
 
-    # Panel B: Data Selection Time in Seconds (log scale, Lower = better)
+
+def _plot_runtime_panel(ax2) -> None:
+    """Plot Panel B: Data Selection Time in Seconds (log scale, Lower = better)."""
     rt_methods = [
         "ZIP-FIT\n(CPU, 1 node)",
         "DSIR\n(CPU, 1 node)",
-        "D4\n(opt-125m GPU)",
+        "D4\n(OPT-125M GPU)",
         "LESS\n(Gradient GPU)",
     ]
     rt_secs = [32, 97, 7 * 3600 + 40 * 60, 19 * 3600]
@@ -138,7 +122,7 @@ def generate_charts() -> dict[str, Path]:
     ax2.set_xscale("log")
     ax2.set_xlim(10, 1.8e6)
     for bar, lbl, col in zip(bars2, rt_labels, rt_colors):
-        txt_col = "#8C1515" if col == "#8C1515" else "#1F2937"
+        is_crimson = col == "#8C1515"
         ax2.text(
             bar.get_width() * 1.25,
             bar.get_y() + bar.get_height() / 2,
@@ -146,8 +130,8 @@ def generate_charts() -> dict[str, Path]:
             va="center",
             ha="left",
             fontsize=8.2,
-            fontweight="bold" if col == "#8C1515" else "normal",
-            color=txt_col,
+            fontweight="bold" if is_crimson else "normal",
+            color="#8C1515" if is_crimson else "#1F2937",
         )
     ax2.set_yticks(y_pos)
     ax2.set_yticklabels(rt_methods, fontsize=8.4, color="#1F2937")
@@ -164,6 +148,28 @@ def generate_charts() -> dict[str, Path]:
     ax2.spines["right"].set_visible(False)
     ax2.grid(True, axis="x", which="major", linestyle=":", alpha=0.55, color="#D1D5DB")
     ax2.set_axisbelow(True)
+
+
+def generate_charts() -> dict[str, Path]:
+    """Generate crisp 300-DPI Stanford-palette charts from 99_appendix.tex Table 1."""
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update(
+        {
+            "font.family": "sans-serif",
+            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+            "axes.edgecolor": "#D1D5DB",
+            "axes.linewidth": 0.9,
+            "figure.facecolor": "#FFFFFF",
+            "axes.facecolor": "#FFFFFF",
+        }
+    )
+
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(11.8, 4.35), dpi=300, gridspec_kw={"width_ratios": [1.35, 1.0]}
+    )
+    fig.patch.set_facecolor("#FFFFFF")
+    _plot_pass1_panel(ax1)
+    _plot_runtime_panel(ax2)
 
     plt.tight_layout(w_pad=2.4)
     out_path = ASSETS_DIR / "fig_humaneval_passk_runtime.png"
@@ -300,6 +306,7 @@ def add_header(
     rule.fill.solid()
     rule.fill.fore_color.rgb = RULE_GRAY
     rule.line.fill.background()
+    rule.shadow.inherit = False
     return rule_y + 0.12
 
 
@@ -330,8 +337,8 @@ def add_takeaway(slide, text: str, *, y: float = 6.34, h: float = 0.56, font_siz
     )
 
 
-def add_footer(slide, text: str) -> None:
-    add_textbox(slide, 0.55, 6.96, 12.23, 0.34, text, font_size=9.5, color=MUTED)
+def add_footer(slide, text: str, *, font_size: float = 9.5) -> None:
+    add_textbox(slide, 0.55, 6.94, 12.23, 0.38, text, font_size=font_size, color=MUTED)
 
 
 def add_card(
@@ -437,6 +444,39 @@ def add_picture_fit(
     slide.shapes.add_picture(str(img_path), Inches(dx), Inches(dy), width=Inches(w), height=Inches(h))
 
 
+def _style_table_cell(
+    cell,
+    text: str,
+    *,
+    bg: RGBColor,
+    fg: RGBColor,
+    bold: bool,
+    sz: float,
+    align: PP_ALIGN,
+) -> None:
+    cell.fill.solid()
+    cell.fill.fore_color.rgb = bg
+    cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+    cell.margin_left = Inches(0.08)
+    cell.margin_right = Inches(0.08)
+    cell.margin_top = Inches(0.03)
+    cell.margin_bottom = Inches(0.03)
+    tf = cell.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    p.alignment = align
+    run = p.add_run()
+    run.text = text
+    run.font.name = FONT_BODY
+    run.font.size = Pt(sz)
+    run.font.bold = bold
+    run.font.color.rgb = fg
+
+
+def _col_align(col_idx: int) -> PP_ALIGN:
+    return PP_ALIGN.LEFT if col_idx <= 1 else PP_ALIGN.CENTER
+
+
 def add_table(
     slide,
     x: float,
@@ -451,58 +491,37 @@ def add_table(
     header_size: float = 10.8,
     highlight_rows: set[int] | None = None,
 ):
-    highlight_rows = highlight_rows or set()
+    highlighted = highlight_rows or set()
     shape = slide.shapes.add_table(len(rows) + 1, len(headers), Inches(x), Inches(y), Inches(w), Inches(h))
     table = shape.table
-    if col_widths:
-        for i, cw in enumerate(col_widths):
-            table.columns[i].width = Inches(cw)
-
-    def style_cell(cell, text: str, *, bg: RGBColor, fg: RGBColor, bold: bool, sz: float, align: PP_ALIGN):
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = bg
-        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-        cell.margin_left = Inches(0.08)
-        cell.margin_right = Inches(0.08)
-        cell.margin_top = Inches(0.03)
-        cell.margin_bottom = Inches(0.03)
-        tf = cell.text_frame
-        tf.word_wrap = True
-        p = tf.paragraphs[0]
-        p.alignment = align
-        run = p.add_run()
-        run.text = text
-        run.font.name = FONT_BODY
-        run.font.size = Pt(sz)
-        run.font.bold = bold
-        run.font.color.rgb = fg
+    for i, cw in enumerate(col_widths or ()):
+        table.columns[i].width = Inches(cw)
 
     for c_idx, head in enumerate(headers):
-        align = PP_ALIGN.LEFT if c_idx <= 1 else PP_ALIGN.CENTER
-        style_cell(
+        _style_table_cell(
             table.cell(0, c_idx),
             head,
             bg=TABLE_HEADER_BG,
             fg=WHITE,
             bold=True,
             sz=header_size,
-            align=align,
+            align=_col_align(c_idx),
         )
 
+    row_bgs = (WHITE, TABLE_ALT_BG)
     for r_idx, row in enumerate(rows):
-        is_hi = r_idx in highlight_rows
-        bg = CRIMSON_TINT if is_hi else (WHITE if r_idx % 2 == 0 else TABLE_ALT_BG)
+        is_hi = r_idx in highlighted
+        bg = CRIMSON_TINT if is_hi else row_bgs[r_idx % 2]
         fg = CRIMSON_DARK if is_hi else CHARCOAL
         for c_idx, val in enumerate(row):
-            align = PP_ALIGN.LEFT if c_idx <= 1 else PP_ALIGN.CENTER
-            style_cell(
+            _style_table_cell(
                 table.cell(r_idx + 1, c_idx),
                 val,
                 bg=bg,
                 fg=fg,
                 bold=is_hi,
                 sz=font_size,
-                align=align,
+                align=_col_align(c_idx),
             )
 
 
@@ -623,7 +642,9 @@ def build_slide_1(prs: Presentation) -> None:
 
     add_footer(
         slide,
-        "Sources: arXiv:2410.18194 v2 (paper_latex/DMLR_2026_ZipFit/, paper_latex/TMLR_2026_ZipFit/) and stair-lab/ZIP-FIT @ 4ba8d4c (11-29-2026).",
+        "Sources: arXiv:2410.18194 v2 (paper_latex/{DMLR,TMLR}_2026_ZipFit/) & stair-lab/ZIP-FIT @ 4ba8d4c (11-29-2026). "
+        "DSIR = Data Selection via Importance Resampling; CE = cross-entropy; FT = fine-tuning; pp = percentage points; CPU/GPU = central/graphics processing unit; TMLR = Transactions on Machine Learning Research.",
+        font_size=8.8,
     )
     set_notes(
         slide,
@@ -631,6 +652,7 @@ def build_slide_1(prs: Presentation) -> None:
         "As of 11-29-2026: TMLR double-blind package in paper_latex/TMLR_2026_ZipFit/ (23 pp), DMLR fallback in paper_latex/DMLR_2026_ZipFit/ (30 pp), "
         "and open-source repo stair-lab/ZIP-FIT synced at 4ba8d4c (PyPI package zip-fit). "
         "Acronyms expanded: LM = language model, NCD = Normalized Compression Distance, DSIR = Data Selection via Importance Resampling, "
+        "LESS = Low-rank gradiEnt Similarity Search, D4 = Document De-Duplication and Diversification, "
         "CE = cross-entropy, FT = fine-tuning, pp = percentage points, CPU = central processing unit, GPU = graphics processing unit, "
         "TMLR = Transactions on Machine Learning Research.",
     )
@@ -673,7 +695,7 @@ def build_slide_2(prs: Presentation) -> None:
         "2. Neural Embeddings & Gradients",
         [
             ("Examples:", "D4 (OPT-125M embedding clustering) and LESS (gradient-based influence)."),
-            ("Compute bottleneck:", "D4 takes 5h–7h 40m and LESS takes 19h to rank a 1M-token pool."),
+            ("Compute bottleneck:", "D4 takes 5h (AF pool) to 7h 40m and LESS takes 19h (code pool, top 1M tokens)."),
             ("Domain sensitivity:", "Dense embeddings depend heavily on the pre-training corpus and proxy model."),
             ("Result:", "Too slow and GPU-bound for rapid domain iteration."),
         ],
@@ -708,12 +730,12 @@ def build_slide_2(prs: Presentation) -> None:
     )
     add_footer(
         slide,
-        "Sources: Section 1 (02_introduction.tex) & Appendix Table 1 (99_appendix.tex); DSIR = Data Selection via Importance Resampling.",
+        "Sources: Section 1 (02_introduction.tex) & Appendix D, Table 1 / Appendix F (99_appendix.tex); AF = Autoformalization; DSIR = Data Selection via Importance Resampling.",
     )
     set_notes(
         slide,
         "Motivation slide contrasting three prior selection paradigms: (1) binary classifiers like FastText in DeepSeekMath (Shao et al., 2024), "
-        "(2) embedding/gradient selection like D4 (Tirumala et al., 2023, using OPT-125M, 5h on AF pool and 7h 40m on code pool) and LESS (19h on code pool), "
+        "(2) embedding/gradient selection like D4 (Tirumala et al., 2023, Document De-Duplication and Diversification using OPT-125M: 5h on the ~185k AF pool in Appendix F and 7h 40m selecting top 1M tokens on the code pool in Appendix D, Table 1) and LESS (19h selecting top 1M tokens on the code pool), "
         "(3) hashed n-gram importance resampling DSIR (Xie et al., 2023). "
         "Acronyms expanded: AF = Autoformalization, DSIR = Data Selection via Importance Resampling, GPU = graphics processing unit, CPU = central processing unit.",
     )
@@ -773,14 +795,14 @@ def build_slide_3(prs: Presentation) -> None:
     )
     add_footer(
         slide,
-        "Sources: Section 2 Algorithm 1 (03_zip_fit.tex), Appendix A (99_appendix.tex), and paper schematic zip-fit-final-schematic.png.",
+        "Sources: Figure 1 (zip-fit-final-schematic.png), Section 2 Algorithm 1 (03_zip_fit.tex), and Appendix A (99_appendix.tex).",
     )
     set_notes(
         slide,
-        "Explains the ZIP-FIT algorithm (Algorithm 1 in 03_zip_fit.tex). C(x) is the compressed byte length of text x under gzip (or LZ4), "
+        "Explains the ZIP-FIT algorithm (Algorithm 1 in 03_zip_fit.tex; schematic Figure 1 in 02_introduction.tex). C(x) is the compressed byte length of text x under gzip (or LZ4), "
         "and (+) denotes string concatenation. When x_i and x'_j share structure, C(x_i (+) x'_j) approaches max(C(x_i), C(x'_j)) so NCD approaches 0 and alignment approaches 1. "
         "When unrelated, C(x_i (+) x'_j) approximates C(x_i) + C(x'_j) so NCD approaches 1 and alignment approaches 0. "
-        "Cilibrasi & Vitanyi (2005) introduced NCD; Jiang et al. (2023) applied gzip NCD to text classification; ZIP-FIT applies it to task-aware LLM fine-tuning data selection.",
+        "Jiang et al. (2022, 2023) applied gzip NCD to kNN text classification; ZIP-FIT adapts compression alignment to task-aware LM fine-tuning data selection.",
     )
 
 
@@ -791,7 +813,7 @@ def build_slide_4(prs: Presentation) -> None:
         4,
         "PART 2 · VALIDATION",
         "Compression Alignment Strongly Predicts Target Cross-Entropy Loss",
-        "Controlling token count (22k tokens) on ProofNet test, higher ZIP-FIT alignment yields monotonically lower CE loss.",
+        "Controlling token count (22k tokens) on ProofNet test, higher ZIP-FIT alignment strongly tracks lower CE loss.",
     )
 
     add_picture_fit(slide, PLOTS_DIR / "ce_loss_combined.png", 0.55, y0 + 0.04, 8.75, 4.75)
@@ -842,13 +864,14 @@ def build_slide_4(prs: Presentation) -> None:
     )
     add_footer(
         slide,
-        "Sources: Figure 2 (ce_loss_combined.png), Section 2 (03_zip_fit.tex), and Section 3 (04_interventional.tex). NLU = natural language understanding.",
+        "Sources: Figure 3 (ce_loss_combined.png, 03_zip_fit.tex) and Section 3 (04_interventional.tex). NLU = natural language understanding.",
     )
     set_notes(
         slide,
-        "Validation experiment from Section 3 (04_interventional.tex) and Figure 2 (ce_loss_combined.png). "
+        "Validation experiment from Section 3 (04_interventional.tex) and Figure 3 (ce_loss_combined.png in 03_zip_fit.tex). "
         "Models: GPT-2 (124M) across 7 corpora (C4, WikiText, Docstring, AF-split, AF, LeanDojo, ProofNet Validation) and Mistral-7B across 6 corpora (omitting LeanDojo), "
-        "compared at 22k training tokens on the ProofNet test set. Linear regressions give R^2 = 0.90 (p = 0.001) for GPT-2 and R^2 = 0.75 (p = 0.025) for Mistral-7B. "
+        "compared at 22k training tokens on the ProofNet test set. Linear regressions give R^2 = 0.90 (p = 0.001) for GPT-2 and R^2 = 0.75 (p = 0.025) for Mistral-7B "
+        "(strong negative linear trend; small non-monotonic fluctuations occur among low/mid-alignment corpora such as WikiText vs. C4 on GPT-2 and AF/AF-split vs. Docstring on Mistral-7B). "
         "Caveat: ProofNet has highly structured formal syntax (also noted by ICLR 2026 reviewer R4); NLU validation remains open.",
     )
 
@@ -863,36 +886,36 @@ def build_slide_5(prs: Presentation) -> None:
         "Misaligned web/encyclopedia corpora (C4, WikiText) fail to reduce ProofNet test CE loss even after 100k tokens.",
     )
 
-    add_picture_fit(slide, PLOTS_DIR / "more_alignment_lower_loss.png", 0.55, y0 + 0.04, 12.23, 3.62)
+    add_picture_fit(slide, PLOTS_DIR / "more_alignment_lower_loss.png", 0.55, y0 + 0.02, 12.23, 3.50)
 
     add_card(
         slide,
         0.55,
-        y0 + 3.74,
+        y0 + 3.60,
         5.95,
-        1.14,
+        1.28,
         "High-Alignment Curves (a = 0.27–0.32)",
         [
-            ("Steep descent in 25k tokens:", "ProofNet Val (a = 0.32), ProofNet-split (a = 0.31), and MiniF2F-Lean4 (a = 0.27) drop CE loss sharply on both GPT-2 and Mistral-7B."),
+            ("Steep descent in 25k–40k tokens:", "ProofNet Val (a = 0.32) drops sharply on both GPT-2 and Mistral-7B; ProofNet-split (a = 0.31) and MiniF2F-Lean4 (a = 0.27) follow on Mistral-7B."),
         ],
         accent=CRIMSON,
         title_size=12.5,
-        body_size=11.0,
+        body_size=10.8,
         space_after=2.0,
     )
     add_card(
         slide,
         6.72,
-        y0 + 3.74,
+        y0 + 3.60,
         6.06,
-        1.14,
+        1.28,
         "Low-Alignment Curves (a = 0.08–0.18)",
         [
             ("Flat or negative gain:", "C4 (a = 0.08) and WikiText (a = 0.11) stay near or above the pretrained baseline (dashed line) through 100k tokens."),
         ],
         accent=SLATE,
         title_size=12.5,
-        body_size=11.0,
+        body_size=10.8,
         space_after=2.0,
     )
 
@@ -902,13 +925,13 @@ def build_slide_5(prs: Presentation) -> None:
     )
     add_footer(
         slide,
-        "Sources: Figure 3 (more_alignment_lower_loss.png) and Section 4 (04_interventional.tex). Lower CE test loss = better; a = ZIP-FIT gzip alignment.",
+        "Sources: Figure 4 (more_alignment_lower_loss.png) and Section 4 (04_interventional.tex). Lower CE test loss = better; a = ZIP-FIT gzip alignment.",
     )
     set_notes(
         slide,
-        "Section 4 learning-curve experiment (more_alignment_lower_loss.png). Shows ProofNet test CE loss vs. training tokens up to 100k tokens for GPT-2 (124M, left) "
-        "and Mistral-7B (right). Shorter curves reflect datasets containing fewer than 100k total tokens (e.g., ProofNet validation ~25k tokens, MiniF2F-Lean4 ~40k tokens). "
-        "Both models show steep monotonic CE reduction for high-alignment formal datasets and negligible or negative movement for C4/WikiText.",
+        "Section 4 learning-curve experiment (Figure 4, more_alignment_lower_loss.png). Shows ProofNet test CE loss vs. training tokens up to 100k tokens for GPT-2 (124M, left) "
+        "and Mistral-7B (right). Shorter curves reflect datasets containing fewer than 100k total tokens (ProofNet validation ~25k tokens on both panels; ProofNet-split ~25k and MiniF2F-Lean4 ~40k plotted on Mistral-7B). "
+        "Both models show steep CE loss reduction for high-alignment formal datasets and flat or slightly degraded loss for C4 and WikiText.",
     )
 
 
@@ -949,9 +972,9 @@ def build_slide_6(prs: Presentation) -> None:
         2.30,
         "Compute & Metric Scope",
         [
-            ("Selection time:", "Up to 65.8% faster than DSIR and ~211x faster than D4 (85s vs. 5h; Appendix D)."),
+            ("Selection time:", "Up to 65.8% faster than DSIR and ~211x faster than D4 (85s vs. 5h; Appendix F)."),
             ("Mixed pool (~185k):", "UDACA/AF, LeanDojo, Algebraic Stack, C4, WikiText."),
-            ("Caveat (important):", "Measured via ProofNet test CE loss; Lean 4 execution pass@k is pending."),
+            ("Caveat (important):", "Measured via ProofNet test CE loss; Lean 4 execution Pass@k is pending."),
         ],
         accent=AMBER_TEXT,
         bg_color=AMBER_BG,
@@ -966,15 +989,15 @@ def build_slide_6(prs: Presentation) -> None:
     )
     add_footer(
         slide,
-        "Sources: Figure 4 (af_all_models3.png), Section 5.1 (05_efficient.tex), and Appendix B/D (99_appendix.tex). Speedup = token savings to reach DSIR min CE.",
+        "Sources: Figure 5 (af_all_models3.png), Section 5.1 (05_efficient.tex), and Appendix A.2 & F (99_appendix.tex). Speedup = token savings to reach DSIR min CE.",
     )
     set_notes(
         slide,
-        "Autoformalization results from Section 5.1 (05_efficient.tex) and Figure 4 (af_all_models3.png). "
-        "Source pool (~185k sequences): UDACA/AF (4.3k), C4 (10k), LeanDojo (10k), LeanDojo Informalized (10k), UDACA/AF-split (10k), WikiText (10k), Algebraic Stack subsets (<=10k each). "
+        "Autoformalization results from Section 5.1 (05_efficient.tex) and Figure 5 (af_all_models3.png; Appendix C Figure 7 also shows 22.2%–64.3% speedups at 42k–115k tokens). "
+        "Source pool (~185k sequences, Appendix A.2): UDACA/AF (4.3k), C4 (10k), LeanDojo (10k), LeanDojo Informalized (10k), UDACA/AF-split (10k), WikiText (10k), Algebraic Stack subsets (<=10k each). "
         "Target: ProofNet validation (n=185). Evaluation: ProofNet test CE loss (Lower = better). "
-        "Appendix D (99_appendix.tex L210) reports 65.8% faster selection vs. DSIR and 5h/85s = ~211x faster than D4 (OPT-125M). "
-        "Important caveat: AF evaluation here is CE loss, not Lean 4 theorem compilation pass@k.",
+        "Appendix F (99_appendix.tex L210) reports up to 65.8% faster selection vs. DSIR and 5h/85s = ~211x faster than D4 (OPT-125M). "
+        "Important caveat: AF evaluation here is CE loss, not Lean 4 theorem compilation Pass@k.",
     )
 
 
@@ -1016,8 +1039,8 @@ def build_slide_7(prs: Presentation) -> None:
         "Dataset Mix & Selection Cost",
         [
             ("Mixed source pool:", "MBPP (964), Alpaca Python (5k), Docstrings/Code (10k), Algebraic Stack, C4 (10k), WikiText (10k)."),
-            ("Selection speed:", "85s vs. 97s for DSIR (25% faster selection; Section 5.2 / Fig. 7)."),
-            ("Target split:", "n = 82 HumanEval validation vs. held-out HumanEval test split."),
+            ("Selection speed:", "85s vs. 97s for DSIR in Fig. 9 (Section 5.2 also cites 25% faster processing)."),
+            ("Target split:", "n = 82 HumanEval validation vs. n = 82 held-out HumanEval test."),
         ],
         accent=SLATE,
         title_size=13.0,
@@ -1031,14 +1054,14 @@ def build_slide_7(prs: Presentation) -> None:
     )
     add_footer(
         slide,
-        "Sources: Figure 1 (code_all_models.png), Section 5.2 (05_efficient.tex), and Appendix B.2/D (99_appendix.tex). Lower CE loss = better.",
+        "Sources: Figure 2 (code_all_models.png), Section 5.2 (05_efficient.tex), and Appendix A.3 & F (99_appendix.tex). Lower CE = better; MBPP = Mostly Basic Python Problems.",
     )
     set_notes(
         slide,
-        "Python code generation results from Section 5.2 (05_efficient.tex) and code_all_models.png. "
-        "Target split: 82 HumanEval validation problems; evaluated on a disjoint held-out HumanEval test split. "
+        "Python code generation results from Section 5.2 (05_efficient.tex) and Figure 2 (code_all_models.png). "
+        "Target split: 82 HumanEval validation problems; evaluated on the disjoint 82-problem held-out HumanEval test split (99_appendix.tex L362). "
         "Both Gemma2-2B and code-pretrained CodeGemma-2B achieve their lowest test CE loss substantially faster with ZIP-FIT than DSIR or D4. "
-        "Notice Appendix Tables 2-3 also explain why qualitatively: ZIP-FIT's top picks align better with code than DSIR's web/R/HTML fragments.",
+        "Appendix F Figure 9 (runtime_zip_fit_vs_dsir_code.png) plots 85s vs. 97s selection time; Appendix G Tables 2-3 show qualitatively why ZIP-FIT's top picks align better with code than DSIR's web/R/HTML fragments.",
     )
 
 
@@ -1049,17 +1072,17 @@ def build_slide_8(prs: Presentation, chart_path: Path) -> None:
         8,
         "PART 3 · HUMANEVAL PASS@K",
         "HumanEval Pass@1: Beats LESS, DSIR, and D4 in 32 Seconds",
-        "Gemma2-2B fine-tuned on top 1M tokens (Appendix Table 1); differences written as (ZIP-FIT - baseline) in pp.",
+        "Gemma2-2B fine-tuned on top 1M tokens (Appendix D, Table 1); differences written as (ZIP-FIT − baseline) in pp.",
     )
 
-    add_picture_fit(slide, chart_path, 0.55, y0 + 0.02, 12.23, 3.46)
+    add_picture_fit(slide, chart_path, 0.55, y0 + 0.02, 12.23, 3.38)
 
     add_card(
         slide,
         0.55,
-        y0 + 3.56,
+        y0 + 3.48,
         4.00,
-        1.34,
+        1.42,
         "Full FT Pass@1 (Higher = better)",
         [
             ("ZIP-FIT 18.86%:", "+3.62 pp vs. Pre-trained (15.24%), +0.80 pp vs. LESS (18.06%), +0.88 pp vs. DSIR (17.98%)."),
@@ -1072,9 +1095,9 @@ def build_slide_8(prs: Presentation, chart_path: Path) -> None:
     add_card(
         slide,
         4.68,
-        y0 + 3.56,
+        y0 + 3.48,
         4.00,
-        1.34,
+        1.42,
         "4-Bit QLoRA Pass@1 (Higher = better)",
         [
             ("ZIP-FIT 12.19%:", "+6.10 pp vs. 4-bit Base (6.09%), +3.05 pp vs. DSIR (9.14%), +6.10 pp vs. D4 (6.09%)."),
@@ -1088,9 +1111,9 @@ def build_slide_8(prs: Presentation, chart_path: Path) -> None:
     add_card(
         slide,
         8.81,
-        y0 + 3.56,
+        y0 + 3.48,
         3.97,
-        1.34,
+        1.42,
         "Honest Caveats & Pass@10",
         [
             ("Pass@10 (Full FT):", "DSIR leads at 44.27% vs. ZIP-FIT 41.78%, LESS 40.19%, Base 38.81%."),
@@ -1109,11 +1132,12 @@ def build_slide_8(prs: Presentation, chart_path: Path) -> None:
     )
     add_footer(
         slide,
-        "Sources: Appendix Table 1 (99_appendix.tex L157-180). Subtraction order: ZIP-FIT - baseline in percentage points (pp). CI = confidence interval.",
+        "Sources: Appendix D, Table 1 (99_appendix.tex L157-180). Subtraction: ZIP-FIT − baseline in percentage points (pp). QLoRA = quantized Low-Rank Adaptation; CI = confidence interval.",
+        font_size=9.1,
     )
     set_notes(
         slide,
-        "Functional evaluation on HumanEval (Appendix Table 1, 99_appendix.tex) using Gemma2-2B fine-tuned on the top 1M selected tokens. "
+        "Functional evaluation on HumanEval (Appendix D, Table 1, 99_appendix.tex) using Gemma2-2B fine-tuned on the top 1M selected tokens. "
         "Full FT Pass@1: ZIP-FIT 18.86%, LESS 18.06%, DSIR 17.98%, Pre-trained base 15.24%. "
         "Full FT Pass@10: DSIR 44.27%, ZIP-FIT 41.78%, LESS 40.19%, Pre-trained base 38.81% (explicitly flagged so Pass@10 advantage of DSIR is transparent). "
         "4-bit QLoRA Pass@1: ZIP-FIT 12.19%, DSIR 9.14%, D4 6.09%, Pre-trained 4-bit base 6.09%. "
@@ -1188,11 +1212,11 @@ def build_slide_9(prs: Presentation) -> None:
     )
     add_footer(
         slide,
-        "Sources: Figure 5 (remove_misaligned_data2.png) and Section 6 (06_misalignment.tex). Pretrained Mistral-7B ProofNet test CE baseline = 1.20.",
+        "Sources: Figure 6 (remove_misaligned_data2.png) and Section 6 (06_misalignment.tex). Pretrained Mistral-7B ProofNet test CE baseline = 1.20; Lower CE = better.",
     )
     set_notes(
         slide,
-        "Misalignment ablation from Section 6 (06_misalignment.tex) and Figure 5 (remove_misaligned_data2.png). "
+        "Misalignment ablation from Section 6 (06_misalignment.tex) and Figure 6 (remove_misaligned_data2.png). "
         "Mistral-7B fine-tuned on nested subsets of the ~185k Autoformalization source pool filtered by ZIP-FIT alignment thresholds >0.1, >0.2, >0.3. "
         "Training on >0.2 (~78k tokens) achieves lower ProofNet test CE loss than training on ~220k tokens at >0.1, while >0.3 achieves the steepest initial descent over ~33k tokens.",
     )
@@ -1216,11 +1240,11 @@ def build_slide_10(prs: Presentation) -> None:
         y0 + 0.08,
         4.40,
         2.18,
-        "Compressor & Level Ablation (Paper Fig. 6)",
+        "Compressor & Level Ablation (Paper Fig. 8)",
         [
             ("LZ4 (min level):", "12.19% Pass@1 on Gemma2-2B 4-bit QLoRA (+6.10 pp vs. 6.09% base)."),
             ("gzip (min level):", "11.58% Pass@1 (+5.49 pp vs. base); smoother decay across levels."),
-            ("zstd & max levels:", "zstd consistently underperforms gzip and LZ4 (dropping below the 6.09% base at higher levels); aggressive compression erases fine syntax cues."),
+            ("zstd & max levels:", "zstd consistently underperforms gzip and LZ4 (dropping below the 6.09% base at higher levels); aggressive compression erases alignment signals."),
         ],
         accent=CRIMSON,
         title_size=13.0,
@@ -1248,18 +1272,18 @@ def build_slide_10(prs: Presentation) -> None:
 
     add_takeaway(
         slide,
-        "Takeaway: light compression retains syntactic cues; zip-fit @ 4ba8d4c enforces paper defaults and tested reliability.",
+        "Takeaway: light compression retains alignment signals; zip-fit @ 4ba8d4c enforces paper defaults and tested reliability.",
     )
     add_footer(
         slide,
-        "Sources: Appendix Figure 6 (zipf.png, 99_appendix.tex L185-206) and stair-lab/ZIP-FIT @ 4ba8d4c (zip_fit/zipfit.py, tests/test_zipfit.py).",
+        "Sources: Appendix E, Figure 8 (zipf.png, 99_appendix.tex L185-206) and stair-lab/ZIP-FIT @ 4ba8d4c (zip_fit/zipfit.py, tests/test_zipfit.py).",
     )
     set_notes(
         slide,
-        "Compression algorithm and level ablation from Appendix (99_appendix.tex, Figure 6 zipf.png), paired with the 11-29-2026 open-source package fixes on stair-lab/ZIP-FIT (4ba8d4c). "
+        "Compression algorithm and level ablation from Appendix E (99_appendix.tex, Figure 8 zipf.png), paired with the 11-29-2026 open-source package fixes on stair-lab/ZIP-FIT (4ba8d4c). "
         "On Gemma2-2B 4-bit QLoRA HumanEval Pass@1: LZ4 min level reaches 12.19%, gzip min level reaches 11.58%, both drop to ~5.5%–6.1% at max compression. "
         "Code hardening (11-29-2026, labeled separately from paper results): fixed Python gzip store-mode default (compress_level=0 -> 1), "
-        "added lazy optional imports for zstd/brotli/datasets, made Pool ranking deterministic via pool.imap, closed Issues #3 & #5, and passed 22/23 pytest cases (1 zstd skip on local arm64).",
+        "added lazy optional imports for zstd/brotli (and removed unused eager datasets import), made Pool ranking deterministic via pool.imap, closed Issues #3 & #5, and passed 22/23 pytest cases (1 zstd skip on local arm64).",
     )
 
 
@@ -1282,10 +1306,10 @@ def build_slide_11(prs: Presentation) -> None:
         "Established in Paper + Package",
         [
             ("Alignment predicts CE loss:", "R² = 0.90 (GPT-2) and R² = 0.75 (Mistral-7B) on ProofNet test at 22k tokens."),
-            ("Consistent CE speedups:", "Up to 62.79% faster than DSIR on Autoformalization and 85.11% faster on Python code across 4 model families."),
+            ("Consistent CE speedups:", "Up to 62.79% faster than DSIR on Autoformalization and 85.11% faster on Python code across 4 models (3 model families)."),
             ("HumanEval Pass@1 + compute:", "18.86% (Full FT) and 12.19% (4-bit QLoRA) in 32s on 1 CPU node vs. 97s (DSIR), 7h 40m (D4), 19h (LESS)."),
             ("Quality > quantity:", "Thresholding (>0.2) beats training on ~3x more noisy tokens (>0.1)."),
-            ("Light-compression mechanism:", "LZ4-0 / gzip-1 preserve structural signals; enforced in pip install zip-fit (4ba8d4c)."),
+            ("Light-compression mechanism:", "LZ4-0 / gzip-1 preserve alignment signals; enforced in pip install zip-fit (4ba8d4c)."),
         ],
         accent=GREEN_TEXT,
         bg_color=GREEN_BG,
@@ -1300,13 +1324,13 @@ def build_slide_11(prs: Presentation) -> None:
         y0 + 0.08,
         5.95,
         4.75,
-        "Limitations & Open Gaps (Paper §7 + Reviews)",
+        "Limitations & Open Gaps (Paper §§8–9 + Reviews)",
         [
             ("Domain breadth:", "Evaluated only on Autoformalization and Python code; paraphrases in general NLU remain untested."),
             ("Pass@10 & single-model scope:", "DSIR leads Full-FT HumanEval Pass@10 (44.27% vs. 41.78%); Table 1 tests Gemma2-2B without multi-seed CIs."),
-            ("Autoformalization functional eval:", "Reported via ProofNet test CE loss; Lean 4 execution pass@k is pending."),
+            ("Autoformalization functional eval:", "Reported via ProofNet test CE loss; Lean 4 execution Pass@k is pending."),
             ("Target-set dependency:", "Needs curated target examples (n = 185 ProofNet, n = 82 HumanEval); sensitivity to n and diversity is unmeasured."),
-            ("Missing dense baselines:", "Head-to-head comparisons vs. modern dense embedding selectors and MBPP pass@k remain open."),
+            ("Missing dense baselines:", "Head-to-head comparisons vs. modern dense embedding selectors and MBPP Pass@k remain open."),
         ],
         accent=AMBER_TEXT,
         bg_color=AMBER_BG,
@@ -1321,13 +1345,14 @@ def build_slide_11(prs: Presentation) -> None:
     )
     add_footer(
         slide,
-        "Sources: Sections 3–7 (03–07_*.tex), Appendix Table 1 (99_appendix.tex), and OpenReview gap log (experiments/01_dmlr_submission/or_reviews/REVIEWS_ANALYSIS.md).",
+        "Sources: Sections 3–10 (03–07_*.tex), Appendix D Table 1 (99_appendix.tex), and OpenReview gap log (experiments/01_dmlr_submission/or_reviews/REVIEWS_ANALYSIS.md).",
     )
     set_notes(
         slide,
-        "Balanced synthesis pairing established claims with explicit limitations from Section 7 (07_conclusion.tex) and the OpenReview ICLR 2025/2026 review log. "
-        "Note especially: (1) DSIR achieves higher Full-FT Pass@10 (44.27% vs. 41.78%); (2) AF uses CE loss rather than Lean 4 pass@k; "
-        "(3) compression misses semantic paraphrases in general NLU; (4) target-set size n ablation and dense embedding selector comparisons remain open.",
+        "Balanced synthesis pairing established claims with explicit limitations from Sections 8–9 (07_conclusion.tex) and the OpenReview ICLR 2025/2026 review log. "
+        "Note especially: (1) DSIR achieves higher Full-FT Pass@10 (44.27% vs. 41.78%); (2) AF uses CE loss rather than Lean 4 Pass@k; "
+        "(3) compression misses semantic paraphrases in general NLU; (4) target-set size n ablation and dense embedding selector comparisons remain open; "
+        "(5) Section 5 evaluates 4 models across 3 model families (InternLM-Math-Plus-1.8B, Gemma2-2B, CodeGemma-2B, Mistral-7B).",
     )
 
 
@@ -1351,7 +1376,7 @@ def build_slide_12(prs: Presentation) -> None:
         [
             ("TMLR submission ready:", "23-page double-blind Portable Document Format (PDF) and anonymized source tarball verified in paper_latex/TMLR_2026_ZipFit/."),
             ("DMLR fallback ready:", "30-page single-blind dmlr2e package kept unchanged as fallback."),
-            ("Open-source repo clean:", "stair-lab/ZIP-FIT & brando90/ZIP-FIT synced on main (4ba8d4c); next step: publish PyPI v1.0.9+ with gzip default fix."),
+            ("Open-source repo clean:", "stair-lab/ZIP-FIT & brando90/ZIP-FIT synced on main (4ba8d4c); next step: bump version and publish PyPI v1.0.10+ with gzip default fix."),
         ],
         accent=CRIMSON,
         body_size=11.6,
@@ -1365,7 +1390,7 @@ def build_slide_12(prs: Presentation) -> None:
         4.75,
         "2. Empirical Follow-Ups",
         [
-            ("Lean 4 AF pass@k:", "Run Pantograph/Lean 4 compilation pass@k on ProofNet & MiniF2F beyond CE loss."),
+            ("Lean 4 AF Pass@k:", "Run Pantograph/Lean 4 compilation Pass@k on ProofNet & MiniF2F beyond CE loss."),
             ("Domain & baseline breadth:", "Benchmark MultiPL-E, math, and general NLU against modern dense embedding selectors."),
             ("Target-set ablations:", "Measure sensitivity to target sample count n, target diversity, and multi-seed CIs."),
         ],
@@ -1379,7 +1404,7 @@ def build_slide_12(prs: Presentation) -> None:
         y0 + 0.08,
         3.85,
         4.75,
-        "3. Method Extensions (§7)",
+        "3. Method Extensions (§9 & App. H)",
         [
             ("Hybrid selection:", "Combine fast compression pre-filtering with neural embeddings for semantic paraphrase domains."),
             ("Alignment + Diversity:", "Jointly optimize ZIP-FIT alignment and Diversity Coefficient (Miranda et al. 2024) to avoid redundant top-K picks."),
@@ -1393,17 +1418,18 @@ def build_slide_12(prs: Presentation) -> None:
 
     add_takeaway(
         slide,
-        "Next up: submit the verified TMLR package, ship the gzip-1 fix to PyPI, and add Lean 4 pass@k + diversity-aware selection.",
+        "Next up: submit the verified TMLR package, ship PyPI v1.0.10+ (gzip-1 fix), and add Lean 4 Pass@k + diversity-aware selection.",
     )
     add_footer(
         slide,
-        "Sources: Section 7 / Appendix Future Work (07_conclusion.tex, 99_appendix.tex) and experiments/03_tmlr_submission/README.md.",
+        "Sources: Section 9 & Appendix H (07_conclusion.tex, 99_appendix.tex) and experiments/03_tmlr_submission/README.md. DMLR = Data-centric Machine Learning Research.",
     )
     set_notes(
         slide,
         "Roadmap covering publication status (TMLR submission package in experiments/03_tmlr_submission/, DMLR fallback in experiments/01_dmlr_submission/), "
-        "repo/PyPI release (4ba8d4c has gzip level-1 default fix while PyPI currently serves 1.0.9), high-value empirical follow-ups (Lean 4 pass@k, target size n ablation, NLU/MultiPL-E + embedding baselines), "
-        "and method directions from Section 7 (hybrid compression + embeddings, Diversity Coefficient balance [Miranda et al. 2024, arXiv:2306.13840], synthetic target generation).",
+        "repo/PyPI release (repo pyproject.toml/setup.py at 4ba8d4c read 1.0.8 while PyPI already serves 1.0.9, so the next release is v1.0.10+), "
+        "high-value empirical follow-ups (Lean 4 Pass@k, target size n ablation, NLU/MultiPL-E + embedding baselines), "
+        "and method directions from Section 9 & Appendix H (hybrid compression + embeddings, Diversity Coefficient balance [Miranda et al. 2024, arXiv:2306.13840], synthetic target generation).",
     )
 
 
@@ -1420,7 +1446,7 @@ def build_slide_13(prs: Presentation) -> None:
     cards = [
         (
             "1. Headline Claim — Compression Measures Task Alignment",
-            "Normalized Compression Distance (NCD = [C(x + x') - min] / max) via gzip or LZ4 predicts target cross-entropy (CE) loss without embeddings or graphics processing units (GPUs).",
+            "Normalized Compression Distance (NCD(x, x') = [C(x ⊕ x') − min(C(x), C(x'))] / max(C(x), C(x'))) via gzip or LZ4 predicts target cross-entropy (CE) loss without embeddings or graphics processing units (GPUs).",
             CRIMSON,
             WHITE,
         ),
@@ -1432,13 +1458,13 @@ def build_slide_13(prs: Presentation) -> None:
         ),
         (
             "3. Mechanism — Quality Over Quantity & Light Compression",
-            "Filtering out misaligned data reduces loss faster than training on larger noisy corpora, and light compression (LZ4/gzip min level) preserves syntax cues best (BACKUP 4/5).",
+            "Filtering out misaligned data reduces loss faster than training on larger noisy corpora, and light compression (LZ4/gzip min level) preserves alignment signals best (BACKUP 4/5).",
             GREEN_TEXT,
             GREEN_BG,
         ),
         (
             "4. Boundary Condition — Structured Syntax vs. Semantic Paraphrases",
-            "Evaluated on Autoformalization (AF, CE loss) and Python code (single-model Pass@k); semantic paraphrases in natural language understanding (NLU) and Lean 4 AF pass@k remain open.",
+            "Evaluated on Autoformalization (AF, CE loss) and Python code (single-model Pass@k); semantic paraphrases in natural language understanding (NLU) and Lean 4 AF Pass@k remain open.",
             AMBER_TEXT,
             AMBER_BG,
         ),
@@ -1446,7 +1472,7 @@ def build_slide_13(prs: Presentation) -> None:
 
     for idx, (title, body, acc, bg) in enumerate(cards):
         y = y0 + 0.06 + idx * 1.18
-        add_card(slide, 0.55, y, 12.23, 1.06, title, [("", body)], accent=acc, bg_color=bg, title_size=14.0, body_size=12.4, space_after=0.0)
+        add_card(slide, 0.55, y, 12.23, 1.06, title, [("", body)], accent=acc, bg_color=bg, title_size=14.0, body_size=12.0, space_after=0.0)
 
     add_takeaway(
         slide,
@@ -1529,17 +1555,17 @@ def build_slide_14(prs: Presentation) -> None:
         y0 + 2.46,
         5.86,
         2.32,
-        "Setup, Selection Speed & Caveats",
+        "Setup, Subtraction Order & Caveats",
         [
-            ("AF selection pool (~185k):", "Target = ProofNet validation (n = 185); mixed UDACA/AF, LeanDojo, Algebraic Stack, C4, WikiText."),
-            ("Selection speed:", "Up to 65.8% faster than DSIR and ~211x faster than D4 (85s vs. 5h; OPT-125M embeddings)."),
-            ("Scope caveat:", "Measured via ProofNet test cross-entropy (CE) loss; Lean 4 execution pass@k is not yet reported."),
+            ("Pool & speedup metric:", "~185k pool, ProofNet val target (n = 185); speedup % = (DSIR tokens − ZIP-FIT tokens) / DSIR tokens to reach DSIR min CE."),
+            ("Selection speed:", "Up to 65.8% faster than DSIR and ~211x faster than D4 (85s vs. 5h; OPT-125M)."),
+            ("Scope caveats:", "Evaluated via ProofNet test CE loss (regular Lean 4 syntax); Lean 4 Pass@k and NLU text remain open."),
         ],
         accent=AMBER_TEXT,
         bg_color=AMBER_BG,
         title_size=12.5,
-        body_size=10.8,
-        space_after=4.0,
+        body_size=10.4,
+        space_after=3.5,
     )
 
     add_takeaway(
@@ -1548,13 +1574,14 @@ def build_slide_14(prs: Presentation) -> None:
     )
     add_footer(
         slide,
-        "Backup 2/5. Sources: 03_zip_fit.tex, 04_interventional.tex, 05_efficient.tex, 99_appendix.tex. DSIR = Data Selection via Importance Resampling; AF = Autoformalization.",
+        "Backup 2/5. Sources: Fig. 3 (03_zip_fit.tex), §3 (04_interventional.tex), Fig. 5 / §5.1 (05_efficient.tex), App. A.2 & F. CE = cross-entropy; DSIR = Data Selection via Importance Resampling; AF = Autoformalization; NLU = natural language understanding.",
+        font_size=8.7,
     )
     set_notes(
         slide,
-        "BACKUP 2/5 — Backing Result 1 (standalone). Re-expands acronyms: CE = cross-entropy, AF = Autoformalization, DSIR = Data Selection via Importance Resampling. "
-        "Shows both the interventional R^2 regression (GPT-2 0.90 p=0.001, Mistral-7B 0.75 p=0.025 at 22k tokens) and the exact Autoformalization speedup percentages from Fig. 4 "
-        "on the ~185k pool with n=185 ProofNet validation target, plus the explicit CE-loss-only caveat.",
+        "BACKUP 2/5 — Backing Result 1 (standalone). Re-expands acronyms: CE = cross-entropy, AF = Autoformalization, DSIR = Data Selection via Importance Resampling, NLU = natural language understanding. "
+        "Shows both the interventional R^2 regression (Figure 3: GPT-2 0.90 p=0.001, Mistral-7B 0.75 p=0.025 at 22k tokens) and the exact Autoformalization speedup percentages from Figure 5 "
+        "on the ~185k pool with n=185 ProofNet validation target, with explicit token-savings subtraction order and CE-loss / regular-syntax caveats.",
     )
 
 
@@ -1565,7 +1592,7 @@ def build_slide_15(prs: Presentation) -> None:
         15,
         "BACKUP · 3/5",
         "Result 2: HumanEval Pass@1 & 3x–2,138x Faster Data Selection",
-        "Gemma2-2B on top 1M tokens from mixed code + web pool (n = 82 HumanEval validation target; Appendix Table 1).",
+        "Gemma2-2B on top 1M tokens from mixed code + web pool (n = 82 val target, n = 82 held-out test; Appendix D, Table 1).",
     )
 
     headers = ["Fine-Tuning", "Method", "Pass@1 (%) ↑", "Pass@10 (%) ↑", "Time ↓"]
@@ -1599,11 +1626,11 @@ def build_slide_15(prs: Presentation) -> None:
         y0 + 0.08,
         4.48,
         2.32,
-        "Key Gains (ZIP-FIT - Baseline)",
+        "Key Gains (ZIP-FIT − Baseline)",
         [
             ("Full FT Pass@1:", "+3.62 pp vs. Base, +0.80 pp vs. LESS, +0.88 pp vs. DSIR."),
             ("4-bit QLoRA Pass@1:", "+6.10 pp vs. Base & D4 (doubles 6.09% -> 12.19%), +3.05 pp vs. DSIR."),
-            ("CodeGemma-2B CE:", "Also reaches lowest test CE loss up to 85.11% faster than DSIR (Fig. 1)."),
+            ("CodeGemma-2B CE:", "Also reaches lowest test CE loss up to 85.11% faster than DSIR (Fig. 2)."),
         ],
         accent=CRIMSON,
         title_size=13.0,
@@ -1619,8 +1646,8 @@ def build_slide_15(prs: Presentation) -> None:
         "Compute & Transparency Caveats",
         [
             ("Selection speedup:", "32s vs. 97s DSIR (3.0x), 7h 40m D4 (862.5x), 19h LESS (2,137.5x); excludes fine-tuning."),
-            ("Pass@10 note:", "DSIR leads Full-FT Pass@10 (44.27% vs. 41.78% ZIP-FIT)."),
-            ("Model scope:", "Table 1 evaluates Gemma2-2B only; no multi-seed intervals reported."),
+            ("Pass@10 note:", "DSIR leads Full-FT Pass@10 (44.27% vs. 41.78% ZIP-FIT, −2.49 pp)."),
+            ("Model scope:", "Table 1 evaluates Gemma2-2B only (n = 82 test); no multi-seed CIs reported."),
         ],
         accent=AMBER_TEXT,
         bg_color=AMBER_BG,
@@ -1635,7 +1662,7 @@ def build_slide_15(prs: Presentation) -> None:
         y0 + 4.16,
         7.55,
         0.65,
-        "Subtraction order: all percentage-point (pp) differences = (ZIP-FIT Pass@1 − comparison Pass@1). Higher Pass@1/Pass@10 = better; lower selection time = better.",
+        "Subtraction order: all percentage-point (pp) differences = (ZIP-FIT − comparison). Higher Pass@1/Pass@10 = better; lower selection time = better.",
         font_size=10.5,
         color=SLATE,
     )
@@ -1646,13 +1673,14 @@ def build_slide_15(prs: Presentation) -> None:
     )
     add_footer(
         slide,
-        "Backup 3/5. Sources: 99_appendix.tex Table 1, 05_efficient.tex. FT = fine-tuning; QLoRA = quantized LoRA; DSIR = Data Selection via Importance Resampling; CE = cross-entropy; CPU = central processing unit.",
+        "Backup 3/5. Sources: Appendix D Table 1 (99_appendix.tex), Fig. 2 / §5.2 (05_efficient.tex). FT = fine-tuning; QLoRA = quantized Low-Rank Adaptation; DSIR = Data Selection via Importance Resampling; CE = cross-entropy; CPU = central processing unit; CI = confidence interval.",
+        font_size=8.6,
     )
     set_notes(
         slide,
-        "BACKUP 3/5 — Backing Result 2 (standalone). Verbatim HumanEval Table 1 values from 99_appendix.tex L157-180 on Gemma2-2B (top 1M tokens). "
-        "Explicitly states subtraction order (ZIP-FIT - baseline) in percentage points (pp), directions (Pass@1/Pass@10 higher=better; Time lower=better), "
-        "DSIR's Pass@10 lead (44.27% vs. 41.78%), and single-model scope without multi-seed confidence intervals.",
+        "BACKUP 3/5 — Backing Result 2 (standalone). Verbatim HumanEval Table 1 values from Appendix D (99_appendix.tex L157-180) on Gemma2-2B (top 1M tokens; 164 HumanEval problems split 82 validation / 82 held-out test per 99_appendix.tex L362). "
+        "Explicitly states subtraction order (ZIP-FIT - comparison) in percentage points (pp), directions (Pass@1/Pass@10 higher=better; Time lower=better), "
+        "DSIR's Pass@10 lead (44.27% vs. 41.78%, -2.49 pp), and single-model scope without multi-seed confidence intervals.",
     )
 
 
@@ -1663,41 +1691,43 @@ def build_slide_16(prs: Presentation) -> None:
         16,
         "BACKUP · 4/5",
         "Result 3: Threshold Filtering & Light-Compression Ablations",
-        "Removing misaligned data accelerates Mistral-7B learning; minimal compression levels preserve alignment cues.",
+        "Removing misaligned data cuts Mistral-7B CE loss (Lower = better); light compression lifts Pass@1 (Higher = better).",
     )
 
-    add_picture_fit(slide, PLOTS_DIR / "remove_misaligned_data2.png", 0.55, y0 + 0.04, 6.00, 3.45)
-    add_picture_fit(slide, PLOTS_DIR / "zipf.png", 6.78, y0 + 0.04, 6.00, 3.45)
+    add_picture_fit(slide, PLOTS_DIR / "remove_misaligned_data2.png", 0.55, y0 + 0.02, 6.00, 3.26)
+    add_picture_fit(slide, PLOTS_DIR / "zipf.png", 6.78, y0 + 0.02, 6.00, 3.26)
 
     add_card(
         slide,
         0.55,
-        y0 + 3.56,
+        y0 + 3.36,
         6.00,
-        1.26,
-        "Quality Over Quantity (Mistral-7B on ProofNet Test)",
+        1.46,
+        "Quality Over Quantity (Mistral-7B, Lower CE = better)",
         [
-            ("Threshold >0.2 (~78k tokens):", "Achieves lower CE loss than >0.1 (~220k tokens); >0.3 (~33k) drops steepest. Removing misaligned tokens avoids noisy updates."),
+            ("Threshold >0.2 (~78k tokens):", "Reaches ~0.82 ProofNet test CE loss (vs. 1.20 base), beating >0.1 (~220k); >0.3 (~33k) drops steepest."),
+            ("Scope caveat:", "Single model (Mistral-7B, n = 185 ProofNet val target); evaluated on CE loss only."),
         ],
         accent=CRIMSON,
-        title_size=12.5,
-        body_size=10.8,
-        space_after=2.0,
+        title_size=12.2,
+        body_size=10.3,
+        space_after=2.5,
     )
     add_card(
         slide,
         6.78,
-        y0 + 3.56,
+        y0 + 3.36,
         6.00,
-        1.26,
-        "Compression Level Sensitivity & Package Default",
+        1.46,
+        "Compressor Sensitivity (Δ = Method − 6.09% Base, Higher = better)",
         [
-            ("4-bit QLoRA HumanEval:", "LZ4 min (12.19%) & gzip min (11.58%) double 6.09% base; zstd & max levels degrade. Package 4ba8d4c defaults gzip to level 1 (not 0)."),
+            ("4-bit QLoRA Pass@1:", "LZ4-0 hits 12.19% (+6.10 pp, 2.0x base) & gzip-1 hits 11.58% (+5.49 pp, 1.9x); zstd & max levels degrade."),
+            ("Caveat & code fix:", "Single-run Gemma2-2B (n = 82 test); 4ba8d4c defaults gzip level 1 (not store-mode 0)."),
         ],
         accent=SLATE,
-        title_size=12.5,
-        body_size=10.8,
-        space_after=2.0,
+        title_size=12.0,
+        body_size=10.3,
+        space_after=2.5,
     )
 
     add_takeaway(
@@ -1706,12 +1736,14 @@ def build_slide_16(prs: Presentation) -> None:
     )
     add_footer(
         slide,
-        "Backup 4/5. Sources: Fig. 5 (remove_misaligned_data2.png), Fig. 6 (zipf.png), and 4ba8d4c. CE = cross-entropy; QLoRA = quantized Low-Rank Adaptation.",
+        "Backup 4/5. Sources: Fig. 6 (§6, remove_misaligned_data2.png), Fig. 8 (App. E, zipf.png), and 4ba8d4c. Subtraction: method Pass@1 − 6.09% base in percentage points (pp). CE = cross-entropy; QLoRA = quantized Low-Rank Adaptation.",
+        font_size=8.8,
     )
     set_notes(
         slide,
-        "BACKUP 4/5 — Backing Result 3 (standalone). Pairs the misalignment threshold study (Section 6, Mistral-7B on Autoformalization pool) "
-        "with the compression algorithm/level ablation (Appendix Figure 6, Gemma2-2B 4-bit QLoRA HumanEval Pass@1), plus the 11-29-2026 package default fix at 4ba8d4c.",
+        "BACKUP 4/5 — Backing Result 3 (standalone). Pairs the misalignment threshold study (Section 6 Figure 6, Mistral-7B on Autoformalization pool, Lower CE = better) "
+        "with the compression algorithm/level ablation (Appendix E Figure 8, Gemma2-2B 4-bit QLoRA HumanEval Pass@1, Higher Pass@1 = better, subtraction order = compressor Pass@1 - 6.09% 4-bit base), "
+        "plus single-model/CE-only caveats and the 11-29-2026 package default fix at 4ba8d4c.",
     )
 
 
@@ -1722,7 +1754,7 @@ def build_slide_17(prs: Presentation) -> None:
         17,
         "BACKUP · 5/5",
         "Related Work & What Is Strictly New in ZIP-FIT",
-        "Verified citations from the paper bibliography alongside ZIP-FIT's specific methodological and empirical contributions.",
+        "Verified citations from the paper's Introduction and Related Works alongside ZIP-FIT's contributions.",
     )
 
     add_card(
@@ -1736,11 +1768,11 @@ def build_slide_17(prs: Presentation) -> None:
             ("Pre-training curation & classifiers:", "Brown et al. (2020), Gururangan et al. (2020), Shao et al. (2024, DeepSeekMath), Wettig et al. (2024, QuRating), Penedo et al. (2024, FineWeb), Li et al. (2024, DCLM) — need large labeled pools or pre-training scale."),
             ("Embedding deduplication & selection:", "Abbas et al. (2023, SemDeDup) and Tirumala et al. (2023, D4) cluster neural embeddings; task-agnostic and GPU-heavy."),
             ("Importance resampling & reweighting:", "Xie et al. (2023, DSIR) matches hashed n-grams; Xie et al. (2023, DoReMi) reweights whole domains rather than individual examples."),
-            ("Compression & LMs:", "Cilibrasi & Vitanyi (2005, NCD), Jiang et al. (2023, gzip kNN), Deletang et al. (2024), Huang et al. (2024), Pandey (2024), Shaib et al. (2024), Yoran et al. (2025)."),
+            ("Compression, LMs & Autoformalization:", "Jiang et al. (2022, 2023, gzip NCD + kNN), Delétang et al. (2024), Huang et al. (2024), Pandey (2024), Shaib et al. (2024), Yoran et al. (2025); AF: Wang et al. (2020), Wu et al. (2022)."),
         ],
         accent=SLATE,
         title_size=13.5,
-        body_size=10.6,
+        body_size=10.5,
         space_after=5.0,
     )
 
@@ -1755,7 +1787,7 @@ def build_slide_17(prs: Presentation) -> None:
             ("1. Task-aware compression selection:", "First framework using lossless NCD between source candidates and a small target set for LLM fine-tuning (embedding-free, 1 CPU node)."),
             ("2. Interventional alignment-to-loss link:", "Shows compression alignment predicts target CE loss (R² = 0.90 GPT-2, 0.75 Mistral-7B) and thresholded quality (>0.2) beats larger noisy sets."),
             ("3. Speed & accuracy wins:", "Up to 85.1% faster CE convergence than DSIR and 18.86% HumanEval Pass@1 in 32s (beats 19h LESS & 7h 40m D4)."),
-            ("4. Light-compression finding:", "Shows lighter compression (LZ4-0, gzip-1) preserves syntax signals that aggressive levels erase."),
+            ("4. Light-compression finding:", "Shows lighter compression (LZ4-0, gzip-1) preserves alignment signals that aggressive levels erase."),
             ("Follow-up code release (11-29-2026 @ 4ba8d4c):", "pip install zip-fit hardened with gzip level-1 default, lazy optional backends, and 22 passing pytest checks (separate from paper claims)."),
         ],
         accent=CRIMSON,
@@ -1767,20 +1799,21 @@ def build_slide_17(prs: Presentation) -> None:
 
     add_takeaway(
         slide,
-        "Novelty: bridges NCD theory (Cilibrasi & Vitanyi 2005) & compression-as-LM insight to fast, task-aware fine-tuning.",
+        "Novelty: adapts gzip NCD (Jiang et al. 2023) & LM-compression insight (Delétang et al. 2024) to fine-tuning selection.",
     )
     add_footer(
         slide,
-        "Backup 5/5. Citations verified in 02_introduction.tex, 07_conclusion.tex & .bib. NCD = Normalized Compression Distance; LM/LLM = (large) language model; DSIR = Data Selection via Importance Resampling; CE = cross-entropy; CPU/GPU = central/graphics processing unit; kNN = k-nearest neighbors.",
+        "Backup 5/5. Citations verified in §1 (02_introduction.tex), §7 (07_conclusion.tex) & 00_dmlr_zipfit.bbl. NCD = Normalized Compression Distance; LM/LLM = (large) language model; DSIR = Data Selection via Importance Resampling; AF = Autoformalization; CE = cross-entropy; CPU/GPU = central/graphics processing unit; kNN = k-nearest neighbors.",
+        font_size=8.4,
     )
     set_notes(
         slide,
-        "BACKUP 5/5 — Related Work & Novelty. Every single citation and year verified directly against 02_introduction.tex, 07_conclusion.tex, iclr2025_conference.bib, "
-        "and references_rylan.bib: Brown et al. 2020 (arXiv:2005.14165), Gururangan et al. 2020 (arXiv:2004.10964), Shao et al. 2024 (arXiv:2402.03300), "
+        "BACKUP 5/5 — Related Work & Novelty. Every single citation and year verified directly against 02_introduction.tex (§1), 07_conclusion.tex (§7 Related Works), and 00_dmlr_zipfit.bbl: "
+        "Brown et al. 2020 (arXiv:2005.14165), Gururangan et al. 2020 (arXiv:2004.10964), Shao et al. 2024 (arXiv:2402.03300), "
         "Wettig et al. 2024 (arXiv:2402.09739), Penedo et al. 2024 (arXiv:2406.17557), Li et al. 2024 (arXiv:2406.11794), Abbas et al. 2023 (arXiv:2303.09540), "
-        "Tirumala et al. 2023 (arXiv:2308.12284), Xie et al. 2023 DSIR (arXiv:2302.03169), Xie et al. 2023 DoReMi (arXiv:2305.10429), "
-        "Cilibrasi & Vitanyi 2005 (IEEE TIT), Jiang et al. 2023 (Findings ACL 2023), Deletang et al. 2024 (arXiv:2309.10668), Huang et al. 2024 (arXiv:2404.09937), "
-        "Pandey 2024 (arXiv:2405.16684), Shaib et al. 2024 (arXiv:2403.00553), Yoran et al. 2025 (arXiv:2503.13992). "
+        "Tirumala et al. 2023 (arXiv:2308.12284), Xie et al. 2023b DSIR (arXiv:2302.03169), Xie et al. 2023a DoReMi (arXiv:2305.10429), "
+        "Jiang et al. 2022 (arXiv:2212.09410) & Jiang et al. 2023b (Findings ACL 2023), Delétang et al. 2024 (arXiv:2309.10668), Huang et al. 2024 (arXiv:2404.09937), "
+        "Pandey 2024 (arXiv:2405.16684), Shaib et al. 2024 (arXiv:2403.00553), Yoran et al. 2025 (arXiv:2503.13992), Wang et al. 2020 (CPP/POPL), Wu et al. 2022 (arXiv:2205.12615). "
         "Follow-up open-source hardening at 4ba8d4c (11-29-2026) is explicitly separated from the paper's contributions.",
     )
 
