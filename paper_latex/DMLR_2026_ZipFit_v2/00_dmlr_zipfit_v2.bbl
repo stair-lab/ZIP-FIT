@@ -12,6 +12,14 @@ Amro Abbas, Kushal Tirumala, Dániel Simig, Surya Ganguli, and Ari~S. Morcos.
   deduplication, 2023.
 \newblock URL \url{https://arxiv.org/abs/2303.09540}.
 
+\bibitem[Austin et~al.(2021)Austin, Odena, Nye, Bosma, Michalewski, Dohan,
+  Jiang, Cai, Terry, Le, and Sutton]{austin2021programsynthesislargelanguage}
+Jacob Austin, Augustus Odena, Maxwell Nye, Maarten Bosma, Henryk Michalewski,
+  David Dohan, Ellen Jiang, Carrie Cai, Michael Terry, Quoc Le, and Charles
+  Sutton.
+\newblock Program synthesis with large language models, 2021.
+\newblock URL \url{https://arxiv.org/abs/2108.07732}.
+
 \bibitem[Azerbayev et~al.(2023)Azerbayev, Piotrowski, Schoelkopf, Ayers, Radev,
   and Avigad]{proofnet}
 Zhangir Azerbayev, Bartosz Piotrowski, Hailey Schoelkopf, Edward~W. Ayers,
@@ -19,6 +27,13 @@ Zhangir Azerbayev, Bartosz Piotrowski, Hailey Schoelkopf, Edward~W. Ayers,
 \newblock Proofnet: Autoformalizing and formally proving undergraduate-level
   mathematics, 2023.
 \newblock URL \url{https://arxiv.org/abs/2302.12433}.
+
+\bibitem[Azerbayev et~al.(2024)Azerbayev, Schoelkopf, Paster, Santos, McAleer,
+  Jiang, Deng, Biderman, and Welleck]{azerbayev2024llemmaopenlanguagemodel}
+Zhangir Azerbayev, Hailey Schoelkopf, Keiran Paster, Marco~Dos Santos, Stephen
+  McAleer, Albert~Q. Jiang, Jia Deng, Stella Biderman, and Sean Welleck.
+\newblock Llemma: An open language model for mathematics, 2024.
+\newblock URL \url{https://arxiv.org/abs/2310.10631}.
 
 \bibitem[Bojanowski et~al.(2017)Bojanowski, Grave, Joulin, and
   Mikolov]{enrichingWordVectorsWithSubwordInfo}
@@ -114,12 +129,6 @@ Albert~Q. Jiang, Alexandre Sablayrolles, Arthur Mensch, Chris Bamford,
 \newblock Mistral 7b, 2023{\natexlab{a}}.
 \newblock URL \url{https://arxiv.org/abs/2310.06825}.
 
-\bibitem[Jiang et~al.(2022)Jiang, Yang, Tsirlin, Tang, and Lin]{jiang2022gzip}
-Zhiying Jiang, Matthew Y.~R. Yang, Mikhail Tsirlin, Raphael Tang, and Jimmy
-  Lin.
-\newblock Less is more: Parameter-free text classification with gzip, 2022.
-\newblock URL \url{https://arxiv.org/abs/2212.09410}.
-
 \bibitem[Jiang et~al.(2023{\natexlab{b}})Jiang, Yang, Tsirlin, Tang, Dai, and
   Lin]{jiang-etal-2023-low}
 Zhiying Jiang, Matthew Yang, Mikhail Tsirlin, Raphael Tang, Yiqin Dai, and
@@ -132,12 +141,6 @@ Zhiying Jiang, Matthew Yang, Mikhail Tsirlin, Raphael Tang, Yiqin Dai, and
   Computational Linguistics.
 \newblock \doi{10.18653/v1/2023.findings-acl.426}.
 \newblock URL \url{https://aclanthology.org/2023.findings-acl.426}.
-
-\bibitem[Lee et~al.(2023)Lee, Miranda, Sundar, and Koyejo]{lee2023beyond}
-Alycia Lee, Brando Miranda, Sudharsan Sundar, and Sanmi Koyejo.
-\newblock Beyond scale: the diversity coefficient as a data quality metric
-  demonstrates llms are pre-trained on formally diverse data.
-\newblock \emph{arXiv preprint arXiv:2306.13840}, 2023.
 
 \bibitem[Li et~al.(2024)Li, Fang, Smyrnis, Ivgi, Jordan, Gadre, Bansal, Guha,
   Keh, Arora, et~al.]{li2024datacomp}

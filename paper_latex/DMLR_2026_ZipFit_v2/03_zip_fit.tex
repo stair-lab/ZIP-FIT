@@ -4,7 +4,7 @@
 \begin{figure*}[t]
     \centering
     {\includegraphics[width=\textwidth]{plots/ce_loss_combined.png}}
-    \caption{\textbf{Observational alignment-to-CE correlation and leverage check.} Relationship between \texttt{ZIP-FIT} \texttt{gzip} alignment against ProofNet validation and ProofNet test CE loss at 22k training tokens for (a) GPT-2 ($n=7$, $R^2 = 0.9036, p=0.00101$) and (b) Mistral-7B ($n=6$, $R^2 = 0.7513, p=0.02544$). Dashed grey shows pretrained baseline CE. As quantified in Table~\ref{tab:regression_loo}, Mistral-7B's slope relies heavily on the single in-split \texttt{ProofNet\_Val} point (leverage $h=0.746$, Cook's $D=4.724$).}
+    \caption{\textbf{Observational alignment-to-CE correlation and leverage check.} Relationship between \texttt{ZIP-FIT} \texttt{gzip} alignment against ProofNet (labeled \texttt{ProofNet Test} on the legacy plot axis; Section~\ref{sec:correlation}) and ProofNet test CE loss at $22\,\text{k}$ training tokens for (a) Generative Pre-trained Transformer~2 (GPT-2; $n=7$, $R^2 = 0.9036, p=0.00101$) and (b) Mistral-7B ($n=6$, $R^2 = 0.7513, p=0.02544$). Dashed grey shows pretrained baseline CE. As quantified in Table~\ref{tab:regression_loo}, Mistral-7B's slope relies heavily on the single in-benchmark \texttt{ProofNet\_Val} corpus (leverage $h=0.746$, Cook's $D=4.724$).}
     \label{fig:ce_vs_gzip_align}
 \end{figure*}
 
@@ -18,28 +18,42 @@ To consolidate task definitions prior to our experiments, we evaluate \texttt{ZI
 \end{itemize}
 
 \subsection{Motivation for Normalized Compression Distance (NCD)}
-Let $K(\cdot)$ denote Kolmogorov complexity \citep{li2004similarity}. The idealized Normalized Information Distance measures shared algorithmic information between two strings $x$ and $y$, and \citet{clusteringByCompression} approximate $K(\cdot)$ with the compressed byte length $C(\cdot)$ produced by a standard lossless compressor (\texttt{gzip}, \texttt{LZ4}, \texttt{zstd}):
+Let $K(\cdot)$ denote Kolmogorov complexity \citep{li2004similarity}. The idealized Normalized Information Distance measures shared algorithmic information between two strings $x$ and $y$, and \citet{clusteringByCompression} approximate $K(\cdot)$ with the compressed byte length $C(\cdot)$ produced by a standard lossless compressor (\texttt{gzip}, Lempel--Ziv~4 [\texttt{LZ4}], Zstandard [\texttt{zstd}]):
 \begin{equation}
 \label{eq:ncd}
-\text{NCD}(x_i, x'_j) \defeq \frac{C(x_i \oplus x'_j) - \min\bigl(C(x_i), C(x'_j)\bigr)}{\max\bigl(C(x_i), C(x'_j)\bigr)},
-\qquad
-\text{\texttt{ZIP-FIT}-Alignment}(x_i) \defeq 1 - \frac{1}{n} \sum_{j=1}^{n} \text{NCD}(x_i, x'_j),
+\begin{aligned}
+\mathrm{NCD}(x_i, x'_j) &\defeq \frac{C(x_i \oplus x'_j) - \min\bigl(C(x_i), C(x'_j)\bigr)}{\max\bigl(C(x_i), C(x'_j)\bigr)}, \\
+\text{\texttt{ZIP-FIT}-Alignment}(x_i) &\defeq 1 - \frac{1}{n} \sum_{j=1}^{n} \mathrm{NCD}(x_i, x'_j),
+\end{aligned}
 \end{equation}
-where $x_i \in D$ is a source sequence (encoded in UTF-8), $x'_j \in T$ is a target sequence, $\oplus$ denotes direct string concatenation without added separators (order $x_i \oplus x'_j$), and $C(s)$ includes any framing headers of the chosen compressor. Unlike \citet{jiang-etal-2023-low}, who apply $1$-nearest-neighbor compression distance for zero-shot classification, \texttt{ZIP-FIT} averages pairwise similarities across the target set $T$ to rank candidates for LM fine-tuning. Note that practical finite-window compressors violate strict symmetry ($C(x \oplus y) \neq C(y \oplus x)$) and subadditivity ($C(x \oplus y)$ can fall slightly below $\max(C(x), C(y))$ only by header sharing, or exceed $C(x)+C(y)$ via state resets), motivating the mechanistic ablations in Section~\ref{sec:mechanics}.
+with $\mathrm{NCD}(x_i, x'_j) \defeq 0$ if $\max(C(x_i), C(x'_j)) = 0$, where $x_i \in D$ is a source sequence (encoded in UTF-8), $x'_j \in T$ is a target sequence, $\oplus$ denotes direct byte concatenation without added separators (order $x_i \oplus x'_j$), and $C(s)$ includes any framing headers of the chosen compressor. Although the name \texttt{ZIP-FIT} originally referenced \texttt{gzip}/Lempel--Ziv compression, the framework accepts any lossless compressor (defaulting to fast \texttt{LZ4} level $0$ in our \texttt{zip-fit} package). Throughout this work, \emph{alignment score} denotes this surface compression-similarity heuristic rather than causal or semantic alignment. Unlike \citet{jiang-etal-2023-low}, who apply $1$-nearest-neighbor compression distance for zero-shot classification, \texttt{ZIP-FIT} averages pairwise similarities across the target set $T$ to rank candidates for LM fine-tuning. Practical finite-window compressors violate strict symmetry ($C(x \oplus y) \neq C(y \oplus x)$) and ideal Kolmogorov axioms ($C(x \oplus y)$ can fall slightly below $\max(C(x), C(y))$ via block-tail boundary effects or exceed $C(x)+C(y)$ via state resets), motivating the mechanistic ablations in Section~\ref{sec:mechanics}.
 
 \subsection{The Length-Ratio Ceiling Proposition}
-A critical property of Equation~\eqref{eq:ncd} is its structural dependence on sequence length when a source pool contains both short and long documents:
+A critical property of Eq.~(\ref{eq:ncd}) is its structural dependence on sequence length and container framing when a source pool contains both short and long documents:
 
-\begin{proposition}[Length-Ratio Ceiling of Lossless NCD]
+\begin{proposition}[Length-Ratio Ceiling and Header Floor of Lossless NCD]
 \label{prop:length_ceiling}
-For any compressor whose non-negative payload size exceeds a constant framing/header overhead $h_{\mathrm{hdr}} \ge 0$ (so $C(x_i \oplus x'_j) \ge \max(C(x_i), C(x'_j)) - h_{\mathrm{hdr}}$), similarity is upper-bounded regardless of shared content by
-\begin{equation}
-\label{eq:length_ceiling}
-1 - \text{NCD}(x_i, x'_j) \;\le\; \frac{\min\bigl(C(x_i), C(x'_j)\bigr)}{\max\bigl(C(x_i), C(x'_j)\bigr)} \;+\; \frac{h_{\mathrm{hdr}}}{\max\bigl(C(x_i), C(x'_j)\bigr)}.
-\end{equation}
+Decompose compressed byte length on any input $s$ as $C(s) = c_{\mathrm{hdr}} + P(s)$, where $c_{\mathrm{hdr}} \ge 0$ is a constant per-stream framing/header overhead and $P(s) \ge 0$ is the compressed payload size. For any pair $(x_i, x'_j)$ with $\max(C(x_i), C(x'_j)) > 0$:
+\begin{enumerate}
+    \item \emph{(Exact decomposition \& unrelated-strings header floor)} Pairwise similarity satisfies the exact identity
+    \begin{equation}
+    \label{eq:ncd_exact}
+    1 - \mathrm{NCD}(x_i, x'_j) \;=\; \frac{\bigl(P(x_i) + P(x'_j) - P(x_i \oplus x'_j)\bigr) + c_{\mathrm{hdr}}}{\max\bigl(C(x_i), C(x'_j)\bigr)},
+    \end{equation}
+    which equals $c_{\mathrm{hdr}} / \max(C(x_i), C(x'_j))$ whenever $x_i$ and $x'_j$ compress additively ($P(x_i \oplus x'_j) = P(x_i) + P(x'_j)$).
+    \item \emph{(Length-ratio ceiling)} If concatenating $x_i$ and $x'_j$ obeys payload monotonicity up to boundary slack $\delta \ge 0$, i.e., $P(x_i \oplus x'_j) \ge \max(P(x_i), P(x'_j)) - \delta$, then regardless of shared content,
+    \begin{equation}
+    \label{eq:length_ceiling}
+    1 - \mathrm{NCD}(x_i, x'_j) \le \frac{\min(C(x_i), C(x'_j)) + \delta}{\max(C(x_i), C(x'_j))} \le \frac{\min(P(x_i), P(x'_j))}{\max(P(x_i), P(x'_j))} + \frac{c_{\mathrm{hdr}} + \delta}{\max(C(x_i), C(x'_j))},
+    \end{equation}
+    where the second inequality holds whenever $\max(P(x_i), P(x'_j)) > 0$, and the first bound is tight at $\delta = 0$ whenever $P(x_i \oplus x_i) = P(x_i)$.
+\end{enumerate}
 \end{proposition}
+\begin{proof}
+Using $\min(a,b) + \max(a,b) = a + b$ in Eq.~(\ref{eq:ncd}) with $M \defeq \max(C(x_i), C(x'_j)) > 0$ gives $1 - \mathrm{NCD}(x_i, x'_j) = (C(x_i) + C(x'_j) - C(x_i \oplus x'_j)) / M$. Substituting $C(s) = c_{\mathrm{hdr}} + P(s)$ cancels one copy of $c_{\mathrm{hdr}}$ between $C(x_i) + C(x'_j)$ and $C(x_i \oplus x'_j)$, yielding Eq.~(\ref{eq:ncd_exact}); setting $P(x_i \oplus x'_j) = P(x_i) + P(x'_j)$ leaves $c_{\mathrm{hdr}} / M$. Under $P(x_i \oplus x'_j) \ge \max(P(x_i), P(x'_j)) - \delta$, we have $P(x_i) + P(x'_j) - P(x_i \oplus x'_j) \le \min(P(x_i), P(x'_j)) + \delta$. Adding $c_{\mathrm{hdr}}$ and using $\min(P(x_i), P(x'_j)) + c_{\mathrm{hdr}} = \min(C(x_i), C(x'_j))$ yields the first inequality in Eq.~(\ref{eq:length_ceiling}) (attained with equality at $\delta = 0, x_i = x'_j, P(x_i \oplus x_i) = P(x_i)$). When $\max(P(x_i), P(x'_j)) > 0$, $c_{\mathrm{hdr}} \ge 0$ implies $M = \max(P(x_i), P(x'_j)) + c_{\mathrm{hdr}} \ge \max(P(x_i), P(x'_j)) > 0$, so $\min(P(x_i), P(x'_j)) / M \le \min(P(x_i), P(x'_j)) / \max(P(x_i), P(x'_j))$, giving the second inequality in Eq.~(\ref{eq:length_ceiling}).
+\end{proof}
 
-Proposition~\ref{prop:length_ceiling} yields two falsifiable predictions tested directly in Section~\ref{sec:mechanics}: (i) a long in-domain candidate ($C(x_i) \gg C(x'_j)$) suffers severe attenuation of $1 - \text{NCD}$ relative to short candidates of comparable byte size to $T$, and (ii) framing overhead $h_{\mathrm{hdr}}$ creates baseline positive similarity ($h_{\mathrm{hdr}}/\max$) even between completely unrelated short texts. We preserve the symmetric NCD definition in Algorithm~\ref{alg:zipfit} to match our earlier fine-tuning runs, and evaluate headerless and asymmetric $O(N)$ target-dictionary alternatives in Section~\ref{sec:mechanics}.
+Proposition~\ref{prop:length_ceiling} yields two falsifiable predictions tested directly in Section~\ref{sec:mechanics}: (i) a long in-domain candidate ($P(x_i) \gg P(x'_j)$) suffers severe attenuation of $1 - \mathrm{NCD}$ relative to short candidates of comparable byte size to $T$, and (ii) amortizing two standalone headers into one concatenated header creates baseline positive similarity ($c_{\mathrm{hdr}}/\max(C(x_i), C(x'_j))$) even between completely unrelated short texts. We preserve the pairwise NCD definition in Algorithm~\ref{alg:zipfit} to match our fine-tuning runs, and evaluate headerless and asymmetric $O(N)$ target-dictionary alternatives in Section~\ref{sec:mechanics}.
 
 \begin{algorithm}[t]
 \caption{\texttt{ZIP-FIT} Data Selection Algorithm}
@@ -49,7 +63,7 @@ Proposition~\ref{prop:length_ceiling} yields two falsifiable predictions tested 
 \State \textbf{Output:} Top-$K$ ranked subset $S \subset D$.
 \State Precompute $C(x_i)$ for all $x_i \in D$ and $C(x'_j)$ for all $x'_j \in T$ across CPU workers.
 \For{$i = 1$ to $N$}
-    \State Compute $\text{\texttt{ZIP-FIT}-Alignment}(x_i) = 1 - \frac{1}{n}\sum_{j=1}^{n} \frac{C(x_i \oplus x'_j) - \min(C(x_i), C(x'_j))}{\max(C(x_i), C(x'_j))}$ via Eq.~\eqref{eq:ncd}.
+    \State Compute $\text{\texttt{ZIP-FIT}-Alignment}(x_i) = 1 - \frac{1}{n}\sum_{j=1}^{n} \mathrm{NCD}(x_i, x'_j)$ via Eq.~(\ref{eq:ncd}).
 \EndFor
 \State \Return top-$K$ sequences from $D$ sorted by descending alignment score.
 \end{algorithmic}

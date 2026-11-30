@@ -492,6 +492,7 @@ def digitize_fig3_and_stats() -> Dict[str, object]:
         }
 
     gpt2 = reg_diag(left_pts, left_names)
+    gpt2_shared5 = reg_diag(left_pts[:5], left_names[:5])
     mistral = reg_diag(right_pts, right_names)
 
     # HumanEval Table 1 statistical summary
@@ -521,7 +522,7 @@ def digitize_fig3_and_stats() -> Dict[str, object]:
             "count_164_or_4920": (n164_a, n164_b),
         })
 
-    return {"fig3_gpt2": gpt2, "fig3_mistral7b": mistral, "humaneval_table1": he_rows}
+    return {"fig3_gpt2": gpt2, "fig3_gpt2_shared5": gpt2_shared5, "fig3_mistral7b": mistral, "humaneval_table1": he_rows}
 
 
 def main() -> None:
