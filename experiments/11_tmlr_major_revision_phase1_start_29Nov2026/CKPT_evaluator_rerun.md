@@ -14,15 +14,15 @@ Grok Bot completed 33/33 original cells. Grok 4.7 in T3 Code re-aggregated the r
 
 ## Results
 
-Original executor: 0/82 canonical passes. Corrected executor: 82/82 canonical passes and 0/10 trivial negative passes. Corrected model scores are pending.
+Original executor: 0/82 canonical passes. Corrected executor: 82/82 canonical passes and 0/10 trivial negative passes. Corrected model scores are pending. Sherlock array `54268564_[0-32%4]` and aggregation `54268569` are queued.
 
 ## Stuck or blocked
 
-No current blocker. The corrected array is ready to submit on the approved Sherlock allocation.
+Waiting for the Sherlock allocation. No corrected cells have reported scores yet.
 
 ## Next steps
 
-Submit with `sherlock/rerun_evaluator_fix.sh`, using the verified remote evaluator and digest. Confirm both job IDs and monitor the array through aggregation.
+Check `squeue -j 54268564,54268569`; inspect the first fit log and controls under `/scratch/users/brando9/zipfit_p1/out_executor_fix_11-30-2026/logs`. Collect all 33 corrected receipts and the aggregate before issuing a hypothesis verdict.
 
 ## Brando to-do
 
