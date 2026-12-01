@@ -75,11 +75,14 @@ def truncate(comp):
 
 def run_test(prob, comp, timeout=10.0):
     prog = prob["prompt"] + comp + "\n\n" + prob["test"] + f"\n\ncheck({prob['entry_point']})\n"
+    env = {"PATH": os.environ.get("PATH", ""), "PYTHONHASHSEED": "0"}
+    # Sherlock's module-provided Python needs this to find libpython.
+    if "LD_LIBRARY_PATH" in os.environ:
+        env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
     with tempfile.TemporaryDirectory() as d:
         f = os.path.join(d, "t.py"); open(f, "w").write(prog)
         try:
-            r = subprocess.run([sys.executable, f], cwd=d, capture_output=True, timeout=timeout,
-                               env={"PATH": os.environ.get("PATH", ""), "PYTHONHASHSEED": "0"})
+            r = subprocess.run([sys.executable, f], cwd=d, capture_output=True, timeout=timeout, env=env)
             return r.returncode == 0
         except subprocess.TimeoutExpired:
             return False
@@ -128,6 +131,9 @@ def ce_on_solutions(model, tok, probs):
 
 
 def evaluate(model, tok, probs, n, temp, max_new, seed, log):
+    control = probs[0]
+    if not run_test(control, control["canonical_solution"]):
+        raise RuntimeError(f"HumanEval executor failed the canonical control for {control['task_id']}")
     t0 = time.time()
     greedy = generate(model, tok, [p["prompt"] for p in probs], 1, 0.0, max_new, 16, seed)
     samples = generate(model, tok, [p["prompt"] for p in probs], n, temp, max_new, 4, seed)

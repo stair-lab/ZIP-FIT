@@ -3,6 +3,8 @@
 **Doc link:** <https://github.com/stair-lab/ZIP-FIT/tree/main/experiments/11_tmlr_major_revision_phase1_start_29Nov2026>
 **As of:** 11-29-2026 (PT) · **Owner:** Grok Bot (zipfit) · **Status:** `LAUNCHED on Sherlock — see agent-sync claims row for job ids`
 
+**As of 11-30-2026 (PT):** All 33 original cells completed, but the HumanEval executor failed its positive control. See [the diagnosis and corrected run status](results.md).
+
 **TLDR:** Preregistered (see [PREREG.md](PREREG.md)) clean re-test of the ZIP-FIT hypothesis that answers the AE/reviewer complaints: a within-domain Python pool (no C4/WikiText), a frozen **disjoint** HumanEval split (82 target / 82 held-out, SHA-256 hashed, pool 13-gram-decontaminated against all 164), 10 selectors incl. random, length-matched random, gzip level-0 control, BM25, char n-gram TF-IDF, MiniLM kNN, DSIR and three ZIP-FIT variants at a matched 2M-token budget, then LoRA fine-tuning of Qwen2.5-1.5B × 3 seeds and Pass@1/Pass@10 on the held-out 82 with paired bootstrap CIs.
 
 ## Files
