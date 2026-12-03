@@ -1,0 +1,18 @@
+[pool] {'raw': 145214, 'exact_dup': 12300, 'proofnet_13gram': 2028, 'bad_shape': 16230, 'kept': 114656} (13s)
+[score] zipfit_gzip_l6 12s
+[select] zipfit_gzip_l6 seed=None: 18498 docs, 2,000,081 tok, median 104
+[select] random seed=42: 10873 docs, 2,000,050 tok, median 167
+[select] random seed=43: 10910 docs, 2,000,053 tok, median 166
+[select] random seed=44: 10780 docs, 2,000,007 tok, median 168
+[select] length_matched_random seed=42: 18497 docs, 2,000,078 tok, median 104
+[select] length_matched_random seed=43: 18507 docs, 2,000,065 tok, median 104
+[select] length_matched_random seed=44: 18503 docs, 2,000,096 tok, median 104
+[score] gzip_level0_control 9s
+[select] gzip_level0_control seed=None: 20978 docs, 2,000,066 tok, median 94
+[score] bm25 327s
+[select] bm25 seed=None: 12091 docs, 2,000,177 tok, median 151
+[score] dsir 18s
+[select] dsir seed=42: 16345 docs, 2,000,010 tok, median 105
+[select] dsir seed=43: 16332 docs, 2,000,045 tok, median 105
+[select] dsir seed=44: 16333 docs, 2,000,088 tok, median 105
+[done] 408s

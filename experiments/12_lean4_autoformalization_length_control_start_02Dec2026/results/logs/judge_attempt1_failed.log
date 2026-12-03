@@ -1,0 +1,156 @@
+[judge] items=4656 to_judge=4656
+W1203 01:08:36.318000 2838222 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1203 01:08:36.319000 2838222 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1203 01:08:36.319000 2838222 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(MainProcess pid=2838222) INFO 12-03 01:08:43 [startup.py:96] non-default args: {'dtype': 'bfloat16', 'max_model_len': 4096, 'gpu_memory_utilization': 0.85, 'disable_log_stats': True, 'model': '/lfs/skampere3/0/brando9/hf_cache/hub/models--Qwen--Qwen3.6-27B/snapshots/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9'}
+(MainProcess pid=2838222) INFO 12-03 01:08:43 [model.py:761] Resolved architecture: Qwen3_5ForConditionalGeneration
+(MainProcess pid=2838222) INFO 12-03 01:08:43 [model.py:2214] Using max model len 4096
+(MainProcess pid=2838222) INFO 12-03 01:08:45 [scheduler.py:354] Chunked prefill is enabled with max_num_batched_tokens=16384.
+(MainProcess pid=2838222) INFO 12-03 01:08:45 [config.py:1097] Mamba cache mode is set to 'align' for Qwen3_5ForConditionalGeneration by default when prefix caching is enabled
+(MainProcess pid=2838222) INFO 12-03 01:08:45 [vllm.py:815] Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1. Set VLLM_USE_BREAKABLE_CUDAGRAPH=0 to opt out.
+(MainProcess pid=2838222) INFO 12-03 01:08:45 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=2838222) INFO 12-03 01:08:45 [compilation.py:393] Enabled custom fusions: norm_quant, act_quant
+(MainProcess pid=2838222) WARNING 12-03 01:08:50 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized
+(MainProcess pid=2838222) INFO 12-03 01:08:50 [numa_utils.py:140] Auto-detected NUMA nodes for GPUs: [0]
+(MainProcess pid=2838222) INFO 12-03 01:08:50 [numa_utils.py:607] Launching EngineCore subprocess (local_rank=0, dp_local_rank=0) with numactl --cpunodebind=0 --preferred=0
+W1203 01:08:51.537000 2839115 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1203 01:08:51.538000 2839115 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1203 01:08:51.539000 2839115 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(EngineCore pid=2839115) INFO 12-03 01:08:56 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/lfs/skampere3/0/brando9/hf_cache/hub/models--Qwen--Qwen3.6-27B/snapshots/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9', speculative_config=None, tokenizer='/lfs/skampere3/0/brando9/hf_cache/hub/models--Qwen--Qwen3.6-27B/snapshots/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=/lfs/skampere3/0/brando9/hf_cache/hub/models--Qwen--Qwen3.6-27B/snapshots/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [16384], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'use_breakable_cudagraph': True, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192, 208, 224, 240, 256, 272, 288, 304, 320, 336, 352, 384, 416, 448, 480, 512, 544, 576, 608, 640, 672, 704, 736, 768, 800, 832, 864, 896, 928, 960, 992, 1024, 1280, 1536, 1792, 2048, 2304, 2560, 2816, 3072, 3328, 3584, 3840, 4096, 4352, 4608, 4864, 5120, 5376, 5632, 5888, 6144, 6400, 6656, 6912, 7168, 7424, 7680, 8192], 'prefill_cudagraph_capture_token_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384, 448, 512, 640, 768, 896, 1024, 1280, 1536, 1792, 2048, 2304, 2560, 2816, 3072, 3328, 3584, 3840, 4096, 4352, 4608, 4864, 5120, 5376, 5632, 5888, 6144, 6400, 6656, 6912, 7168, 7424, 7680, 8192], 'max_prefill_cudagraph_capture_tokens': 8192, 'decode_cudagraph_capture_request_sizes': [1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192, 208, 224, 240, 256, 272, 288, 304, 320, 336, 352, 384, 416, 448, 480, 512, 544, 576, 608, 640, 672, 704, 736, 768, 800, 832, 864, 896, 928, 960, 992, 1024], 'max_decode_cudagraph_capture_requests': 1024, 'max_decode_cudagraph_capture_tokens': 8192, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 8192, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable')
+(EngineCore pid=2839115) INFO 12-03 01:08:58 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/user/22003/vllm_dist_f3b36c88a5f648ce906ba90724f35905 backend=nccl
+(EngineCore pid=2839115) INFO 12-03 01:08:58 [parallel_state.py:2394] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=2839115) WARNING 12-03 01:08:58 [flashinfer.py:151] FlashInfer's precompiled kernels are missing or do not match flashinfer-python 0.7.3 (flashinfer-cubin not installed, flashinfer-jit-cache not installed). FlashInfer then downloads and compiles kernels at startup, which can take several minutes, or fails to import mismatched ones. Run `vllm download-kernels` in this Python environment to install them.
+[transformers] Qwen3VL video processing does not apply the per-frame pixel cap the reference implementation (qwen-vl-utils) applies, so some videos cost far more tokens than they would there. In v5.22 the capped behavior will become the default and `cap_pixels_per_frame` will be removed. Pass `cap_pixels_per_frame=True` to adopt the reference behavior now, or `False` to keep the current behavior and silence this warning.
+(MainProcess pid=2838222) INFO 12-03 01:08:58 [base.py:283] Multi-modal warmup completed in 7.933s
+(EngineCore pid=2839115) INFO 12-03 01:08:59 [cuda.py:239] NVIDIA Confidential Computing not detected via NVML
+(EngineCore pid=2839115) INFO 12-03 01:09:00 [model_runner.py:412] Loading model from scratch...
+(EngineCore pid=2839115) INFO 12-03 01:09:00 [cuda.py:608] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention
+(EngineCore pid=2839115) INFO 12-03 01:09:00 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.
+(EngineCore pid=2839115) INFO 12-03 01:09:00 [qwen_gdn_linear_attn.py:379] Using FlashInfer GDN prefill kernel (requested=auto, head_k_dim=128).
+(EngineCore pid=2839115) INFO 12-03 01:09:00 [cuda.py:549] Using FLASHINFER attention backend out of potential backends: ['FLASHINFER', 'FLASH_ATTN', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=2839115) INFO 12-03 01:09:01 [base_loader.py:95] Initializing model took 1.124684 seconds
+(EngineCore pid=2839115) INFO 12-03 01:09:01 [weight_utils.py:1154] Filesystem type for checkpoints: EXT4. Checkpoint size: 51.75 GiB. Available RAM: 2896.53 GiB.
+(EngineCore pid=2839115) INFO 12-03 01:09:01 [weight_utils.py:1177] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/15 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:   7% Completed | 1/15 [00:00<00:07,  1.93it/s]
+Loading safetensors checkpoint shards:  13% Completed | 2/15 [00:01<00:08,  1.59it/s]
+Loading safetensors checkpoint shards:  20% Completed | 3/15 [00:01<00:08,  1.48it/s]
+Loading safetensors checkpoint shards:  27% Completed | 4/15 [00:02<00:07,  1.44it/s]
+Loading safetensors checkpoint shards:  33% Completed | 5/15 [00:03<00:07,  1.40it/s]
+Loading safetensors checkpoint shards:  40% Completed | 6/15 [00:04<00:06,  1.37it/s]
+Loading safetensors checkpoint shards:  47% Completed | 7/15 [00:04<00:06,  1.33it/s]
+Loading safetensors checkpoint shards:  53% Completed | 8/15 [00:05<00:05,  1.31it/s]
+Loading safetensors checkpoint shards:  60% Completed | 9/15 [00:06<00:04,  1.31it/s]
+Loading safetensors checkpoint shards:  67% Completed | 10/15 [00:07<00:03,  1.30it/s]
+Loading safetensors checkpoint shards:  73% Completed | 11/15 [00:08<00:03,  1.30it/s]
+Loading safetensors checkpoint shards:  80% Completed | 12/15 [00:08<00:02,  1.29it/s]
+Loading safetensors checkpoint shards:  87% Completed | 13/15 [00:09<00:01,  1.32it/s]
+Loading safetensors checkpoint shards:  93% Completed | 14/15 [00:10<00:00,  1.32it/s]
+Loading safetensors checkpoint shards: 100% Completed | 15/15 [00:10<00:00,  1.61it/s]
+Loading safetensors checkpoint shards: 100% Completed | 15/15 [00:10<00:00,  1.41it/s]
+
+(EngineCore pid=2839115) INFO 12-03 01:09:11 [default_loader.py:543] Loading weights took 10.68 seconds
+(EngineCore pid=2839115) INFO 12-03 01:09:13 [model_runner.py:441] Model loading took 51.01 GiB memory and 14.030686 seconds
+(EngineCore pid=2839115) INFO 12-03 01:09:13 [topk_topp_sampler.py:89] FlashInfer top-p/top-k sampling disabled via VLLM_USE_FLASHINFER_SAMPLER=0.
+(EngineCore pid=2839115) INFO 12-03 01:09:13 [torch_utils.py:301] Reducing Torch threads from 144 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=2839115) INFO 12-03 01:09:13 [interface.py:1120] Setting attention block size to 832 tokens to ensure that attention page size is >= mamba page size.
+(EngineCore pid=2839115) INFO 12-03 01:09:13 [interface.py:1144] Padding mamba page size by 6.26% to ensure that mamba page size and attention page size are exactly equal.
+(EngineCore pid=2839115) INFO 12-03 01:09:13 [utils.py:419] Using LBHNC KV cache layout.
+(EngineCore pid=2839115) INFO 12-03 01:09:17 [encoder_runner.py:131] Encoder cache will be initialized with a budget of 16384 tokens, and profiled with 1 image items of the maximum feature size.
+/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2300: UserWarning: Argument aux_data (position 19) cannot be converted to a JitArgument for function 'cutlass___call___vllmvllm_flash_attncuteflash_fwd_sm100FlashAttentionForwardSm100_object_at__Tensorgmemoi64i641_Tensorgmemoi64i641_Tensorgmemoi64i641_Tensorgmemoi64i641_None_011785'. Its type `<class 'vllm.vllm_flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'vllm.vllm_flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+  exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757] EngineCore failed to start.
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757] Traceback (most recent call last):
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]   File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1728, in run_engine_core
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]   File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1399, in __init__
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]     super().__init__(
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]   File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 177, in __init__
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]   File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 338, in _initialize_kv_caches
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]     available_gpu_memory = self.model_executor.determine_available_memory()
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]   File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 194, in determine_available_memory
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]   File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 103, in collective_rpc
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]   File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/serial_utils.py", line 508, in run_method
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]   File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]   File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 755, in determine_available_memory
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]     assert init_free_memory >= free_gpu_memory, (
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=2839115) ERROR 12-03 01:09:22 [core.py:1757] AssertionError: Error in memory profiling. Initial free memory 66.17 GiB, current free memory 125.05 GiB. This happens when other processes sharing the same container release GPU memory while vLLM is profiling during initialization. To fix this, ensure consistent GPU memory allocation or isolate vLLM in its own container.
+Process EngineCore:
+Traceback (most recent call last):
+  File "/lfs/skampere3/0/brando9/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/lfs/skampere3/0/brando9/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1761, in run_engine_core
+    raise e
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1728, in run_engine_core
+    engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1399, in __init__
+    super().__init__(
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 177, in __init__
+    kv_cache_config = self._initialize_kv_caches(vllm_config)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 338, in _initialize_kv_caches
+    available_gpu_memory = self.model_executor.determine_available_memory()
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 194, in determine_available_memory
+    return self.collective_rpc("determine_available_memory")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 103, in collective_rpc
+    result = run_method(self.driver_worker, method, args, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/serial_utils.py", line 508, in run_method
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 755, in determine_available_memory
+    assert init_free_memory >= free_gpu_memory, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Error in memory profiling. Initial free memory 66.17 GiB, current free memory 125.05 GiB. This happens when other processes sharing the same container release GPU memory while vLLM is profiling during initialization. To fix this, ensure consistent GPU memory allocation or isolate vLLM in its own container.
+(MainProcess pid=2838222) INFO 12-03 01:09:24 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+Traceback (most recent call last):
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/repo/experiments/12_lean4_autoformalization_length_control_start_02Dec2026/judge.py", line 89, in <module>
+    main()
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/repo/experiments/12_lean4_autoformalization_length_control_start_02Dec2026/judge.py", line 63, in main
+    llm = LLM(model=a.judge_model, dtype="bfloat16", tensor_parallel_size=a.tp, max_model_len=4096, gpu_memory_utilization=0.85, seed=0)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/entrypoints/llm.py", line 352, in __init__
+    self.llm_engine = LLMEngine.from_engine_args(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py", line 191, in from_engine_args
+    return cls(
+           ^^^^
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py", line 116, in __init__
+    self.engine_core = EngineCoreClient.make_client(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 142, in make_client
+    return SyncMPClient(
+           ^^^^^^^^^^^^^
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 996, in __init__
+    super().__init__(
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 729, in __init__
+    with launch_core_engines(
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/lfs/skampere3/0/brando9/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1393, in launch_core_engines
+    wait_for_engine_startup(
+  File "/lfs/skampere3/0/brando9/zipfit_exp12/venv/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1477, in wait_for_engine_startup
+    raise RuntimeError(
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
