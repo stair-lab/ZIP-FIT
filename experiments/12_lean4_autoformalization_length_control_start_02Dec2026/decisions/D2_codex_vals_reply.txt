@@ -1,0 +1,18 @@
+**Q1: YES.** ZIP-FIT − length-matched random has CI [−0.25, +1.65], containing zero, so §6 requires **NOT SUPPORTED** despite the positive BM25 contrast. Neither control significantly outperforms ZIP-FIT. Holm correction does not change this verdict. This establishes the decision-rule arithmetic, not full protocol compliance.
+
+**Q2: (b).** Preserve the original analysis and rerun compilation with `autoImplicit false` as an explicitly post-hoc sensitivity analysis. Quantify changes by method, recompute compile@k and faithful@k, and check whether the verdict changes. The failed control does not automatically invalidate all compilation results, but disclosure alone leaves its actual impact unmeasured.
+
+**Q3: Required fixes:**
+
+1. **“Beats plain random” ignores multiplicity:** faithful@1 has raw p=0.042 but Holm p=0.168. Describe nominal evidence only; distinguish unadjusted CIs from corrected inference. BM25 survives Holm (p=0.002).
+2. **“Recovers most” is numerically wrong for faithful@1:** length matching recovers 0.52/1.11 ≈ **47%** of the point-estimate gain. Compilation recovers approximately 66%; specify the metric.
+3. **Nonsignificance is not equivalence or causal attribution.** Replace “statistically indistinguishable downstream” and the cross-domain length-effect conclusion with “no statistically detectable advantage over the tested length controls.” The faithful@1 CI still permits +1.65 pp.
+4. **“Equally for every method” is unsupported.** Identical checker settings do not imply equal exposure or bias. Report method-specific sensitivity.
+5. **96.8% is gold-reference compilation success, not a ceiling:** alternative valid formulations could compile where the supplied gold fails. Remove “likely Mathlib-version drift” until investigated.
+6. **Judge controls pass the preregistered thresholds; they do not establish reliability on generated errors.** They do not test subtle semantic mistakes or auto-bound identifiers.
+7. **Clarify the spot-check reviewer:** “manual” checking versus “no human validation” is ambiguous. Five positives provide weak validation either way.
+8. **“DSIR highest on every metric” is false:** restrict this to reported compilation/fidelity rates; CE is lowest, and statement length is not highest.
+9. **Fix caveat numerics/scope:** 3.12% exceeds 3.1%; base has zero faithful problems, contradicting “17–29 … per method.” Define whether counts pool seeds.
+10. **State uncertainty limits:** problem-bootstrap CIs condition on the three observed seeds. A larger model improving resolution is conjectural.
+
+**Q4: COMMIT AFTER FIXES.**

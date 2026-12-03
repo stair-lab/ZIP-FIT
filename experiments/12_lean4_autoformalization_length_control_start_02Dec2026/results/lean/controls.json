@@ -1,0 +1,8 @@
+{
+ "positive_control_compiled": 180,
+ "positive_total": 186,
+ "negative_control_compiled": 1,
+ "negative_total": 5,
+ "unique_candidates": 34107,
+ "wall_s": 9110.434650421143
+}

@@ -1,0 +1,619 @@
+{
+  "pool_stats": {
+    "raw": 145214,
+    "exact_dup": 12300,
+    "proofnet_13gram": 2028,
+    "bad_shape": 16230,
+    "kept": 114656
+  },
+  "split": {
+    "source": "PAug/ProofNetSharp",
+    "target": "valid (185)",
+    "eval": "test (186)",
+    "target_ids_sha256": "6c0ca1d3ba5fe70f876478e35718de99888dde1a5e4fcf293251b01223a6695a",
+    "eval_ids_sha256": "2e043a7e140721e41acb0dd7edb2fc0e829bd00abdeb740ae60ca9e6194e5746",
+    "eval_content_sha256": "27896e7189bbea24cc5975bd78405ae123f8bf364ec3da46a481aaf905441736",
+    "overlap": []
+  },
+  "budget_tokens": 2000000,
+  "pool_tokens_total": 21073645,
+  "pool_tok_median": 166.0,
+  "hardware": {
+    "python": "3.12.13",
+    "platform": "Linux-6.8.0-146-generic-x86_64-with-glibc2.39",
+    "node": "skampere3.stanford.edu",
+    "cpu_count": 288,
+    "slurm_cpus": null,
+    "slurm_job": null,
+    "cpu_model": "AMD EPYC 9565 72-Core Processor"
+  },
+  "methods": {
+    "zipfit_gzip_l6": [
+      {
+        "method": "zipfit_gzip_l6",
+        "selection_seed": null,
+        "n_docs": 18498,
+        "tokens": 2000081,
+        "tok_len": {
+          "mean": 108.1241755865499,
+          "median": 104.0
+        },
+        "src_frac": {
+          "lean_workbook": 0.24002594875121636,
+          "herald": 0.7599740512487837
+        },
+        "timing": {
+          "wall_s": 12.401723146438599
+        },
+        "spearman_score_vs_len": -0.8199504847494326,
+        "top10": [
+          {
+            "id": 89144,
+            "tok": 93,
+            "preview": "Natural language statement:\nProve that $9(3^{2n} - 1) - 8n$ is divisible by $2^6$ for all positive integers $n$.\nLean 4 formal statement:\ntheorem extract_aug_453730 : \u2200 n : \u2115, 2^6 \u2223 9 * (3^(2 * n) - 1"
+          },
+          {
+            "id": 109750,
+            "tok": 113,
+            "preview": "Natural language statement:\nProve that if $x^{m} - x \\mid x^{n} - x$ in $\\mathbb{Z}[x]$ , then $m-1 \\mid n-1$.\nLean 4 formal statement:\ntheorem extract_aug_555826 (m n : \u2115) (x : \u2124) : \n  (x^m - x) \u2223 (x"
+          },
+          {
+            "id": 5803,
+            "tok": 101,
+            "preview": "Natural language statement:\nProve that $f(x) = cx^2$ for all $x \\in \\mathbb{R}$, where $c$ is a constant.\nLean 4 formal statement:\ntheorem lean_workbook_plus_35020 (f : \u211d \u2192 \u211d) (c : \u211d) (h : \u2200 x, f x = "
+          },
+          {
+            "id": 92065,
+            "tok": 97,
+            "preview": "Natural language statement:\nProve that for every $x \\in \\mathbb{R}$, there exists a unique $n \\in \\mathbb{Z}$ such that $n\\leq x<n+1$.\nLean 4 formal statement:\ntheorem extract_aug_468261 (x : \u211d) : \u2203! "
+          },
+          {
+            "id": 101382,
+            "tok": 108,
+            "preview": "Natural language statement:\nLet $ H_1, H_2$ be two normal subgroups of $ G$ . Show that $ H_1\\cap H_2$ is normal.\nLean 4 formal statement:\ntheorem extract_aug_514193 {G : Type*} [Group G] {H1 H2 : Sub"
+          },
+          {
+            "id": 86824,
+            "tok": 89,
+            "preview": "Natural language statement:\nProve that the function f: R-> R, with the property that $(f \\circ f)(x) = x + 1$ is bijective.\nLean 4 formal statement:\ntheorem extract_aug_442211 (f : \u211d \u2192 \u211d) (hf : \u2200 x, f"
+          },
+          {
+            "id": 87755,
+            "tok": 85,
+            "preview": "Natural language statement:\nProve that if m is divisible by 7 (but not equal to 7), then ${m \\choose 7}$ is not divisible by m.\nLean 4 formal statement:\ntheorem extract_aug_446796 : \u2200 m : \u2115, 7 \u2223 m \u2227 m"
+          },
+          {
+            "id": 97351,
+            "tok": 88,
+            "preview": "Natural language statement:\nProve that if $f: A \\rightarrow A$ is a surjective map on a finite set $A$, then $f$ is injective.\nLean 4 formal statement:\ntheorem extract_aug_494316 (A : Type*) [Finite A"
+          },
+          {
+            "id": 103328,
+            "tok": 97,
+            "preview": "Natural language statement:\nIf $p$ is an odd prime and $p \\mid u + v$, prove that $p \\mid u$ and $p \\mid v$.\nLean 4 formal statement:\ntheorem extract_aug_523999 (p u v : \u2124) (h\u2081 : Odd p) (h\u2082 : p \u2223 (u +"
+          },
+          {
+            "id": 108786,
+            "tok": 97,
+            "preview": "Natural language statement:\nProve that $\\frac{2}{\\pi}t \\le \\sin{t}$ for $t \\in \\left[0, \\frac{\\pi}{2}\\right]$.\nLean 4 formal statement:\ntheorem extract_aug_550990 (t : \u211d) (ht : t \u2208 Set.Icc 0 (\u03c0 / 2)) "
+          }
+        ]
+      }
+    ],
+    "random": [
+      {
+        "method": "random",
+        "selection_seed": 42,
+        "n_docs": 10873,
+        "tokens": 2000050,
+        "tok_len": {
+          "mean": 183.946472914559,
+          "median": 167.0
+        },
+        "src_frac": {
+          "lean_workbook": 0.11477972960544468,
+          "herald": 0.8852202703945553
+        },
+        "timing": {}
+      },
+      {
+        "method": "random",
+        "selection_seed": 43,
+        "n_docs": 10910,
+        "tokens": 2000053,
+        "tok_len": {
+          "mean": 183.32291475710358,
+          "median": 166.0
+        },
+        "src_frac": {
+          "lean_workbook": 0.11741521539871677,
+          "herald": 0.8825847846012832
+        },
+        "timing": {}
+      },
+      {
+        "method": "random",
+        "selection_seed": 44,
+        "n_docs": 10780,
+        "tokens": 2000007,
+        "tok_len": {
+          "mean": 185.52940630797772,
+          "median": 168.0
+        },
+        "src_frac": {
+          "lean_workbook": 0.11910946196660482,
+          "herald": 0.8808905380333952
+        },
+        "timing": {}
+      }
+    ],
+    "length_matched_random": [
+      {
+        "method": "length_matched_random",
+        "selection_seed": 42,
+        "n_docs": 18497,
+        "tokens": 2000078,
+        "tok_len": {
+          "mean": 108.12985889603719,
+          "median": 104.0
+        },
+        "src_frac": {
+          "lean_workbook": 0.19581553765475482,
+          "herald": 0.8041844623452452
+        },
+        "timing": {}
+      },
+      {
+        "method": "length_matched_random",
+        "selection_seed": 43,
+        "n_docs": 18507,
+        "tokens": 2000065,
+        "tok_len": {
+          "mean": 108.07072999405631,
+          "median": 104.0
+        },
+        "src_frac": {
+          "lean_workbook": 0.19570973145296375,
+          "herald": 0.8042902685470362
+        },
+        "timing": {}
+      },
+      {
+        "method": "length_matched_random",
+        "selection_seed": 44,
+        "n_docs": 18503,
+        "tokens": 2000096,
+        "tok_len": {
+          "mean": 108.09576825379668,
+          "median": 104.0
+        },
+        "src_frac": {
+          "lean_workbook": 0.19153650759336324,
+          "herald": 0.8084634924066367
+        },
+        "timing": {}
+      }
+    ],
+    "gzip_level0_control": [
+      {
+        "method": "gzip_level0_control",
+        "selection_seed": null,
+        "n_docs": 20978,
+        "tokens": 2000066,
+        "tok_len": {
+          "mean": 95.34111926780437,
+          "median": 94.0
+        },
+        "src_frac": {
+          "lean_workbook": 0.3238630946706073,
+          "herald": 0.6761369053293927
+        },
+        "timing": {
+          "wall_s": 8.862086772918701
+        },
+        "spearman_score_vs_len": -0.9008395870741436,
+        "top10": [
+          {
+            "id": 34,
+            "tok": 68,
+            "preview": "Natural language statement:\nSolution $\\frac{1}{1+1}=\\frac12$\nLean 4 formal statement:\ntheorem lean_workbook_plus_143 (h : 1 + 1 = 2) : 1 / (1 + 1) = 1 / 2   := by sorry\n"
+          },
+          {
+            "id": 66,
+            "tok": 68,
+            "preview": "Natural language statement:\nExpress $4$ and $128$ as $2^2$ and $2^7$.\nLean 4 formal statement:\ntheorem lean_workbook_plus_345 : 4 = 2 ^ 2 \u2227 128 = 2 ^ 7   := by sorry\n"
+          },
+          {
+            "id": 94,
+            "tok": 61,
+            "preview": "Natural language statement:\nProve that $(a+1)(a-1) = a^{2}-1$\nLean 4 formal statement:\ntheorem lean_workbook_plus_476 : (a+1)*(a-1) = a^2 - 1   := by sorry\n"
+          },
+          {
+            "id": 190,
+            "tok": 53,
+            "preview": "Natural language statement:\nProve that $\\cos 10 = \\cos 10$\nLean 4 formal statement:\ntheorem lean_workbook_plus_1072 : Real.cos 10 = Real.cos 10   := by sorry\n"
+          },
+          {
+            "id": 193,
+            "tok": 56,
+            "preview": "Natural language statement:\nWhy is $\\binom{9}{4}=\\boxed{126}$?\nLean 4 formal statement:\ntheorem lean_workbook_plus_1080 : Nat.choose 9 4 = 126   := by sorry\n"
+          },
+          {
+            "id": 267,
+            "tok": 66,
+            "preview": "Natural language statement:\n$21^{20} \\equiv 1 \\pmod {100}$\nLean 4 formal statement:\ntheorem lean_workbook_plus_1521 : 21 ^ 20 \u2261 1 [ZMOD 100]   := by sorry\n"
+          },
+          {
+            "id": 298,
+            "tok": 63,
+            "preview": "Natural language statement:\nCalculate $\\sum^{4}_{i=1}2^i$.\nLean 4 formal statement:\ntheorem lean_workbook_plus_1673 : \u2211 i in Finset.Icc 1 4, 2^i = 30   := by sorry\n"
+          },
+          {
+            "id": 328,
+            "tok": 62,
+            "preview": "Natural language statement:\nNumber divisible by 13: $\\frac{1547}{13}=119$\nLean 4 formal statement:\ntheorem lean_workbook_plus_1840 :\n  1547 % 13 = 0   := by sorry\n"
+          },
+          {
+            "id": 393,
+            "tok": 49,
+            "preview": "Natural language statement:\nWhat is the value of $(-1)^0$?\nLean 4 formal statement:\ntheorem lean_workbook_plus_2208 : (-1 : \u2124)^0 = 1   := by sorry\n"
+          },
+          {
+            "id": 508,
+            "tok": 76,
+            "preview": "Natural language statement:\n$4^{125}\\equiv4^{124}*4\\pmod {12}$\nLean 4 formal statement:\ntheorem lean_workbook_plus_2979 : 4 ^ 125 \u2261 4 ^ 124 * 4 [ZMOD 12]   := by sorry\n"
+          }
+        ]
+      }
+    ],
+    "bm25": [
+      {
+        "method": "bm25",
+        "selection_seed": null,
+        "n_docs": 12091,
+        "tokens": 2000177,
+        "tok_len": {
+          "mean": 165.42692912083368,
+          "median": 151.0
+        },
+        "src_frac": {
+          "lean_workbook": 0.04598461665701762,
+          "herald": 0.9540153833429824
+        },
+        "timing": {
+          "wall_s": 326.8258590698242
+        },
+        "spearman_score_vs_len": -0.08574308669245985,
+        "top10": [
+          {
+            "id": 24875,
+            "tok": 135,
+            "preview": "Natural language statement:\nFor a walk $p$ in a simple graph and a function $f$ that is injective, show that the walk obtained by applying $f$ to $p$ is a trail if and only if $p$ is a trail.\nLean 4 f"
+          },
+          {
+            "id": 22936,
+            "tok": 142,
+            "preview": "Natural language statement:\nFor any pullback cone \\( t \\) of morphisms \\( f \\) and \\( g \\), if \\( t \\) is a limit and \\( g \\) is a monomorphism, show that the first projection \\( t.fst \\) is also a mo"
+          },
+          {
+            "id": 1387,
+            "tok": 158,
+            "preview": "Natural language statement:\nProve the theorem that states: Let $E$ be a set, $g \\colon E \\to E$ , and $a \\in E$ . There is a unique application $f\\colon \\mathbb{N} \\to E$ such that $f(0) = a$ and $f(n"
+          },
+          {
+            "id": 24873,
+            "tok": 139,
+            "preview": "Natural language statement:\nFor a simple graph, given a walk \\( p \\) that is a path and an injective function \\( f \\), prove that the image of \\( p \\) under \\( f \\), denoted as \\( p.map \\, f \\), is al"
+          },
+          {
+            "id": 84845,
+            "tok": 135,
+            "preview": "Natural language statement:\nLet $G$ be a finite group and $F$ a field with a faithful multiplicative action of $G$. Prove that the rank of the subfield of $F$ fixed by $G$ is equal to the order of $G$"
+          },
+          {
+            "id": 14921,
+            "tok": 155,
+            "preview": "Natural language statement:\nFor a finite group \\(G\\) and given that every maximal subgroup \\(H\\) of \\(G\\) is normal, for any prime number \\(p\\), if \\(P\\) is a \\(p\\)-Sylow subgroup of \\(G\\), prove that"
+          },
+          {
+            "id": 98859,
+            "tok": 88,
+            "preview": "Natural language statement:\nProve that a set A is at most countable if and only if there is an injective mapping $g: A\\rightarrow \\mathbb{N}$ .\nLean 4 formal statement:\ntheorem extract_aug_501623 (A :"
+          },
+          {
+            "id": 14919,
+            "tok": 130,
+            "preview": "Natural language statement:\nFor a finite group $G$, a prime number $p$, and a Sylow $p$-subgroup $P$ of $G$, if $p$ divides the order of $G$, then show that $P$ as a subgroup of $G$ is not the trivial"
+          },
+          {
+            "id": 71167,
+            "tok": 218,
+            "preview": "Natural language statement:\nIn a ring \\(K\\) that is also a field with no zero divisors and is nontrivial, let \\(G\\) be a subgroup of the group of units of \\(K\\). Given a prime number \\(p\\) and a natur"
+          },
+          {
+            "id": 14221,
+            "tok": 137,
+            "preview": "Natural language statement:\nFor any group \\( G \\), given a set \\( t \\subseteq G \\) that is a normal subgroup of \\( G \\), and an element \\( a \\in t \\), show that the set of all conjugates of \\( a \\) in"
+          }
+        ]
+      }
+    ],
+    "dsir": [
+      {
+        "method": "dsir",
+        "selection_seed": 42,
+        "n_docs": 16345,
+        "tokens": 2000010,
+        "tok_len": {
+          "mean": 122.36219027225451,
+          "median": 105.0
+        },
+        "src_frac": {
+          "lean_workbook": 0.29941878250229426,
+          "herald": 0.7005812174977057
+        },
+        "timing": {
+          "wall_s": 17.568458557128906
+        },
+        "spearman_score_vs_len": -0.6450219579688583,
+        "top10": [
+          {
+            "id": 42134,
+            "tok": 386,
+            "preview": "Natural language statement:\nFor a prime number $p$, groups $G$ and $H$, a group homomorphism $f : H \\to G$, and given that $f$'s kernel is a $p$-group and $G$'s Sylow $p$-subgroups form a finite set, "
+          },
+          {
+            "id": 19553,
+            "tok": 586,
+            "preview": "Natural language statement:\nFor any 2-morphisms $\\eta : f \\Rightarrow f'$, $\\eta_1 : f \\otimes g \\Rightarrow f' \\otimes g$, $\\eta_2 : (f \\otimes g) \\otimes h \\Rightarrow (f' \\otimes g) \\otimes h$, and"
+          },
+          {
+            "id": 101447,
+            "tok": 509,
+            "preview": "Natural language statement:\nSupongamos que $n$ cumple las condiciones del problema, entonces $n$ no puede ser un n\u00famero primo, pues se tendr\u00eda que $n+1$ es potencia de $10$ , y esto obliga a que $9 \\m"
+          },
+          {
+            "id": 4449,
+            "tok": 1025,
+            "preview": "Natural language statement:\n$y=0.61390155733658257584222\\cdots$ is a root of the irreducible polynomial \\n\\n $65536y^{46}-143360y^{45}+203776y^{44}+1104896y^{43}+20231168y^{42}+56190208y^{41}$ \\n\\n $+"
+          },
+          {
+            "id": 14921,
+            "tok": 155,
+            "preview": "Natural language statement:\nFor a finite group \\(G\\) and given that every maximal subgroup \\(H\\) of \\(G\\) is normal, for any prime number \\(p\\), if \\(P\\) is a \\(p\\)-Sylow subgroup of \\(G\\), prove that"
+          },
+          {
+            "id": 96154,
+            "tok": 1025,
+            "preview": "Natural language statement:\nProve that $\\left( 14\\,{u}^{2}+14\\,uv+14\\,{v}^{2} \\right) {a}^{7}+ \\left( 74\\,{u}^{3}+66\\,{u}^{2}v+40\\,u{v}^{2}+24\\,{v}^{3} \\right) {a}^{6}+ \\left( 178\\,{u}^{4}+176\\,{u}^{3"
+          },
+          {
+            "id": 70483,
+            "tok": 378,
+            "preview": "Natural language statement:\nFor a prime number $p$, groups $G$ and $H$, a group homomorphism $f : H \\to G$, and assuming that the kernel of $f$ is a $p$-group and that the set of Sylow $p$-subgroups o"
+          },
+          {
+            "id": 14606,
+            "tok": 243,
+            "preview": "Natural language statement:\nFor a subgroup \\(N\\) of a finite group where the index of \\(N\\) is coprime to the order of \\(N\\), show that the order of \\(N\\) is an \\(p\\)-group, where \\(p\\) is the minimal"
+          },
+          {
+            "id": 6940,
+            "tok": 114,
+            "preview": "Natural language statement:\nLet $ H$ be a subgroup of finite index of an infinite group $ G$ . Prove that $ G$ has a normal subgroup of finite index which is contained in $ H$ .\nLean 4 formal statemen"
+          },
+          {
+            "id": 4121,
+            "tok": 1025,
+            "preview": "Natural language statement:\n$z=2.9261192163412748747270\\cdots$ is a root of the irreducible polynomial \\n\\n $128000z^{46}+1804800z^{45}+8140032z^{44}+4454464z^{43}-71619136z^{42}-175464176z^{41}$ \\n\\n"
+          }
+        ]
+      },
+      {
+        "method": "dsir",
+        "selection_seed": 43,
+        "n_docs": 16332,
+        "tokens": 2000045,
+        "tok_len": {
+          "mean": 122.46173156992407,
+          "median": 105.0
+        },
+        "src_frac": {
+          "lean_workbook": 0.2984937545922116,
+          "herald": 0.7015062454077884
+        },
+        "timing": {
+          "wall_s": 17.568458557128906
+        }
+      },
+      {
+        "method": "dsir",
+        "selection_seed": 44,
+        "n_docs": 16333,
+        "tokens": 2000088,
+        "tok_len": {
+          "mean": 122.45686646666259,
+          "median": 105.0
+        },
+        "src_frac": {
+          "lean_workbook": 0.2980468989163044,
+          "herald": 0.7019531010836956
+        },
+        "timing": {
+          "wall_s": 17.568458557128906
+        }
+      }
+    ]
+  },
+  "jaccard": {
+    "bm25": {
+      "bm25": 1.0,
+      "dsir_seed42": 0.1098274919990633,
+      "dsir_seed43": 0.10919024390243902,
+      "dsir_seed44": 0.10996563573883161,
+      "gzip_level0_control": 0.04499920998577974,
+      "length_matched_random_seed42": 0.07791521302463263,
+      "length_matched_random_seed43": 0.0791042144242638,
+      "length_matched_random_seed44": 0.08163337458016616,
+      "random_seed42": 0.054797666620734,
+      "random_seed43": 0.05181086519114688,
+      "random_seed44": 0.05284721263177278,
+      "zipfit_gzip_l6": 0.0688727374379761
+    },
+    "dsir_seed42": {
+      "bm25": 0.1098274919990633,
+      "dsir_seed42": 1.0,
+      "dsir_seed43": 0.943208848715509,
+      "dsir_seed44": 0.9431527620859844,
+      "gzip_level0_control": 0.3120188420571589,
+      "length_matched_random_seed42": 0.19694939709368237,
+      "length_matched_random_seed43": 0.20366085304783285,
+      "length_matched_random_seed44": 0.20298260149130073,
+      "random_seed42": 0.061710095178655014,
+      "random_seed43": 0.06215900233826968,
+      "random_seed44": 0.05746364664145647,
+      "zipfit_gzip_l6": 0.25064608758076096
+    },
+    "dsir_seed43": {
+      "bm25": 0.10919024390243902,
+      "dsir_seed42": 0.943208848715509,
+      "dsir_seed43": 1.0,
+      "dsir_seed44": 0.9441137959766694,
+      "gzip_level0_control": 0.3117001828153565,
+      "length_matched_random_seed42": 0.19711968103389016,
+      "length_matched_random_seed43": 0.20283800580030384,
+      "length_matched_random_seed44": 0.20319839734733353,
+      "random_seed42": 0.061575681897998204,
+      "random_seed43": 0.06190067825680206,
+      "random_seed44": 0.05745153867155505,
+      "zipfit_gzip_l6": 0.2501794687724336
+    },
+    "dsir_seed44": {
+      "bm25": 0.10996563573883161,
+      "dsir_seed42": 0.9431527620859844,
+      "dsir_seed43": 0.9441137959766694,
+      "dsir_seed44": 1.0,
+      "gzip_level0_control": 0.31215051872692107,
+      "length_matched_random_seed42": 0.19764802970909842,
+      "length_matched_random_seed43": 0.20299713407686198,
+      "length_matched_random_seed44": 0.20285901729912642,
+      "random_seed42": 0.06178043164344534,
+      "random_seed43": 0.06198105484738627,
+      "random_seed44": 0.05773807201654118,
+      "zipfit_gzip_l6": 0.24936332006169518
+    },
+    "gzip_level0_control": {
+      "bm25": 0.04499920998577974,
+      "dsir_seed42": 0.3120188420571589,
+      "dsir_seed43": 0.3117001828153565,
+      "dsir_seed44": 0.31215051872692107,
+      "gzip_level0_control": 1.0,
+      "length_matched_random_seed42": 0.32439777226061867,
+      "length_matched_random_seed43": 0.32477772185874854,
+      "length_matched_random_seed44": 0.3215397489539749,
+      "random_seed42": 0.06582117521081515,
+      "random_seed43": 0.06720214190093708,
+      "random_seed44": 0.06566893728398376,
+      "zipfit_gzip_l6": 0.46707298944551806
+    },
+    "length_matched_random_seed42": {
+      "bm25": 0.07791521302463263,
+      "dsir_seed42": 0.19694939709368237,
+      "dsir_seed43": 0.19711968103389016,
+      "dsir_seed44": 0.19764802970909842,
+      "gzip_level0_control": 0.32439777226061867,
+      "length_matched_random_seed42": 1.0,
+      "length_matched_random_seed43": 0.24345576128230115,
+      "length_matched_random_seed44": 0.24440856960279825,
+      "random_seed42": 0.06351390498261877,
+      "random_seed43": 0.06419860311945862,
+      "random_seed44": 0.0592640833604689,
+      "zipfit_gzip_l6": 0.24411487758945385
+    },
+    "length_matched_random_seed43": {
+      "bm25": 0.0791042144242638,
+      "dsir_seed42": 0.20366085304783285,
+      "dsir_seed43": 0.20283800580030384,
+      "dsir_seed44": 0.20299713407686198,
+      "gzip_level0_control": 0.32477772185874854,
+      "length_matched_random_seed42": 0.24345576128230115,
+      "length_matched_random_seed43": 1.0,
+      "length_matched_random_seed44": 0.24086367598739356,
+      "random_seed42": 0.06160794941282746,
+      "random_seed43": 0.06371361417465196,
+      "random_seed44": 0.06093099076254302,
+      "zipfit_gzip_l6": 0.24336402123513204
+    },
+    "length_matched_random_seed44": {
+      "bm25": 0.08163337458016616,
+      "dsir_seed42": 0.20298260149130073,
+      "dsir_seed43": 0.20319839734733353,
+      "dsir_seed44": 0.20285901729912642,
+      "gzip_level0_control": 0.3215397489539749,
+      "length_matched_random_seed42": 0.24440856960279825,
+      "length_matched_random_seed43": 0.24086367598739356,
+      "length_matched_random_seed44": 1.0,
+      "random_seed42": 0.0606202837852475,
+      "random_seed43": 0.06476252534028382,
+      "random_seed44": 0.06047876000434578,
+      "zipfit_gzip_l6": 0.24135270238534573
+    },
+    "random_seed42": {
+      "bm25": 0.054797666620734,
+      "dsir_seed42": 0.061710095178655014,
+      "dsir_seed43": 0.061575681897998204,
+      "dsir_seed44": 0.06178043164344534,
+      "gzip_level0_control": 0.06582117521081515,
+      "length_matched_random_seed42": 0.06351390498261877,
+      "length_matched_random_seed43": 0.06160794941282746,
+      "length_matched_random_seed44": 0.0606202837852475,
+      "random_seed42": 1.0,
+      "random_seed43": 0.05104945717732207,
+      "random_seed44": 0.0498933281613654,
+      "zipfit_gzip_l6": 0.061244399479693595
+    },
+    "random_seed43": {
+      "bm25": 0.05181086519114688,
+      "dsir_seed42": 0.06215900233826968,
+      "dsir_seed43": 0.06190067825680206,
+      "dsir_seed44": 0.06198105484738627,
+      "gzip_level0_control": 0.06720214190093708,
+      "length_matched_random_seed42": 0.06419860311945862,
+      "length_matched_random_seed43": 0.06371361417465196,
+      "length_matched_random_seed44": 0.06476252534028382,
+      "random_seed42": 0.05104945717732207,
+      "random_seed43": 1.0,
+      "random_seed44": 0.052350686526612004,
+      "zipfit_gzip_l6": 0.06539144295909864
+    },
+    "random_seed44": {
+      "bm25": 0.05284721263177278,
+      "dsir_seed42": 0.05746364664145647,
+      "dsir_seed43": 0.05745153867155505,
+      "dsir_seed44": 0.05773807201654118,
+      "gzip_level0_control": 0.06566893728398376,
+      "length_matched_random_seed42": 0.0592640833604689,
+      "length_matched_random_seed43": 0.06093099076254302,
+      "length_matched_random_seed44": 0.06047876000434578,
+      "random_seed42": 0.0498933281613654,
+      "random_seed43": 0.052350686526612004,
+      "random_seed44": 1.0,
+      "zipfit_gzip_l6": 0.06110466801971586
+    },
+    "zipfit_gzip_l6": {
+      "bm25": 0.0688727374379761,
+      "dsir_seed42": 0.25064608758076096,
+      "dsir_seed43": 0.2501794687724336,
+      "dsir_seed44": 0.24936332006169518,
+      "gzip_level0_control": 0.46707298944551806,
+      "length_matched_random_seed42": 0.24411487758945385,
+      "length_matched_random_seed43": 0.24336402123513204,
+      "length_matched_random_seed44": 0.24135270238534573,
+      "random_seed42": 0.061244399479693595,
+      "random_seed43": 0.06539144295909864,
+      "random_seed44": 0.06110466801971586,
+      "zipfit_gzip_l6": 1.0
+    }
+  },
+  "total_wall_s": 407.83379435539246
+}

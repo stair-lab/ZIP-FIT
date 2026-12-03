@@ -1,0 +1,201 @@
+You are reviewing a preregistered ML experiment write-up. You have no tools; answer from the text only. Be adversarial and concise (≤400 words).
+Q1: Is the verdict "H_AF NOT SUPPORTED" correctly derived from the preregistered decision rule (PREREG §6) and the numbers? Answer YES/NO and say why.
+Q2: The Lean negative control was 4/5 failing instead of the required 5/5, because autoImplicit lets `∀ n : NoSuchType, n = n` compile. Options: (a) keep the results and disclose it as a deviation (current choice); (b) re-run compile with `set_option autoImplicit false` as a secondary sensitivity analysis; (c) declare compile@k invalid. Pick one and justify.
+Q3: List any overclaims, wrong numbers, internal inconsistencies, or missing caveats in results.md that must be fixed before commit. Number them.
+Q4: One-line overall: COMMIT AS IS / COMMIT AFTER FIXES / DO NOT COMMIT.
+
+===== PREREG.md =====
+# Exp 12 preregistration: does ZIP-FIT beat a length-matched control on Lean 4 autoformalization?
+
+Date: 12-02-2026 (written before any Exp 12 selection, training or evaluation ran)
+
+**Owner:** Grok Bot (zipfit), for Brando Miranda. **Host:** SNAP `skampere3` (idle B200 GPUs 0, 1, 6 only; CPU for Lean). **Cost:** open weights only, $0.
+
+## 1. Why this experiment
+
+Exp 11 (preregistered, Python/HumanEval-B) found **H\* NOT SUPPORTED**. ZIP-FIT gzip-6 scored −1.00 pp Pass@1 versus length-matched random (95% CI [−2.44, +0.43]). A pure-length gzip-0 control beat ZIP-FIT by +2.42 pp. The paper's second headline domain, autoformalization (AF), has never been evaluated on a downstream metric. TMLR #10742 reviewers and the AE asked for Lean 4 compile results and length/random controls. Three frontier models chose this experiment independently (3/3; see `DECISIONS.md` D1). All three said compile-with-`sorry` alone can be gamed by short or trivial statements, so a semantic-fidelity check is the primary metric.
+
+## 2. Hypothesis
+
+**H_AF:** At a matched 2M-token budget on a Lean-only NL→FL pool, fine-tuning on ZIP-FIT gzip-6 selections (target = ProofNet#-valid) yields a higher **faithful@1** on ProofNet#-test than fine-tuning on **length-matched random** and on **BM25** selections.
+
+## 3. Data (frozen by `select_af.py`)
+
+- **Target (selection only):** `PAug/ProofNetSharp` valid, 185 problems. **Eval:** ProofNet# test, 186 problems. The ID sets are disjoint (asserted). Hashes go in `splits/proofnet_split.json`.
+- **Pool (Lean only, no web text):** all of `internlm/Lean-Workbook` (NL + formal statement pairs) plus a seeded random sample (`random.Random(0)`) of 120,000 from `FrenzyMath/Herald_statements`. Each doc is formatted as `Natural language statement:\n<nl>\nLean 4 formal statement:\n<theorem ... :=> by sorry\n`. Import, open and set_option lines are stripped. Docs are truncated to 4,096 characters.
+- **Decontamination:** exact-duplicate removal (whitespace-normalized SHA-256). Any doc sharing a word 13-gram with any ProofNet# valid or test NL statement or formal statement is dropped (same rule as Exp 11).
+
+## 4. Methods (selectors imported unchanged from Exp 11 `select_and_diagnose.py`)
+
+`zipfit_gzip_l6` (primary), `length_matched_random` (20 length bins matched to the ZIP-FIT selection, seeds 42/43/44), `gzip_level0_control`, `bm25`, `dsir` (hashed uni+bigram importance weights + Gumbel top-k, seeds 42/43/44), `random` (seeds 42/43/44), plus `base` (no fine-tuning). Budget: 2,000,000 tokens of Qwen2.5 tokens, filled greedily in score order.
+
+## 5. Training, evaluation, statistics
+
+- **Model:** `Qwen/Qwen2.5-1.5B`. Trainer imported unchanged from Exp 11: LoRA r=64, α=128, all attention+MLP projections, AdamW lr 2e-4, 5% warmup + cosine, seq 1,024 packed, batch 8 × grad-accum 2, **122 steps = 1,998,848 tokens** for every fine-tuned cell. Seeds 42/43/44 (7 methods × 3 = 21 cells).
+- **Generation (vLLM):** prompt `Natural language statement:\n<nl>\nLean 4 formal statement:\n`. Greedy plus n=10 samples at T=0.8, top-p 0.95, 256 max tokens, stop at a blank line or the next `Natural language statement:`. The statement is cut at the `:=` that starts the proof, and `:= by sorry` is appended. Statements not starting with `theorem`/`lemma`, or containing `sorry`/`axiom`/`admit`/`import`/`native_decide`, count as failures.
+- **Compile:** each `<ProofNet# header> + candidate` is compiled with Lean v4.18.0 + Mathlib (`/dfs/scratch0/brando9/mathlib4`, commit aa936c36e84) via `lake env lean`, 120 s timeout. Success = exit 0 and no `error` message. Controls: all 186 gold test statements (reported as the achievable ceiling on this Mathlib) and 5 broken statements (must all fail).
+- **Fidelity judge (blinded):** `Qwen/Qwen3.6-27B` (local open weights, vLLM, greedy, thinking off) judges every unique compiled (problem, statement) pair. It sees only the NL statement, the gold formalization and the candidate, in seeded random order, with no method or seed labels, and outputs FAITHFUL/UNFAITHFUL. Controls: gold vs gold (expect ≈100% FAITHFUL) and NL vs another problem's gold (expect ≈0% FAITHFUL). If the mismatch control exceeds 10% FAITHFUL or the gold control falls below 90%, faithful@k is labelled unreliable and the decision falls back to compile@1, recorded as a deviation.
+- **Metrics:** **primary faithful@1** = mean over problems of (#samples that compile AND are judged faithful)/10, seed-averaged per problem. Secondary: compile@1, faithful@10 and compile@10 (any of 10), greedy compile/faithful, shape-ok rate, median statement length (chars), and CE of the gold statement (diagnostic; the paper's original metric).
+- **Statistics:** paired bootstrap over the 186 problems (10,000 resamples) of method − `zipfit_gzip_l6` and method − `random`. Holm correction over the primary-vs-others faithful@1 family.
+
+## 6. Decision rule
+
+**H_AF SUPPORTED** iff `zipfit_gzip_l6` beats **both** `length_matched_random` and `bm25` on faithful@1 with 95% CIs excluding 0. If either CI includes 0 → **NOT SUPPORTED**. If either control is better with its CI excluding 0 → **REFUTED** for that control. Not gating but reported: the same contrasts on compile@1, ZIP-FIT vs `gzip_level0_control` (does compression add anything beyond length?) and vs `random`.
+
+## 7. What each outcome means for the paper
+
+- SUPPORTED: AF is a domain where compression similarity carries signal beyond length. The paper becomes "length explains ZIP-FIT on code but not on formal math".
+- NOT SUPPORTED / REFUTED: together with Exp 11 this is the headline diagnostic result. ZIP-FIT's reported gains are not distinguishable from length selection in either domain. No post-hoc metric switching.
+
+## 8. Known limitations (stated up front)
+
+Single model size (1.5B). The compile-with-`sorry` metric checks elaboration only. The LLM judge is an open-weight proxy with no human validation tonight. The Mathlib version may not compile every gold ProofNet# statement (the ceiling is reported). ProofNet# is small (186), so CIs will be wide.
+
+## 9. Deviations
+
+- 12-02-2026 ~22:00 PST, before any cell produced results: an environment-only fix. The first smoke cell failed in cuDNN SDPA because the login `LD_LIBRARY_PATH` points at CUDA 12.4. vLLM's FlashInfer JIT failed with the CUDA 12.4 nvcc on B200. `run_all.sh` now unsets `LD_LIBRARY_PATH`, uses CUDA 12.8 nvcc and sets `VLLM_USE_FLASHINFER_SAMPLER=0` (sampling falls back to vLLM's PyTorch sampler). No protocol, data, metric or decision-rule change. In the same pre-results window, the judge's `max_tokens` went from 256 to 512 after a smoke test showed REASON lines long enough to risk truncating the VERDICT. Unparsed replies still count as UNFAITHFUL and are reported. One smoke cell (`zipfit_gzip_l6` seed 42) ran with the final code and environment. Its outputs are kept as the real cell. They were checked only for format (99.9% shape-ok), not for scores.
+- 12-03-2026 01:09 PST, judge attempt 1 failed before producing any verdicts. Another user's job took GPU 0 between the free-check and vLLM start, causing an OOM during memory profiling (log: `results/logs/judge_attempt1_failed.log`). At 02:44 PST the same `judge.py` (same model, prompt, `max_tokens` 512 and caches) was rerun on idle GPU 6 before any faithful results existed. Aggregation and QA were rerun after it. No protocol change.
+- 12-03-2026, post hoc, a negative-control design flaw: §5 required all 5 broken statements to fail. `neg3` (`∀ n : NoSuchType, n = n`) compiles because Lean's default `autoImplicit` binds the unknown identifier as an implicit type variable. The checker is behaving correctly; the control was badly written. The other 4/5 fail as intended and the positive control is 180/186. We keep the compile results as is and disclose that compile@k gives credit to statements with auto-bound unknown identifiers, equally for all methods. faithful@1, the gating metric, is much less exposed: a candidate counts only if the blinded judge also rates it a faithful formalization, and a statement over an auto-bound junk type would normally be rated UNFAITHFUL. Decided by frontier consensus in DECISIONS D2.
+
+===== results.md =====
+# Exp 12 results: Lean 4 autoformalization length-control test
+
+Date: 12-03-2026
+
+**As of 12-03-2026 03:00 PST.** All 21 cells finished on SNAP skampere3 (7 methods × seeds 42/43/44; Qwen2.5-1.5B LoRA r=64, 1,998,848 trained tokens per fine-tuned cell). Eval is ProofNet#-test (186 problems), with greedy plus 10 samples at T=0.8. The Lean 4 v4.18 + Mathlib compile ran over 34,107 unique candidates. Qwen3.6-27B judged 4,656 items blind.
+
+## Verdict under the preregistered rule (PREREG §6)
+
+**H_AF is NOT SUPPORTED.** On faithful@1 (primary), ZIP-FIT gzip-6 minus length-matched random = **+0.59 pp, 95% CI [-0.25, +1.65]** (CI includes 0). ZIP-FIT minus BM25 = **+1.74 pp, CI [+0.54, +3.21]** (ZIP-FIT better). The rule needs both contrasts to exclude 0, so the result is NOT SUPPORTED. Neither gating control is better than ZIP-FIT, so it is not REFUTED.
+
+Secondary (not gating):
+- compile@1: ZIP-FIT − length-matched random +1.67 pp [-0.04, +3.32]; − BM25 +8.55 pp [+5.73, +11.54]; − random +4.89 pp [+2.69, +7.17].
+- ZIP-FIT vs the gzip-0 length-only control: faithful@1 +0.25 pp [-0.34, +0.97], compile@1 +0.97 pp [-0.77, +2.63]. No detectable benefit from compression beyond length.
+- ZIP-FIT beats plain random on faithful@1 (+1.11 pp [+0.04, +2.44]). As in Exp 11, a random draw matched to ZIP-FIT's length distribution recovers most of that gain (the point estimate leaves +0.59 pp, not significant).
+- DSIR has the highest point estimates on every metric (faithful@1 3.12 vs 2.89, compile@1 18.46 vs 16.67). DSIR vs ZIP-FIT: faithful@1 +0.23 pp [−0.14, +0.59] and compile@1 +1.79 pp [−0.02, +3.66], both not significant. compile@10 is +5.38 pp [+0.90, +10.04], significant but uncorrected and secondary.
+- Selection diagnostics: ZIP-FIT's score has Spearman −0.82 with document length, and its median selected document is 104 tokens versus 167 for random. Its overlap with length-matched random is lower than on code (Jaccard 0.24 vs 0.84 in Exp 11), so in this domain the two selections differ in content but end up statistically indistinguishable downstream.
+
+Together with Exp 11, ZIP-FIT's advantage over random is not distinguishable from a length (short-document) effect in either of the paper's two domains, at this model scale and budget.
+
+## Per-method results (percent; mean over 3 seeds; 95% CI = problem-level bootstrap of the seed-averaged mean)
+
+| Method | faithful@1 [95% CI] | compile@1 [95% CI] | faithful@10 | compile@10 | greedy compile | median stmt chars | CE gold (diagnostic) | docs |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `dsir` | 3.12 [1.45, 5.09] | 18.46 [14.71, 22.31] | 9.86 | 48.21 | 26.70 | 136 | 1.3762 | 16345 |
+| `zipfit_gzip_l6` | 2.89 [1.22, 4.84] | 16.67 [13.03, 20.39] | 8.06 | 42.83 | 24.55 | 124 | 1.3960 | 18498 |
+| `gzip_level0_control` | 2.63 [1.08, 4.53] | 15.70 [12.24, 19.35] | 6.99 | 43.01 | 23.12 | 115 | 1.4332 | 20978 |
+| `length_matched_random` | 2.29 [0.99, 3.89] | 15.00 [11.61, 18.51] | 7.35 | 41.58 | 21.15 | 126 | 1.4411 | 18497 |
+| `random` | 1.77 [0.70, 3.12] | 11.77 [8.87, 14.93] | 6.27 | 35.66 | 16.49 | 146 | 1.4102 | 10873 |
+| `bm25` | 1.15 [0.41, 2.06] | 8.12 [6.18, 10.22] | 4.48 | 30.11 | 10.57 | 142 | 1.3792 | 12091 |
+| `base` | 0.00 [0.00, 0.00] | 0.05 [0.00, 0.16] | 0.00 | 0.54 | 0.54 | 331 | 1.4721 | — |
+
+Seed SDs, all pairwise paired-bootstrap rows and Holm p-values are in `results/results_aggregate_auto.md` and `results/aggregate.json`.
+
+## Controls (PREREG §5 thresholds)
+
+- **Lean positive control:** 180/186 gold ProofNet# statements compile on Mathlib v4.18 (96.8%, the ceiling). The 6 failures were not inspected individually (likely Mathlib-version drift).
+- **Lean negative control: 4/5 broken statements fail, but 1/5 compiles.** `theorem neg3 : ∀ n : NoSuchType, n = n` compiles because Lean's default `autoImplicit` treats the unknown `NoSuchType` as an auto-bound implicit type variable. This is correct Lean behavior and a flaw in how the control was designed, not an evaluator bug. The PREREG said all 5 must fail. This is recorded as a deviation (see PREREG §9 and DECISIONS D2). The consequence is that compile@k gives credit to statements with unbound identifiers. It does so equally for every method, which is one more reason faithful@1 is primary.
+- **Judge controls:** gold-vs-gold 98.9% FAITHFUL (threshold ≥90%: pass). NL vs another problem's gold 0.0% FAITHFUL (threshold ≤10%: pass). 59/4,656 replies (1.3%) had no parseable verdict and count as UNFAITHFUL. Faithful@k is therefore treated as reliable per PREREG.
+- **Manual spot check:** 5 randomly drawn FAITHFUL verdicts all look like correct formalizations (e.g. nilpotent ⇒ `IsUnit (1 + x)`, `IsClosed s ∧ IsOpen s` for clopen).
+
+## Caveats
+
+- Faithful rates are very low (≤3.1% faithful@1). Only 17–29 of 186 problems contribute any faithful sample per method, so the CIs are wide and driven by few problems. A larger model would give more resolution.
+- The judge is an open-weight proxy with no human validation. One model size (1.5B), one budget (2M tokens).
+- The base model rarely follows the zero-shot format (11% shape-ok), so the base row is a floor, not a fair comparison.
+- The first judge attempt failed at 01:09 because another user's job took GPU 0 between the free-check and the vLLM start (OOM during memory profiling). At 02:44 the same judge, unchanged, was rerun on idle GPU 6 before any faithful results existed. Aggregation and QA were rerun after it. See PREREG §9.
+
+## QA (12-03-2026)
+
+- 21/21 cells × 186 problems × 10 samples present. Every fine-tuned cell trained 1,998,848 tokens.
+- `qa/independent_recompute.py` rebuilds per-problem compile/faithful counts from the raw generations plus the compile and judge caches, with its own hashing and shape check. It ran on SNAP (`results/qa_recompute.json`) and again on a separate machine (`results/qa_recompute_box.json`). Both report 0 issues, and per-method means match `aggregate.json` exactly. Paired deltas match to within bootstrap noise.
+- Every compiled candidate has a judge verdict (0 missing). No secrets in the committed files (pattern scan).
+- Frontier review of this write-up: see `DECISIONS.md` D2 and `decisions/D2_*`.
+
+## Files
+
+`results/`: `aggregate.json`, `results_aggregate_auto.md` (auto report), `per_method_bootstrap_ci.json`, `qa_recompute*.json`, `diagnostics/selection_summary.json`, `splits/proofnet_split.json`, `lean/controls.json`, `judge/controls.json`, `logs/`, `runs/<method>_seed<k>/{result.json,train_meta.json,log.txt}`, and `raw/exp12_raw_generations_compile_judge_caches.tgz` (all generations plus the compile and judge caches; SHA-256 01484e83…3a38).
+===== results_aggregate_auto.md (auto, from aggregate.json) =====
+# Exp 12 results: Lean 4 autoformalization (ProofNet#-test, n=186)
+
+**As of:** 12-03-2026 02:48 PST  
+**Runs:** 21  
+**Lean controls:** {'positive_control_compiled': 180, 'positive_total': 186, 'negative_control_compiled': 1, 'negative_total': 5, 'unique_candidates': 34107, 'wall_s': 9110.434650421143}  
+**Judge controls:** {'judge_model': '/lfs/skampere3/0/brando9/hf_cache/hub/models--Qwen--Qwen3.6-27B/snapshots/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9', 'gold_faithful_rate': 0.989247311827957, 'mismatch_faithful_rate': 0.0, 'unparsed': 59, 'n_items': 4656}  
+**Compiled candidates missing a judge verdict:** 0
+
+## Preregistered decision (PREREG §5): H_AF = **NOT SUPPORTED**
+
+- faithful@1: `zipfit_gzip_l6` − `length_matched_random` = +0.59 pp, 95% CI [-0.25, +1.65] → NO SIGNIFICANT DIFFERENCE
+- faithful@1: `zipfit_gzip_l6` − `bm25` = +1.74 pp, 95% CI [+0.54, +3.21] → PRIMARY BETTER
+- faithful@1: `zipfit_gzip_l6` − `random` = +1.11 pp, 95% CI [+0.04, +2.44] → PRIMARY BETTER
+- faithful@1: `zipfit_gzip_l6` − `gzip_level0_control` = +0.25 pp, 95% CI [-0.34, +0.97] → NO SIGNIFICANT DIFFERENCE
+- compile@1: `zipfit_gzip_l6` − `length_matched_random` = +1.67 pp, 95% CI [-0.04, +3.32] → NO SIGNIFICANT DIFFERENCE
+- compile@1: `zipfit_gzip_l6` − `bm25` = +8.55 pp, 95% CI [+5.73, +11.54] → PRIMARY BETTER
+- compile@1: `zipfit_gzip_l6` − `random` = +4.89 pp, 95% CI [+2.69, +7.17] → PRIMARY BETTER
+- compile@1: `zipfit_gzip_l6` − `gzip_level0_control` = +0.97 pp, 95% CI [-0.77, +2.63] → NO SIGNIFICANT DIFFERENCE
+
+## Per-method (mean ± SD over seeds, percent)
+
+| Method | seeds | faithful@1 | compile@1 | faithful@10 | compile@10 | greedy compile | greedy faithful | shape-ok | median stmt chars | CE gold (nats/tok) | docs |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `dsir` | 3 | 3.12 ± 0.35 | 18.46 ± 0.47 | 9.86 ± 2.17 | 48.21 ± 2.24 | 26.70 ± 1.35 | 6.09 ± 1.35 | 100.00 ± 0.00 | 136 | 1.3762 | 16345 |
+| `zipfit_gzip_l6` | 3 | 2.89 ± 0.11 | 16.67 ± 1.46 | 8.06 ± 0.93 | 42.83 ± 0.82 | 24.55 ± 2.96 | 3.94 ± 0.62 | 99.86 ± 0.06 | 124 | 1.3960 | 18498 |
+| `gzip_level0_control` | 3 | 2.63 ± 0.30 | 15.70 ± 0.96 | 6.99 ± 1.42 | 43.01 ± 2.15 | 23.12 ± 2.79 | 4.66 ± 0.31 | 99.66 ± 0.40 | 115 | 1.4332 | 20978 |
+| `length_matched_random` | 3 | 2.29 ± 0.03 | 15.00 ± 0.27 | 7.35 ± 0.62 | 41.58 ± 1.55 | 21.15 ± 1.12 | 4.30 ± 0.93 | 99.98 ± 0.03 | 126 | 1.4411 | 18497 |
+| `random` | 3 | 1.77 ± 0.14 | 11.77 ± 1.13 | 6.27 ± 1.35 | 35.66 ± 3.06 | 16.49 ± 1.73 | 1.97 ± 0.62 | 99.95 ± 0.09 | 146 | 1.4102 | 10873 |
+| `bm25` | 3 | 1.15 ± 0.49 | 8.12 ± 3.47 | 4.48 ± 2.17 | 30.11 ± 9.81 | 10.57 ± 5.22 | 1.25 ± 0.82 | 99.98 ± 0.03 | 142 | 1.3792 | 12091 |
+| `base` | 3 | 0.00 ± 0.00 | 0.05 ± 0.00 | 0.00 ± 0.00 | 0.54 ± 0.00 | 0.54 ± 0.00 | 0.00 ± 0.00 | 11.43 ± 0.30 | 331 | 1.4721 | None |
+
+## Paired bootstrap over 186 problems (seed-averaged per problem, 10k resamples), method − reference, pp
+
+| Method | vs | Metric | Δ | 95% CI | p | Holm (faithful@1 vs primary) |
+|---|---|---|---|---|---|---|
+| `base` | `zipfit_gzip_l6` | faithful@1 | -2.89 | [-4.93, -1.24] | 0.0000 | 0.0000 |
+| `base` | `zipfit_gzip_l6` | compile@1 | -16.61 | [-20.52, -13.05] | 0.0000 |  |
+| `base` | `zipfit_gzip_l6` | faithful@10 | -8.06 | [-11.83, -4.66] | 0.0000 |  |
+| `base` | `zipfit_gzip_l6` | compile@10 | -42.29 | [-48.92, -35.84] | 0.0000 |  |
+| `bm25` | `zipfit_gzip_l6` | faithful@1 | -1.74 | [-3.21, -0.54] | 0.0004 | 0.0020 |
+| `bm25` | `zipfit_gzip_l6` | compile@1 | -8.55 | [-11.54, -5.73] | 0.0000 |  |
+| `bm25` | `zipfit_gzip_l6` | faithful@10 | -3.58 | [-6.99, -0.36] | 0.0278 |  |
+| `bm25` | `zipfit_gzip_l6` | compile@10 | -12.72 | [-18.46, -6.99] | 0.0000 |  |
+| `dsir` | `zipfit_gzip_l6` | faithful@1 | +0.23 | [-0.14, +0.59] | 0.2204 | 0.6036 |
+| `dsir` | `zipfit_gzip_l6` | compile@1 | +1.79 | [-0.02, +3.66] | 0.0510 |  |
+| `dsir` | `zipfit_gzip_l6` | faithful@10 | +1.79 | [-0.36, +4.12] | 0.1084 |  |
+| `dsir` | `zipfit_gzip_l6` | compile@10 | +5.38 | [+0.90, +10.04] | 0.0188 |  |
+| `gzip_level0_control` | `zipfit_gzip_l6` | faithful@1 | -0.25 | [-0.97, +0.34] | 0.4426 | 0.6036 |
+| `gzip_level0_control` | `zipfit_gzip_l6` | compile@1 | -0.97 | [-2.63, +0.77] | 0.2658 |  |
+| `gzip_level0_control` | `zipfit_gzip_l6` | faithful@10 | -1.08 | [-3.41, +1.25] | 0.3850 |  |
+| `gzip_level0_control` | `zipfit_gzip_l6` | compile@10 | +0.18 | [-3.58, +3.94] | 0.9434 |  |
+| `length_matched_random` | `zipfit_gzip_l6` | faithful@1 | -0.59 | [-1.65, +0.25] | 0.2012 | 0.6036 |
+| `length_matched_random` | `zipfit_gzip_l6` | compile@1 | -1.67 | [-3.32, +0.04] | 0.0552 |  |
+| `length_matched_random` | `zipfit_gzip_l6` | faithful@10 | -0.72 | [-2.69, +1.25] | 0.5096 |  |
+| `length_matched_random` | `zipfit_gzip_l6` | compile@10 | -1.25 | [-5.38, +2.87] | 0.5474 |  |
+| `random` | `zipfit_gzip_l6` | faithful@1 | -1.11 | [-2.44, -0.04] | 0.0420 | 0.1680 |
+| `random` | `zipfit_gzip_l6` | compile@1 | -4.89 | [-7.17, -2.69] | 0.0000 |  |
+| `random` | `zipfit_gzip_l6` | faithful@10 | -1.79 | [-4.66, +0.90] | 0.2084 |  |
+| `random` | `zipfit_gzip_l6` | compile@10 | -7.17 | [-11.83, -2.51] | 0.0020 |  |
+| `base` | `random` | faithful@1 | -1.77 | [-3.19, -0.70] | 0.0000 |  |
+| `base` | `random` | compile@1 | -11.72 | [-14.93, -8.80] | 0.0000 |  |
+| `base` | `random` | faithful@10 | -6.27 | [-9.68, -3.41] | 0.0000 |  |
+| `base` | `random` | compile@10 | -35.13 | [-41.04, -29.39] | 0.0000 |  |
+| `bm25` | `random` | faithful@1 | -0.63 | [-1.31, -0.02] | 0.0388 |  |
+| `bm25` | `random` | compile@1 | -3.66 | [-5.56, -1.97] | 0.0000 |  |
+| `bm25` | `random` | faithful@10 | -1.79 | [-4.84, +1.08] | 0.2050 |  |
+| `bm25` | `random` | compile@10 | -5.56 | [-10.04, -1.08] | 0.0116 |  |
+| `dsir` | `random` | faithful@1 | +1.34 | [+0.23, +2.69] | 0.0140 |  |
+| `dsir` | `random` | compile@1 | +6.68 | [+4.44, +9.09] | 0.0000 |  |
+| `dsir` | `random` | faithful@10 | +3.58 | [+0.36, +6.99] | 0.0374 |  |
+| `dsir` | `random` | compile@10 | +12.54 | [+8.06, +17.20] | 0.0000 |  |
+| `gzip_level0_control` | `random` | faithful@1 | +0.86 | [-0.13, +2.04] | 0.0928 |  |
+| `gzip_level0_control` | `random` | compile@1 | +3.92 | [+1.92, +5.99] | 0.0002 |  |
+| `gzip_level0_control` | `random` | faithful@10 | +0.72 | [-1.61, +3.05] | 0.4952 |  |
+| `gzip_level0_control` | `random` | compile@10 | +7.35 | [+2.87, +11.83] | 0.0008 |  |
+| `length_matched_random` | `random` | faithful@1 | +0.52 | [-0.00, +1.13] | 0.0536 |  |
+| `length_matched_random` | `random` | compile@1 | +3.23 | [+1.74, +4.86] | 0.0000 |  |
+| `length_matched_random` | `random` | faithful@10 | +1.08 | [-1.25, +3.41] | 0.3762 |  |
+| `length_matched_random` | `random` | compile@10 | +5.91 | [+2.15, +9.86] | 0.0016 |  |
+| `zipfit_gzip_l6` | `random` | faithful@1 | +1.11 | [+0.04, +2.44] | 0.0420 |  |
+| `zipfit_gzip_l6` | `random` | compile@1 | +4.89 | [+2.69, +7.17] | 0.0000 |  |
+| `zipfit_gzip_l6` | `random` | faithful@10 | +1.79 | [-0.90, +4.66] | 0.2084 |  |
+| `zipfit_gzip_l6` | `random` | compile@10 | +7.17 | [+2.51, +11.83] | 0.0020 |  |

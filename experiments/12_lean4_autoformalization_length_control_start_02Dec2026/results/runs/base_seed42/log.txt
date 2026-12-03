@@ -1,0 +1,1 @@
+[train_save] base seed 42 done in 10s ce=1.4721

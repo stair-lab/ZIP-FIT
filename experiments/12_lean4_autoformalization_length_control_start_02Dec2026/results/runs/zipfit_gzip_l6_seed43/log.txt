@@ -1,0 +1,15 @@
+[train] step 1/122 loss 1.1546 lr 6.67e-05
+[train] step 11/122 loss 0.9009 lr 1.96e-04
+[train] step 21/122 loss 0.7067 lr 1.86e-04
+[train] step 31/122 loss 0.6814 lr 1.70e-04
+[train] step 41/122 loss 0.6640 lr 1.49e-04
+[train] step 51/122 loss 0.6499 lr 1.25e-04
+[train] step 61/122 loss 0.6426 lr 1.00e-04
+[train] step 71/122 loss 0.6281 lr 7.45e-05
+[train] step 81/122 loss 0.6215 lr 5.07e-05
+[train] step 91/122 loss 0.6313 lr 3.02e-05
+[train] step 101/122 loss 0.6078 lr 1.43e-05
+[train] step 111/122 loss 0.6162 lr 3.99e-06
+[train] step 121/122 loss 0.6112 lr 3.32e-08
+[train] step 122/122 loss 0.6087 lr 0.00e+00
+[train_save] zipfit_gzip_l6 seed 43 done in 118s ce=1.3926

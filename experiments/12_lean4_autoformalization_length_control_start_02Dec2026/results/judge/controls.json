@@ -1,0 +1,7 @@
+{
+ "judge_model": "/lfs/skampere3/0/brando9/hf_cache/hub/models--Qwen--Qwen3.6-27B/snapshots/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9",
+ "gold_faithful_rate": 0.989247311827957,
+ "mismatch_faithful_rate": 0.0,
+ "unparsed": 59,
+ "n_items": 4656
+}

@@ -1,16 +1,20 @@
 # Exp 12 status
 
-**As of 12-02-2026 23:00 PST.** Host SNAP `skampere3`. Workdir `/lfs/skampere3/0/brando9/zipfit_exp12/`.
+**As of 12-03-2026 03:25 PST.** Host SNAP `skampere3`. Workdir `/lfs/skampere3/0/brando9/zipfit_exp12/`.
+
+**Preregistered verdict: H_AF NOT SUPPORTED.** See `results.md`.
 
 | Stage | State | Detail |
 |---|---|---|
-| CPU selection | DONE 21:58 | Pool of 114,656 Lean NL-FL docs (2,028 removed for 13-gram overlap with ProofNet#); 6 selectors at 2M tokens. `out/diagnostics/selection_summary.json` |
-| GPU train + generate (21 cells) | DONE 22:24 | 21/21 cells, 0 failures, B200 GPUs 0/1/6 |
-| Lean 4 compile | RUNNING since 22:24 | 34,107 unique candidates. ~140/min with 2 overlapping `lean_check.py` processes (pids 1157331 smoke run, 1346693 main). Node load ~350. Log `out/logs/lean.log`, cache `out/lean/compile_cache.jsonl` |
-| Fidelity judge (Qwen3.6-27B, GPU 0) | QUEUED | Starts automatically after compile. Log `out/logs/judge.log` |
-| Aggregate | QUEUED | Automatic. Writes `out/results.md` and `out/aggregate.json` |
-| Independent QA recompute | QUEUED | A detached watcher runs `qa/independent_recompute.py` after `END run_all` and writes `out/qa_recompute.json` |
+| CPU selection | DONE 12-02 21:58 | `results/diagnostics/selection_summary.json` |
+| GPU train + generate (21 cells) | DONE 12-02 22:24 | 21/21, 0 failures |
+| Lean 4 compile | DONE 12-03 00:56 | 34,107 unique. Positive control 180/186. Negative control 4/5 (`neg3` autoImplicit; PREREG §9) |
+| Fidelity judge | DONE 12-03 02:48 | Attempt 1 OOM (GPU 0 taken by another user). Same judge rerun on GPU 6. Gold 98.9% / mismatch 0.0%: pass |
+| Aggregate + independent QA (SNAP and box) | DONE 02:48 / 03:00 | 0 issues. Means identical |
+| Frontier review (D2) | DONE 03:15 | 2/2 COMMIT AFTER FIXES. Fixes applied |
+| autoImplicit-false sensitivity (post hoc, CPU) | RUNNING since 03:20 | `run_noai.sh` (nohup). 4,465 compiled keys to recheck. Log `out/logs/noai.log`. Result `out/autoimplicit_sensitivity.json` |
 
-- **Orchestrator:** `run_all.sh` pid 1147682 (nohup/setsid). It appends progress to `STATUS.txt` in the workdir.
-- **Expected finish:** compile ~01:50, judge + aggregate ~02:30 PST 12-03.
-- **Next step for whoever picks this up:** after `END run_all` appears in `STATUS.txt`, check that the Lean and judge controls pass the PREREG thresholds. Then compare `out/qa_recompute.json` against `out/aggregate.json`, get one frontier-model review, and only then copy `results.md`, `aggregate.json`, `runs/*/{result.json,train_meta.json}`, `lean/controls.json`, `judge/controls.json` and `diagnostics/` into this folder and push. Generations and caches are large: commit compressed copies.
+**Next step for whoever picks this up:**
+- Wait until `out/logs/noai.log` shows `EXIT 0`.
+- Copy `out/autoimplicit_sensitivity.json` to `results/`.
+- Fill in the sensitivity section of `results.md`, push, then set this row to DONE.

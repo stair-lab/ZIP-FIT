@@ -1,0 +1,15 @@
+[train] step 1/122 loss 1.3863 lr 6.67e-05
+[train] step 11/122 loss 1.1543 lr 1.96e-04
+[train] step 21/122 loss 0.9518 lr 1.86e-04
+[train] step 31/122 loss 0.8845 lr 1.70e-04
+[train] step 41/122 loss 0.8629 lr 1.49e-04
+[train] step 51/122 loss 0.8377 lr 1.25e-04
+[train] step 61/122 loss 0.8112 lr 1.00e-04
+[train] step 71/122 loss 0.7932 lr 7.45e-05
+[train] step 81/122 loss 0.7838 lr 5.07e-05
+[train] step 91/122 loss 0.7791 lr 3.02e-05
+[train] step 101/122 loss 0.7732 lr 1.43e-05
+[train] step 111/122 loss 0.7711 lr 3.99e-06
+[train] step 121/122 loss 0.7601 lr 3.32e-08
+[train] step 122/122 loss 0.7630 lr 0.00e+00
+[train_save] bm25 seed 44 done in 122s ce=1.3667

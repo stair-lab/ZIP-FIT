@@ -1,0 +1,15 @@
+[train] step 1/122 loss 1.3351 lr 6.67e-05
+[train] step 11/122 loss 1.0690 lr 1.96e-04
+[train] step 21/122 loss 0.8836 lr 1.86e-04
+[train] step 31/122 loss 0.8420 lr 1.70e-04
+[train] step 41/122 loss 0.8080 lr 1.49e-04
+[train] step 51/122 loss 0.7980 lr 1.25e-04
+[train] step 61/122 loss 0.7825 lr 1.00e-04
+[train] step 71/122 loss 0.7847 lr 7.45e-05
+[train] step 81/122 loss 0.7767 lr 5.07e-05
+[train] step 91/122 loss 0.7520 lr 3.02e-05
+[train] step 101/122 loss 0.7432 lr 1.43e-05
+[train] step 111/122 loss 0.7451 lr 3.99e-06
+[train] step 121/122 loss 0.7577 lr 3.32e-08
+[train] step 122/122 loss 0.7566 lr 0.00e+00
+[train_save] random seed 43 done in 119s ce=1.3666
