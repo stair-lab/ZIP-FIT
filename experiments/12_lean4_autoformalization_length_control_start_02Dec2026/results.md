@@ -2,7 +2,7 @@
 
 Date: 12-03-2026
 
-**As of 12-03-2026 03:00 PST.** All 21 cells finished on SNAP skampere3 (7 methods × seeds 42/43/44; Qwen2.5-1.5B LoRA r=64, 1,998,848 trained tokens per fine-tuned cell). Eval is ProofNet#-test (186 problems), with greedy plus 10 samples at T=0.8. The Lean 4 v4.18 + Mathlib compile ran over 34,107 unique candidates. Qwen3.6-27B judged 4,656 items blind (4,284 unique compiled candidates plus 372 judge-control items).
+**As of 12-03-2026 03:25 PST.** All 21 cells finished on SNAP skampere3 (7 methods × seeds 42/43/44; Qwen2.5-1.5B LoRA r=64, 1,998,848 trained tokens per fine-tuned cell). Eval is ProofNet#-test (186 problems), with greedy plus 10 samples at T=0.8. The Lean 4 v4.18 + Mathlib compile ran over 34,107 unique candidates. Qwen3.6-27B judged 4,656 items blind (4,284 unique compiled candidates plus 372 judge-control items).
 
 ## Verdict under the preregistered rule (PREREG §6)
 
@@ -34,7 +34,7 @@ Seed SDs, all pairwise paired-bootstrap rows and Holm p-values are in `results/r
 ## Controls (PREREG §5 thresholds)
 
 - **Lean positive control:** 180/186 gold ProofNet# statements compile on Mathlib v4.18 (96.8%). This measures gold-reference compile success; it is not a hard ceiling, since other valid formulations could compile where the gold fails. The 6 failures have not been inspected. Mathlib-version drift is a hypothesis.
-- **Lean negative control: 4/5 broken statements fail, but 1/5 compiles.** `theorem neg3 : ∀ n : NoSuchType, n = n` compiles because Lean's default `autoImplicit` treats the unknown `NoSuchType` as an auto-bound implicit type variable. This is correct Lean behavior and a flaw in how the control was designed, not an evaluator bug. The PREREG said all 5 must fail. This is recorded as a deviation (see PREREG §9 and DECISIONS D2). The consequence is that compile@k gives credit to statements with unbound identifiers. Whether this affects methods unequally was tested post hoc (sensitivity section below).
+- **Lean negative control: 4/5 broken statements fail, but 1/5 compiles.** `theorem neg3 : ∀ n : NoSuchType, n = n` compiles because Lean's default `autoImplicit` treats the unknown `NoSuchType` as an auto-bound implicit type variable. This is correct Lean behavior and a flaw in how the control was designed, not an evaluator bug. The PREREG said all 5 must fail. This is recorded as a deviation (see PREREG §9 and DECISIONS D2). The consequence is that compile@k gives credit to statements with unbound identifiers. A post-hoc check (sensitivity section below) finds the effect is not equal across methods.
 - **Judge controls:** gold-vs-gold 98.9% FAITHFUL (threshold ≥90%: pass). NL vs another problem's gold 0.0% FAITHFUL (threshold ≤10%: pass). So faithful@k is used as preregistered. These controls are coarse. They do not test near-miss or weakened formalizations, so the judge's false-positive rate on subtle errors is unmeasured. 59/4,656 replies (1.3%) had no parseable verdict and count as UNFAITHFUL. 58 of those are candidates, spread evenly across methods (by the methods that produced each statement: random 14, dsir 13, bm25 11, gzip0 9, zipfit 9, LMR 7).
 - **Agent spot check (not human validation):** 5 randomly drawn FAITHFUL verdicts, read by the executing agent, all look like correct formalizations (e.g. nilpotent ⇒ `IsUnit (1 + x)`, `IsClosed s ∧ IsOpen s` for clopen). This sample is too small to estimate a false-positive rate, and no UNFAITHFUL verdicts were sampled.
 
@@ -51,12 +51,30 @@ Seed SDs, all pairwise paired-bootstrap rows and Holm p-values are in `results/r
 - 21/21 cells × 186 problems × 10 samples present. Every fine-tuned cell trained 1,998,848 tokens.
 - `qa/independent_recompute.py` rebuilds per-problem compile/faithful counts from the raw generations plus the compile and judge caches, with its own hashing and shape check. It ran on SNAP (`results/qa_recompute.json`) and again on a separate machine (`results/qa_recompute_box.json`). Both report 0 issues, and per-method means match `aggregate.json` exactly. Paired deltas match to within bootstrap noise.
 - Every compiled candidate has a judge verdict (0 missing). No secrets in the committed files (pattern scan).
-- Frontier review (codex-vals and claude-vals, D2). Both confirmed the verdict follows from PREREG §6 and returned COMMIT AFTER FIXES. Their fixes are applied here: Holm for random, the 47% vs 66% correction, null-not-equivalence wording, judge-control limits, the spot-check scope, and the DSIR wording. Both chose option (b), the `autoImplicit false` sensitivity analysis, which is reported below.
+- Frontier review (codex-vals and claude-vals, D2). Both confirmed the verdict follows from PREREG §6 and returned COMMIT AFTER FIXES. Their fixes are applied here: Holm for random, the 47% vs 66% correction, null-not-equivalence wording, judge-control limits, the spot-check scope, and the DSIR wording. Both chose option (b), the `autoImplicit false` sensitivity analysis, which has been run and is reported below.
 
 ## Files
 
-`results/`: `aggregate.json`, `results_aggregate_auto.md` (auto report), `per_method_bootstrap_ci.json`, `qa_recompute*.json`, `diagnostics/selection_summary.json`, `splits/proofnet_split.json`, `lean/controls.json`, `judge/controls.json`, `logs/`, `runs/<method>_seed<k>/{result.json,train_meta.json,log.txt}`, and `raw/exp12_raw_generations_compile_judge_caches.tgz` (all generations plus the compile and judge caches; SHA-256 01484e83…3a38).
+`results/`: `aggregate.json`, `results_aggregate_auto.md` (auto report), `per_method_bootstrap_ci.json`, `qa_recompute*.json`, `diagnostics/selection_summary.json`, `splits/proofnet_split.json`, `lean/controls.json`, `judge/controls.json`, `logs/`, `runs/<method>_seed<k>/{result.json,train_meta.json,log.txt}`, and `raw/exp12_raw_generations_compile_judge_caches.tgz` (all generations plus the compile and judge caches; SHA-256 01484e83…3a38), `raw/compile_cache_noautoimplicit.jsonl.gz`, `autoimplicit_sensitivity.json`.
 
-## Post-hoc sensitivity: `autoImplicit false` (DECISIONS D2)
+## Post-hoc sensitivity: `autoImplicit false` (DECISIONS D2; not preregistered, cannot change the verdict)
 
-RUNNING as of 12-03-2026 03:25 PST. It rechecks every candidate and control that compiled, with `set_option autoImplicit false`, and reuses the cached judge verdicts. It cannot change the preregistered verdict. Results will be filled in here (`results/autoimplicit_sensitivity.json`).
+Every candidate and control that compiled under the default was rechecked with `set_option autoImplicit false` (4,465 unique keys, CPU on SNAP, 03:03–03:19 PST). It counts as compiled only if it compiled in both settings. Judge verdicts are reused unchanged. The box rerun of the analysis reproduces `results/autoimplicit_sensitivity.json` exactly.
+
+- **Controls:** the negative control is now 0/5 compiled (passes the PREREG requirement). The positive control is 177/186: 3 gold statements rely on auto-bound implicits.
+- **The exposure is not equal across methods**, which corrects the earlier assumption. Share of compiled samples that fail with autoImplicit off: dsir 28%, zipfit_gzip_l6 19%, gzip_level0_control 22%, length_matched_random 30%, random 30%, bm25 36%. ZIP-FIT loses the smallest share.
+
+| Method | faithful@1 (noAI) | compile@1 (noAI) | ZIP-FIT − method, faithful@1 [95% CI] | ZIP-FIT − method, compile@1 [95% CI] |
+|---|---:|---:|---|---|
+| `dsir` | 2.72 | 13.30 | +0.05 [-0.22, +0.36] | +0.20 [-1.36, +1.77] |
+| `zipfit_gzip_l6` | 2.78 | 13.49 | — | — |
+| `gzip_level0_control` | 2.51 | 12.28 | +0.27 [-0.27, +0.88] | +1.22 [-0.45, +2.85] |
+| `length_matched_random` | 2.06 | 10.54 | +0.72 [-0.09, +1.74] | +2.96 [+1.52, +4.43] |
+| `random` | 1.56 | 8.26 | +1.22 [+0.18, +2.49] | +5.23 [+3.15, +7.46] |
+| `bm25` | 0.90 | 5.18 | +1.88 [+0.73, +3.30] | +8.32 [+5.82, +11.06] |
+| `base` | 0.00 | 0.05 | +2.78 [+1.11, +4.78] | +13.44 [+10.20, +16.95] |
+
+**Reading:**
+- The gating contrast does not change: faithful@1 ZIP-FIT − LMR is +0.72 [−0.09, +1.74] and still includes 0, and − BM25 is +1.88 [+0.73, +3.30]. The decision rule applied to this post-hoc metric would also give NOT SUPPORTED.
+- On the secondary compile@1, ZIP-FIT − LMR becomes significant: +2.96 [+1.52, +4.43] (default: +1.67 [−0.04, +3.32]). Part of LMR's compile rate came from statements that lean on auto-bound identifiers.
+- So on strict compilation ZIP-FIT shows a small advantage over length-matched random that does not carry through to faithful formalizations. ZIP-FIT vs gzip-0 stays non-significant on both metrics, and DSIR ≈ ZIP-FIT (faithful@1 +0.05 [−0.22, +0.36]).
