@@ -1,0 +1,16 @@
+[train] step 1/122 loss 1.1723 lr 6.67e-05
+[train] step 11/122 loss 0.9751 lr 1.96e-04
+[train] step 21/122 loss 0.9101 lr 1.86e-04
+[train] step 31/122 loss 0.8932 lr 1.70e-04
+[train] step 41/122 loss 0.8542 lr 1.49e-04
+[train] step 51/122 loss 0.8921 lr 1.25e-04
+[train] step 61/122 loss 0.8623 lr 1.00e-04
+[train] step 71/122 loss 0.8606 lr 7.45e-05
+[train] step 81/122 loss 0.8498 lr 5.07e-05
+[train] step 91/122 loss 0.8333 lr 3.02e-05
+[train] step 101/122 loss 0.8215 lr 1.43e-05
+[train] step 111/122 loss 0.8886 lr 3.99e-06
+[train] step 121/122 loss 0.8601 lr 3.32e-08
+[train] step 122/122 loss 0.8475 lr 0.00e+00
+[eval] generation 294s
+[done] embedding_knn seed 44: {'pass@1': 0.32987804878048776, 'pass@10': 0.6204104266193672, 'greedy_pass@1': 0.4024390243902439, 'ce_canonical_solution': 0.4824123898574284, 'eval_s': 310.73282408714294}

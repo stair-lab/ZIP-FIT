@@ -1,0 +1,23 @@
+**Numeric mismatches (vs. JSON, 2 dp)**
+1. Secondary paragraph: `zipfit_sym_gzip_l6` vs random CI is written as [−0.45, +1.97]. JSON gives upper bound 1.9919, so it should be **+1.99**.
+2. Secondary paragraph: ZIP-FIT over random is written as CI [+2.46, +5.75]. JSON gives [2.479, 5.732], so it should be **[+2.48, +5.73]**. The paired table in the same file already shows [−5.73, −2.48], so the prose contradicts the table.
+
+All other figures check out: the main table, the paired table, Holm p (0.0036, 0.0084, 0.173), Spearman −0.91, Jaccard 0.84 and the 95% share. Only the 82 problem IDs and split hash are checkable here; the n=20, T=0.8 setting and the SD ddof convention are not.
+
+**Overclaims and wording**
+- "The gain of ZIP-FIT over random is explained by its preference for short documents" is causal. The data show only a correlation (Spearman −0.91, Jaccard 0.84) plus LMR matching the gain. Use "is consistent with" or "is not distinguishable from a length effect".
+- "Cheap length/lexical filter": no lexical mechanism was tested, only length. Drop "lexical" or flag it as a hypothesis.
+- "vs 37% for random" compares against the 3,828-doc `random` selection. The fair comparator is length-matched random at 92.7%. Report both.
+- The Jaccard figure is from a single seed (`lmr42`). Say so.
+- Holm p "0.0000" is the bootstrap resolution floor. Write "<1e-4" (or "<0.0001").
+- The QA bullets on evaluator SHA, the 33 logs, secrets scan, "<1e-13 pp" and "≤0.15 pp" CI differences cannot be verified from the supplied JSON. Only the split and B-ID hash are confirmed (overlap 0, hashes equal, `issues` empty).
+- The level-0 control is not one of the two preregistered controls, so "not gating" is correct. Keep it that way.
+
+**Verdict vs preregistered rule**
+- ZIP-FIT beats BM25 (CI [3.64, 7.24] excludes 0).
+- The LMR CI [−2.44, +0.43] includes 0, so **NOT SUPPORTED** follows the rule.
+- Neither control is better with CI excluding 0, so it is not REFUTED. The verdict is correct.
+
+QA VERDICT: FIX NEEDED: (1) sym-vs-random upper CI 1.97→1.99; (2) ZIP-FIT-vs-random CI [2.46, 5.75]→[2.48, 5.73]; (3) soften "explained by" causal claim; (4) drop or justify "lexical"; (5) compare the 95% share to length-matched random (92.7%), not only `random`; (6) label Jaccard as seed 42; (7) replace Holm "0.0000" with "<0.0001"; (8) mark unverifiable QA claims as outside this recompute.
+
+**TL;DR:** The NOT SUPPORTED verdict is correct under the rule. Two CI numbers in the secondary paragraph are wrong (+1.97→+1.99; [2.46, 5.75]→[2.48, 5.73]), and the "explained by length" wording overclaims, so fix before sign-off.

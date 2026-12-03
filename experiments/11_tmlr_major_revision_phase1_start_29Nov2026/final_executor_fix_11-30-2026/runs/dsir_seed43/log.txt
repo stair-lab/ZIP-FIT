@@ -1,0 +1,16 @@
+[train] step 1/122 loss 1.0451 lr 6.67e-05
+[train] step 11/122 loss 0.9038 lr 1.96e-04
+[train] step 21/122 loss 0.8522 lr 1.86e-04
+[train] step 31/122 loss 0.8267 lr 1.70e-04
+[train] step 41/122 loss 0.8266 lr 1.49e-04
+[train] step 51/122 loss 0.8499 lr 1.25e-04
+[train] step 61/122 loss 0.8121 lr 1.00e-04
+[train] step 71/122 loss 0.8282 lr 7.45e-05
+[train] step 81/122 loss 0.8341 lr 5.07e-05
+[train] step 91/122 loss 0.8329 lr 3.02e-05
+[train] step 101/122 loss 0.8169 lr 1.43e-05
+[train] step 111/122 loss 0.8214 lr 3.99e-06
+[train] step 121/122 loss 0.7815 lr 3.32e-08
+[train] step 122/122 loss 0.7767 lr 0.00e+00
+[eval] generation 301s
+[done] dsir seed 43: {'pass@1': 0.2939024390243903, 'pass@10': 0.5982877086667768, 'greedy_pass@1': 0.36585365853658536, 'ce_canonical_solution': 0.48458596956926386, 'eval_s': 319.53363251686096}

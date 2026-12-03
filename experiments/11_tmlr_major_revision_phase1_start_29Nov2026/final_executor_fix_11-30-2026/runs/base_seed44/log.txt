@@ -1,0 +1,2 @@
+[eval] generation 215s
+[done] base seed 44: {'pass@1': 0.32865853658536587, 'pass@10': 0.6269283838565723, 'greedy_pass@1': 0.3780487804878049, 'ce_canonical_solution': 0.5164767347423584, 'eval_s': 237.48567366600037}

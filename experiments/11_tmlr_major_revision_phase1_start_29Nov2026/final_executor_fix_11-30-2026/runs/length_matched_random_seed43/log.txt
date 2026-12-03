@@ -1,0 +1,16 @@
+[train] step 1/122 loss 0.9965 lr 6.67e-05
+[train] step 11/122 loss 0.8880 lr 1.96e-04
+[train] step 21/122 loss 0.8185 lr 1.86e-04
+[train] step 31/122 loss 0.8167 lr 1.70e-04
+[train] step 41/122 loss 0.7946 lr 1.49e-04
+[train] step 51/122 loss 0.7772 lr 1.25e-04
+[train] step 61/122 loss 0.7979 lr 1.00e-04
+[train] step 71/122 loss 0.7786 lr 7.45e-05
+[train] step 81/122 loss 0.8055 lr 5.07e-05
+[train] step 91/122 loss 0.7887 lr 3.02e-05
+[train] step 101/122 loss 0.7872 lr 1.43e-05
+[train] step 111/122 loss 0.7807 lr 3.99e-06
+[train] step 121/122 loss 0.7807 lr 3.32e-08
+[train] step 122/122 loss 0.7866 lr 0.00e+00
+[eval] generation 189s
+[done] length_matched_random seed 43: {'pass@1': 0.3731707317073171, 'pass@10': 0.6648184368678214, 'greedy_pass@1': 0.4268292682926829, 'ce_canonical_solution': 0.4779109222335475, 'eval_s': 205.88542199134827}

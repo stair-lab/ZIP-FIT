@@ -1,0 +1,16 @@
+[train] step 1/122 loss 1.0007 lr 6.67e-05
+[train] step 11/122 loss 0.8377 lr 1.96e-04
+[train] step 21/122 loss 0.7626 lr 1.86e-04
+[train] step 31/122 loss 0.7605 lr 1.70e-04
+[train] step 41/122 loss 0.7547 lr 1.49e-04
+[train] step 51/122 loss 0.7388 lr 1.25e-04
+[train] step 61/122 loss 0.7485 lr 1.00e-04
+[train] step 71/122 loss 0.7503 lr 7.45e-05
+[train] step 81/122 loss 0.7343 lr 5.07e-05
+[train] step 91/122 loss 0.7439 lr 3.02e-05
+[train] step 101/122 loss 0.7460 lr 1.43e-05
+[train] step 111/122 loss 0.7353 lr 3.99e-06
+[train] step 121/122 loss 0.7355 lr 3.32e-08
+[train] step 122/122 loss 0.7417 lr 0.00e+00
+[eval] generation 224s
+[done] zipfit_gzip_l6 seed 42: {'pass@1': 0.3445121951219512, 'pass@10': 0.6261804626695512, 'greedy_pass@1': 0.3902439024390244, 'ce_canonical_solution': 0.47611832099465223, 'eval_s': 247.3371970653534}

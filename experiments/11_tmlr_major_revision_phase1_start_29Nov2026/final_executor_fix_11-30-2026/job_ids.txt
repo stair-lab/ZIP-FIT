@@ -1,0 +1,3 @@
+ARRAY_JOB=54268564
+AGGREGATE_JOB=54268569
+OUTPUT=/scratch/users/brando9/zipfit_p1/out_executor_fix_11-30-2026

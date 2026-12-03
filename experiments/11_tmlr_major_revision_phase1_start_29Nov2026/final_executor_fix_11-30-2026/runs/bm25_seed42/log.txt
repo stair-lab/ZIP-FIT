@@ -1,0 +1,16 @@
+[train] step 1/122 loss 1.3255 lr 6.67e-05
+[train] step 11/122 loss 1.3462 lr 1.96e-04
+[train] step 21/122 loss 1.2610 lr 1.86e-04
+[train] step 31/122 loss 1.2390 lr 1.70e-04
+[train] step 41/122 loss 1.2882 lr 1.49e-04
+[train] step 51/122 loss 1.2430 lr 1.25e-04
+[train] step 61/122 loss 1.2721 lr 1.00e-04
+[train] step 71/122 loss 1.2311 lr 7.45e-05
+[train] step 81/122 loss 1.2683 lr 5.07e-05
+[train] step 91/122 loss 1.2727 lr 3.02e-05
+[train] step 101/122 loss 1.2623 lr 1.43e-05
+[train] step 111/122 loss 1.2559 lr 3.99e-06
+[train] step 121/122 loss 1.2610 lr 3.32e-08
+[train] step 122/122 loss 1.2617 lr 0.00e+00
+[eval] generation 216s
+[done] bm25 seed 42: {'pass@1': 0.2920731707317073, 'pass@10': 0.5950362878079407, 'greedy_pass@1': 0.35365853658536583, 'ce_canonical_solution': 0.49539474296373326, 'eval_s': 233.47191095352173}

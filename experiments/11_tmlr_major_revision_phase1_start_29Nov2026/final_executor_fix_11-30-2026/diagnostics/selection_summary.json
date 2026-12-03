@@ -1,0 +1,1493 @@
+{
+  "hardware": {
+    "python": "3.12.1",
+    "platform": "Linux-3.10.0-1160.156.1.el7.tuxcare.els4.x86_64-x86_64-with-glibc2.17",
+    "node": "sh03-01n42.int",
+    "cpu_count": 32,
+    "slurm_cpus": "16",
+    "slurm_job": "54141240",
+    "cpu_model": "AMD EPYC 7502 32-Core Processor"
+  },
+  "pool_stats": {
+    "raw": 48612,
+    "too_short": 0,
+    "exact_dup": 11,
+    "humaneval_13gram": 1529,
+    "kept": 47072
+  },
+  "split": {
+    "split_seed": 0,
+    "procedure": "sorted task_ids, random.Random(0).shuffle, first 82 -> A (selection target), rest -> B (held-out eval)",
+    "A_ids_sha256": "338abeb20e259f7cda0635d26f39855a539254e3f22f89cdfc2faf6cc5949579",
+    "B_ids_sha256": "a03fae10ce297f324dfba722d899486ee081d3b9c326058312dbb9b70d896367",
+    "A_content_sha256": "937940613b877d041faec8c90c7d64ca4773e6df0062ff012c52ffb5b1425bb7",
+    "B_content_sha256": "8522c34685a88f1bae785df5f63ce58b51511db5a9171afdb73abf58bb00b459",
+    "overlap": []
+  },
+  "budget_tokens": 2000000,
+  "max_chars": 4096,
+  "max_tok_per_doc": 1024,
+  "pool_tokens_total": 24655941,
+  "pool_tok_median": 477.0,
+  "methods": {
+    "zipfit_gzip_l6": [
+      {
+        "method": "zipfit_gzip_l6",
+        "selection_seed": null,
+        "n_docs": 16610,
+        "tokens": 2000078,
+        "tok_len": {
+          "mean": 120.41408789885611,
+          "median": 103.0,
+          "p10": 51.0,
+          "p90": 215.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.04738109572546659,
+          "python_code_instructions_18k_alpaca": 0.9526189042745334
+        },
+        "timing": {
+          "wall_s": 18.904528379440308,
+          "main_proc_cpu_s": 1.1959768770000068
+        },
+        "spearman_score_vs_len": -0.9137918557994907,
+        "top20": [
+          {
+            "id": 39991,
+            "tok": 95,
+            "preview": "# Write a Python function that returns the second-largest number from an input list of integers.\ndef second_largest_num(numbers):\n    largest_num = max(numbers)"
+          },
+          {
+            "id": 36843,
+            "tok": 92,
+            "preview": "# Generate a program in Python that takes as input an array of numbers and returns the sum of all numbers in the array.\n# Input: [2, 3, 4]\ndef sum_elements(nums"
+          },
+          {
+            "id": 38393,
+            "tok": 117,
+            "preview": "# Write a function in Python to return the kth smallest element in the given array.\n# Input: arr = [7, 10, 4, 3, 20, 15]\nk=3\ndef find_kth_smallest(arr, k):\n    "
+          },
+          {
+            "id": 46984,
+            "tok": 76,
+            "preview": "# Write a function in Python which takes a list of numbers as input and outputs a list with each element multiplied by two.\n# Input: [3, 5, 8, 9]\ndef list_multi"
+          },
+          {
+            "id": 36715,
+            "tok": 74,
+            "preview": "# Compute the sum of the first 100 natural numbers using a function in Python.\ndef sum_numbers(n):\n    \"\"\"\n    Computes the sum of the first `n` natural numbers"
+          },
+          {
+            "id": 36548,
+            "tok": 98,
+            "preview": "# Create a function in Python to perform a linear search on a list of numbers.\n# Input: def linear_search(numbers, x):\ndef linear_search(numbers, x):\n    \"\"\"Thi"
+          },
+          {
+            "id": 46039,
+            "tok": 83,
+            "preview": "# Create a Python function that accepts a list of numbers as input and returns a new list with the numbers in reversed order.\n# Input: myList = [1, 2, 3, 4, 5]\n"
+          },
+          {
+            "id": 32399,
+            "tok": 127,
+            "preview": "# Create a function in Python to compute the sum of all the natural numbers in a given range.\n# Input: start = 1\nend = 10\ndef sum_natural_numbers(start, end):\n "
+          },
+          {
+            "id": 39173,
+            "tok": 94,
+            "preview": "# Implement a function in Python to find the prime numbers between 1 and a given max value\ndef find_primes_less_than(max_value):\n    primes=[]\n    for num in ra"
+          },
+          {
+            "id": 38238,
+            "tok": 86,
+            "preview": "# Write a function to reverse the elements of a given array in Python.\n# Input: [1, 2, 3, 4, 5]\ndef reverse_array(arr):\n    \"\"\"This function reverses the elemen"
+          },
+          {
+            "id": 32197,
+            "tok": 127,
+            "preview": "# Create a Python function that takes a list of integers and returns the summation of the largest and smallest numbers.\n# Input: [-3, 10, 6]\ndef sum_of_min_max("
+          },
+          {
+            "id": 35298,
+            "tok": 85,
+            "preview": "# In Python create a function that takes a list of numbers and returns the sum of the even numbers in the list.\n# Input: [3, 5, 8, 9, 10]\ndef even_sum(numbers):"
+          },
+          {
+            "id": 30544,
+            "tok": 128,
+            "preview": "# Design a function in Python that takes two lists as input and returns the elements in common.\n# Input: list1 = [2, 3, 4, 5]\nlist2 = [1, 2, 4, 5]\nlist1 = [2, 3"
+          },
+          {
+            "id": 44033,
+            "tok": 74,
+            "preview": "# Write a python program to generate a random list of numbers within a specified range.\nimport random\n\ndef rand_list(start, end, n):\n    rand_list = []\n    for "
+          },
+          {
+            "id": 43397,
+            "tok": 108,
+            "preview": "# Create a function in Python to get the largest element in a given list.\n# Input: [4,8,2,9,10]\ndef get_largest_element(nums):\n    largest = nums[0]\n    for i i"
+          },
+          {
+            "id": 32301,
+            "tok": 107,
+            "preview": "# Create a Python function that takes two lists, compare them, and return True if both lists are identical and False if they differ.\n# Input: list1 = [1, 2, 3]\n"
+          },
+          {
+            "id": 46130,
+            "tok": 86,
+            "preview": "# Design a Python algorithm to identify all the prime numbers up to a given integer.\ndef identify_primes(num):\n    '''This function will identify all the prime "
+          },
+          {
+            "id": 31916,
+            "tok": 55,
+            "preview": "# Develop a function to replicate strings in Python.\ndef replicate_string(string, n):\n    \"\"\"This function takes in a string and an integer value n, \n    and re"
+          },
+          {
+            "id": 40435,
+            "tok": 63,
+            "preview": "# Write a python program to calculate the sum of the given numbers and return the result.\n# Input: [1, 2, 3, 4, 5]\ndef sum_numbers(arr):\n    result = 0\n    for "
+          },
+          {
+            "id": 34831,
+            "tok": 78,
+            "preview": "# Write a function in Python that takes a list of numbers as input and returns the product of all the numbers.\n# Input: [1, 2, 3, 4]\ndef product(lst):\n    produ"
+          }
+        ]
+      }
+    ],
+    "random": [
+      {
+        "method": "random",
+        "selection_seed": 42,
+        "n_docs": 3828,
+        "tokens": 2000427,
+        "tok_len": {
+          "mean": 522.5775862068965,
+          "median": 471.5,
+          "p10": 74.70000000000005,
+          "p90": 1025.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.6285266457680251,
+          "python_code_instructions_18k_alpaca": 0.3714733542319749
+        },
+        "timing": {
+          "wall_s": 0.0,
+          "main_proc_cpu_s": 0.0
+        }
+      },
+      {
+        "method": "random",
+        "selection_seed": 43,
+        "n_docs": 3789,
+        "tokens": 2000087,
+        "tok_len": {
+          "mean": 527.8667194510425,
+          "median": 489.0,
+          "p10": 76.0,
+          "p90": 1025.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.6305093692267089,
+          "python_code_instructions_18k_alpaca": 0.3694906307732911
+        },
+        "timing": {
+          "wall_s": 0.0,
+          "main_proc_cpu_s": 0.0
+        }
+      },
+      {
+        "method": "random",
+        "selection_seed": 44,
+        "n_docs": 3883,
+        "tokens": 2000327,
+        "tok_len": {
+          "mean": 515.1498841102241,
+          "median": 465.0,
+          "p10": 75.20000000000005,
+          "p90": 1014.8000000000002
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.6322431109966521,
+          "python_code_instructions_18k_alpaca": 0.3677568890033479
+        },
+        "timing": {
+          "wall_s": 0.0,
+          "main_proc_cpu_s": 0.0
+        }
+      }
+    ],
+    "length_matched_random": [
+      {
+        "method": "length_matched_random",
+        "selection_seed": 42,
+        "n_docs": 16502,
+        "tokens": 2000073,
+        "tok_len": {
+          "mean": 121.2018543206884,
+          "median": 103.0,
+          "p10": 51.0,
+          "p90": 223.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.07302145194521877,
+          "python_code_instructions_18k_alpaca": 0.9269785480547812
+        },
+        "timing": {
+          "wall_s": 0.0,
+          "main_proc_cpu_s": 0.0
+        }
+      },
+      {
+        "method": "length_matched_random",
+        "selection_seed": 43,
+        "n_docs": 16499,
+        "tokens": 2000093,
+        "tok_len": {
+          "mean": 121.22510455179102,
+          "median": 103.0,
+          "p10": 51.0,
+          "p90": 223.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.07212558336868902,
+          "python_code_instructions_18k_alpaca": 0.927874416631311
+        },
+        "timing": {
+          "wall_s": 0.0,
+          "main_proc_cpu_s": 0.0
+        }
+      },
+      {
+        "method": "length_matched_random",
+        "selection_seed": 44,
+        "n_docs": 16481,
+        "tokens": 2000073,
+        "tok_len": {
+          "mean": 121.35628906012985,
+          "median": 103.0,
+          "p10": 51.0,
+          "p90": 223.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.07165827316303622,
+          "python_code_instructions_18k_alpaca": 0.9283417268369638
+        },
+        "timing": {
+          "wall_s": 0.0,
+          "main_proc_cpu_s": 0.0
+        }
+      }
+    ],
+    "gzip_level0_control": [
+      {
+        "method": "gzip_level0_control",
+        "selection_seed": null,
+        "n_docs": 16823,
+        "tokens": 2000039,
+        "tok_len": {
+          "mean": 118.88717826784759,
+          "median": 104.0,
+          "p10": 51.0,
+          "p90": 214.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.03768650062414552,
+          "python_code_instructions_18k_alpaca": 0.9623134993758545
+        },
+        "timing": {
+          "wall_s": 3.6183204650878906,
+          "main_proc_cpu_s": 1.1587925460000008
+        },
+        "spearman_score_vs_len": -0.9616591127281893,
+        "top20": [
+          {
+            "id": 29713,
+            "tok": 58,
+            "preview": "# Create a Python list comprehension to get the squared values of a list [1, 2, 3, 5, 8, 13].\n[x*x for x in [1, 2, 3, 5, 8, 13]]\n"
+          },
+          {
+            "id": 29721,
+            "tok": 37,
+            "preview": "# Generate a Python program that adds two then doubles the result.\ndef double_add(num1, num2): \n    return (num1 + num2) * 2\n"
+          },
+          {
+            "id": 29742,
+            "tok": 39,
+            "preview": "# Generate a random 6-digits number in Python.\nimport random\n\nnumber = random.randint(100000, 999999)\nprint(number)\n"
+          },
+          {
+            "id": 29743,
+            "tok": 43,
+            "preview": "# Can you suggest a pure python alternative to declaring a Float32 array with numbers from 0 to 10?\nmyArray = [float(i) for i in range(0,11)]\n"
+          },
+          {
+            "id": 29805,
+            "tok": 41,
+            "preview": "# Write a function in Python to print out an array backwards.\ndef print_reverse_array(arr):\n for i in range(len(arr)-1, -1, -1): \n  print(arr[i])\n"
+          },
+          {
+            "id": 29809,
+            "tok": 43,
+            "preview": "# Implement a function that prints out the numbers from 1 to 50 in python\ndef print_numbers():\n    for i in range(1, 51):\n        print(i)\n\nprint_numbers()\n"
+          },
+          {
+            "id": 29850,
+            "tok": 40,
+            "preview": "# Compose a piece of code to print the length of a given string.\n# Input: \"Python\"\nstring = \"Python\"\nprint(\"Length of the given string is:\", len(string))\n"
+          },
+          {
+            "id": 29876,
+            "tok": 34,
+            "preview": "# Write a Python program to check if an element exists within a given list of integers.\ndef element_exists(elem, list_int):\n  return elem in list_int\n"
+          },
+          {
+            "id": 29884,
+            "tok": 51,
+            "preview": "# Port a Java code snippet to Python 3.\n# Input: public class Foo {\n  public int foo( int a, int b ) {\n    return a + b;\n  }\n}\ndef foo(a, b):\n return a + b\n"
+          },
+          {
+            "id": 29917,
+            "tok": 39,
+            "preview": "# Create a Python script that adds two numbers together and prints the result.\ndef add(a, b):\n    sum = a + b\n    print(sum)\n\nadd(5,7)\n"
+          },
+          {
+            "id": 29924,
+            "tok": 29,
+            "preview": "# Create an Python function that takes a string containing a numerical expression and returns the result.\ndef eval_expr(expr):\n   return eval(expr)\n"
+          },
+          {
+            "id": 29934,
+            "tok": 36,
+            "preview": "# Generate a program in Python to convert all characters of a string in lowercase.\n# Input: String = \"HELLO\"\ndef to_lower(string):\n    return string.lower()\n"
+          },
+          {
+            "id": 29971,
+            "tok": 51,
+            "preview": "# Write a Python program to swap the values of two variables.\nx = 5\ny = 10\n\n# Swapping process \nx, y = y, x \n\nprint(\"x:\", x) \nprint(\"y:\", y)\n"
+          },
+          {
+            "id": 29979,
+            "tok": 40,
+            "preview": "# Can you design a function in Python for reversing a list?\n# Input: [1,2,3,4,5]\ndef reverse_list(list): \n    return list[::-1]\n"
+          },
+          {
+            "id": 29983,
+            "tok": 47,
+            "preview": "# Create a loop in Python to print out all the odd numbers from 1 to 10.\nfor i in range(1, 11):\n    if i % 2 != 0:\n        print(i)\n"
+          },
+          {
+            "id": 29987,
+            "tok": 35,
+            "preview": "# Write a Python script to generate a random number between 0 and 9.\nimport random\n\nrandom_num = random.randint(0,9)\nprint(random_num)\n"
+          },
+          {
+            "id": 30026,
+            "tok": 40,
+            "preview": "# Reverse an input string using Python.\n# Input: Hello World!\ndef rev_string(s): \n   return s[::-1] \n  \ns = \"Hello World!\"\nprint(rev_string(s))\n"
+          },
+          {
+            "id": 30030,
+            "tok": 42,
+            "preview": "# Write a Python program to print the following output pattern\nfor i in range(1,6):\n    for j in range(1,i+1):\n        print(j, end=\"\")\n    print()\n"
+          },
+          {
+            "id": 30085,
+            "tok": 38,
+            "preview": "# Program a python code to convert Celsius to Fahrenheit.\ndef celsiusToFahrenheit(temp):\n    return round((temp * 9/5) + 32, 2)\n"
+          },
+          {
+            "id": 30088,
+            "tok": 49,
+            "preview": "# Suggest a valid Python syntax to calculate the sum of two variables using lambda\n# Input: a = 3, b = 4\nsum = lambda a, b : a + b\nprint(sum(3,4))\n"
+          }
+        ]
+      }
+    ],
+    "bm25": [
+      {
+        "method": "bm25",
+        "selection_seed": null,
+        "n_docs": 2749,
+        "tokens": 2000237,
+        "tok_len": {
+          "mean": 727.623499454347,
+          "median": 914.0,
+          "p10": 166.0,
+          "p90": 1025.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.7078937795562023,
+          "python_code_instructions_18k_alpaca": 0.29210622044379775
+        },
+        "timing": {
+          "wall_s": 209.62717175483704,
+          "main_proc_cpu_s": 209.637980484
+        },
+        "spearman_score_vs_len": 0.3127922183198158,
+        "top20": [
+          {
+            "id": 6220,
+            "tok": 1025,
+            "preview": "from time import time\nfrom math import sqrt\n\n# Time some code\ndef timeIt(code):\n\tstart = time()\n\texec code\n\treturn time()-start\n\n# Find primes up to a certain n"
+          },
+          {
+            "id": 14119,
+            "tok": 1025,
+            "preview": "def combination_sum(candidates, target):\n    \"\"\"\n    Leet code. Solution -> Accepted\n\n    Run Time: 100 ms. Not optimal but this gives a template for writing ba"
+          },
+          {
+            "id": 7145,
+            "tok": 1025,
+            "preview": "import re\nfrom itertools import groupby\n\nfrom numpy import zeros, ones, cumsum, take, int32, int64\nfrom numpy import asarray\n\n__all__ = [\"strmap\", \"strseq\", \"ls"
+          },
+          {
+            "id": 9591,
+            "tok": 1025,
+            "preview": "#!/usr/bin/python2 -tt\n# Copyright 2010 Google Inc.\n# Licensed under the Apache License, Version 2.0\n# http://www.apache.org/licenses/LICENSE-2.0\n\n# Google's Py"
+          },
+          {
+            "id": 12052,
+            "tok": 1025,
+            "preview": "\"\"\"Event scheduler by Joseph Lansdowne.\n\nUses Pygame's wait function if available, else the less accurate time.sleep.\nTo use something else, do:\n\nimport sched\ns"
+          },
+          {
+            "id": 34289,
+            "tok": 338,
+            "preview": "# Write a Python program to find the maximum size of a subset such that no three elements in the subset are in arithmetic progression.\n# Input: [1,2,4,7,8,11,14"
+          },
+          {
+            "id": 21353,
+            "tok": 673,
+            "preview": "#A library of utility methods that can be used in multiple problems presented\n#by Project Euler.\n#By Paul Barton\n\nimport math\nimport time\n\ndef Eratosthenes(n):\n"
+          },
+          {
+            "id": 25020,
+            "tok": 1022,
+            "preview": "\"\"\"ML-ENSEMBLE\n\n:author: Sebastian Flennerhag\n:copyright: 2017-2018\n:licence: MIT\n\n\nBase classes for partitioning training data.\n\"\"\"\nfrom __future__ import divi"
+          },
+          {
+            "id": 10230,
+            "tok": 676,
+            "preview": "# Week 3 - 6) Write the pseudocode and code for a function that reverses the\n#             words in a sentance. Input: \"This is awesome\" Output: \"awesome\n#     "
+          },
+          {
+            "id": 29541,
+            "tok": 1025,
+            "preview": "#! /usr/bin/python\n# -*- coding: utf-8 -*-\n\nimport os\nimport sys\nimport glob\nimport logging\nimport time\nimport math\nfrom Bio import SeqIO\nimport subprocess\nfrom"
+          },
+          {
+            "id": 18671,
+            "tok": 1025,
+            "preview": "__source__ = 'https://leetcode.com/problems/print-binary-tree/'\n# Time:  O()\n# Space: O()\n#\n# Description: Leetcode # 655. Print Binary Tree\n#\n# Print a binary "
+          },
+          {
+            "id": 23447,
+            "tok": 1025,
+            "preview": "\"\"\"Event scheduler and interpolation.\"\"\"\n\nfrom time import time\nfrom bisect import bisect\nfrom math import cos, atan, exp\nfrom random import randrange, expovari"
+          },
+          {
+            "id": 9864,
+            "tok": 1025,
+            "preview": "\"\"\"Sudoku.py\n\nPADS-based command-line application for generating and solving Sudoku puzzles.\nThese puzzles are given as a 9x9 grid of cells, some of which are f"
+          },
+          {
+            "id": 23564,
+            "tok": 562,
+            "preview": "#!/bin/python\n\n\"\"\"\n1. Write a function called has_duplicates that takes a list and returns True if there is any\nelement that appears more than once. It should n"
+          },
+          {
+            "id": 11527,
+            "tok": 1021,
+            "preview": "#!/usr/bin/python -tt\n# Copyright 2010 Google Inc.\n# Licensed under the Apache License, Version 2.0\n# http://www.apache.org/licenses/LICENSE-2.0\n\n# Google's Pyt"
+          },
+          {
+            "id": 22751,
+            "tok": 1025,
+            "preview": "import hashlib\nfrom struct import *\nfrom pyelliptic import arithmetic\n\n\n\n#There is another copy of this function in Bitmessagemain.py\ndef convertIntToString(n):"
+          },
+          {
+            "id": 12608,
+            "tok": 1025,
+            "preview": "#!/usr/bin/python -tt\n# Copyright 2010 Google Inc.\n# Licensed under the Apache License, Version 2.0\n# http://www.apache.org/licenses/LICENSE-2.0\n\n# Google's Pyt"
+          },
+          {
+            "id": 26463,
+            "tok": 1025,
+            "preview": "__source__ = 'https://leetcode.com/problems/coin-change/description/'\n# https://github.com/kamyu104/LeetCode/blob/master/Python/create-maximum-number.py\n# Time:"
+          },
+          {
+            "id": 4790,
+            "tok": 977,
+            "preview": "#   Copyright (C) 2020-2021 Greenweaves Software Limited\n\n#   This program is free software: you can redistribute it and/or modify\n#   it under the terms of the"
+          },
+          {
+            "id": 21145,
+            "tok": 1025,
+            "preview": "\ndef intersection(*entities):\n    \"\"\"\n    Finds the intersection between a list GeometryEntity instances. Returns a\n    list of all the intersections, Will rais"
+          }
+        ]
+      }
+    ],
+    "char_ngram_tfidf": [
+      {
+        "method": "char_ngram_tfidf",
+        "selection_seed": null,
+        "n_docs": 6399,
+        "tokens": 2000663,
+        "tok_len": {
+          "mean": 312.65244569463977,
+          "median": 120.0,
+          "p10": 56.0,
+          "p90": 964.1999999999998
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.26613533364588216,
+          "python_code_instructions_18k_alpaca": 0.7338646663541178
+        },
+        "timing": {
+          "wall_s": 110.00026345252991,
+          "main_proc_cpu_s": 109.98755863600002
+        },
+        "spearman_score_vs_len": -0.14743744810723217,
+        "top20": [
+          {
+            "id": 45383,
+            "tok": 120,
+            "preview": "# Craft a program in Python to take in a list of integers, and return the sum of the even numbers in the list.\n# Input: [1, 2, 3, 4, 5]\ndef sum_even(arr):\n    '"
+          },
+          {
+            "id": 43270,
+            "tok": 87,
+            "preview": "# Write a function in Python that takes two parameters, a positive integer n and a list of numbers, and returns the sum of the first n elements of the list.\n# I"
+          },
+          {
+            "id": 34481,
+            "tok": 124,
+            "preview": "# Create a function in Python to check if an integer is prime or not.\ndef is_prime(number): \n \n    # If given number is greater than 1 \n    if number > 1: \n    "
+          },
+          {
+            "id": 37102,
+            "tok": 86,
+            "preview": "# Write a Python function to input a list of integers and a number and output the number of times that number appears in the list.\n# Input: [1, 2, 3, 4, 5, 2, 6"
+          },
+          {
+            "id": 41072,
+            "tok": 71,
+            "preview": "# Given a list of integers, write a Python program to detect whether or not the list contains an even number.\n# Input: [1, 3, 5, 7, 9]\ndef check_even(numbers):\n"
+          },
+          {
+            "id": 30275,
+            "tok": 93,
+            "preview": "# Produce a Python program that takes a list of numbers as an input and prints the result of finding the sum of the list.\ndef sum_list(arr):\n    \"\"\"Finds the su"
+          },
+          {
+            "id": 37290,
+            "tok": 70,
+            "preview": "# Create a Python code to check if a single integer is a prime number\n# Input: int number = 11\ndef is_prime(number):\n    if number <= 1:\n        return False\n\n "
+          },
+          {
+            "id": 46065,
+            "tok": 102,
+            "preview": "# Write an optimized function in Python to check if a given number is a prime number.\ndef is_prime(n):\n    if n <= 1:\n        return False\n    if n == 2:\n      "
+          },
+          {
+            "id": 33502,
+            "tok": 203,
+            "preview": "# Create a function in Python to take a given list of numbers and return true if all of the numbers from 1 to the given number can be found in the list.\n# Input"
+          },
+          {
+            "id": 44713,
+            "tok": 78,
+            "preview": "# Write a function in Python that takes a single argument, a list of numbers, and returns a single number - the sum of all the numbers in the list.\n# Input: [1,"
+          },
+          {
+            "id": 38238,
+            "tok": 86,
+            "preview": "# Write a function to reverse the elements of a given array in Python.\n# Input: [1, 2, 3, 4, 5]\ndef reverse_array(arr):\n    \"\"\"This function reverses the elemen"
+          },
+          {
+            "id": 32324,
+            "tok": 57,
+            "preview": "# Create a function in Python that takes an integer argument and returns True if the argument is an even number and False if it is an odd number.\ndef even_odd(n"
+          },
+          {
+            "id": 42466,
+            "tok": 86,
+            "preview": "# Create a python function to take a list of numbers as an argument, and return the sum of the odd numbers in the list\n# Input: [2, 3, 4, 5, 6, 7]\ndef odd_numbe"
+          },
+          {
+            "id": 34100,
+            "tok": 120,
+            "preview": "# Given an array of numbers, write a Python program to calculate the sum of the integers in the array.\n# Input: [5, 2, 8, 4, 23]\ndef sum_integer(arr):\n    \"\"\"\n "
+          },
+          {
+            "id": 37847,
+            "tok": 53,
+            "preview": "# Implement a function in Python that takes a number as an argument and returns true if the number is even, false otherwise.\ndef is_even(number):\n    if (number"
+          },
+          {
+            "id": 44031,
+            "tok": 66,
+            "preview": "# Write a Python function that gets a list of numbers and returns the sum of the elements.\n# Input: List = [1, 2, 3, 4, 5]\ndef get_sum(list):\n    total = 0\n    "
+          },
+          {
+            "id": 44088,
+            "tok": 130,
+            "preview": "# Code a solution to the following problem in Python\n\nGiven a list of integers, find the sum of all the elements in the list.\n# Define a function for finding th"
+          },
+          {
+            "id": 30445,
+            "tok": 63,
+            "preview": "# Write a function in Python that takes an array of integers as an input and returns an array with only the distinct numbers from the input.\n# Input: [1, 2, 3, "
+          },
+          {
+            "id": 45091,
+            "tok": 177,
+            "preview": "# Write a Python function to check whether the number is prime or not.\n# Input: num: 97\n# Python program to check whether the number is prime or not\n\ndef is_pri"
+          },
+          {
+            "id": 43809,
+            "tok": 181,
+            "preview": "# Write a Python script to print all prime numbers less than or equal to a given number.\n# Input: 25\n# all prime numbers less than or equal to 25\n\ndef is_prime("
+          }
+        ]
+      }
+    ],
+    "embedding_knn": [
+      {
+        "method": "embedding_knn",
+        "selection_seed": null,
+        "n_docs": 11938,
+        "tokens": 2000116,
+        "tok_len": {
+          "mean": 167.5419668286145,
+          "median": 100.0,
+          "p10": 50.0,
+          "p90": 334.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.09658234210085441,
+          "python_code_instructions_18k_alpaca": 0.9034176578991456
+        },
+        "timing": {
+          "wall_s": 4054.942108154297,
+          "main_proc_cpu_s": 4041.499533894
+        },
+        "spearman_score_vs_len": -0.5551056037968527,
+        "top20": [
+          {
+            "id": 30471,
+            "tok": 91,
+            "preview": "# Write a Python program that takes a list of numbers and creates a new list of even numbers only.\n# Input: lst = [2, 3, 5, 6, 7, 8, 10, 11]\ndef get_even_number"
+          },
+          {
+            "id": 38916,
+            "tok": 135,
+            "preview": "# Implement a sorting algorithm in Python that takes in a list of integers and returns a sorted version.\n# Input: [3, 5, 18, 6, 1, 20]\ndef sort_list(lst): \n  fo"
+          },
+          {
+            "id": 41115,
+            "tok": 156,
+            "preview": "# Write a Python program that takes a list of numbers as input and returns a list of the same numbers sorted from least to greatest.\n# Input: list_nums = [6, 8,"
+          },
+          {
+            "id": 30832,
+            "tok": 147,
+            "preview": "# Create a program in Python that takes a list of integers, and prints the sum of the even numbers and the sum of the odd numbers.\n# Input: list=[2,4,5,7,1,3]\nl"
+          },
+          {
+            "id": 43956,
+            "tok": 166,
+            "preview": "# Write a Python program that inputs a list of numbers and sorts them in ascending order.\n# Input: The list [3,5,2,7,1,8,4]\ndef sort_numbers(numbers): \n    for "
+          },
+          {
+            "id": 30206,
+            "tok": 131,
+            "preview": "# Generate a Python program to demonstrate a sorting algorithm.\ndef sort_list(mylist):\n for i in range(len(mylist)):\n \n min_index = i\n temp = mylist[i]\n \n for j"
+          },
+          {
+            "id": 33388,
+            "tok": 131,
+            "preview": "# Implement a sorting algorithm in Python to sort a given list of numbers in ascending order.\n# Input: [3, 7, 1, 4, 9, 5]\ndef sort(list):\n  for i in range(len(l"
+          },
+          {
+            "id": 43070,
+            "tok": 167,
+            "preview": "# Write a Python program that takes a list of numbers as an argument and prints the count of all even and odd numbers.\n# Input: [2, 9, 4, 8, 0, 7, 1]\ndef countN"
+          },
+          {
+            "id": 31604,
+            "tok": 138,
+            "preview": "# Write a custom python sorting algorithm.\n# Input: List of numbers: [3, 2, 1, 4]\ndef custom_sort(list_a):\n    # Creating a list to store the sorted elements\n  "
+          },
+          {
+            "id": 35487,
+            "tok": 90,
+            "preview": "# Implement a function in Python that takes a list of integers and returns the sum of the squares of the even numbers.\n# Input: [1, 2, 3, 4, 5]\ndef sum_of_squar"
+          },
+          {
+            "id": 33785,
+            "tok": 94,
+            "preview": "# Create a function in Python which takes a list of integers as input and returns a sorted list.\n# Input: [3, 2, 5, 1, 4]\ndef sort_list(list):\n    list.sort()\n "
+          },
+          {
+            "id": 35683,
+            "tok": 111,
+            "preview": "# Create a function in Python which takes a list and returns a list of unique elements in ascending order.\n# Input: [15, 2, 4, 15, 46, 4, 3, 21]\ndef unique_list"
+          },
+          {
+            "id": 35298,
+            "tok": 85,
+            "preview": "# In Python create a function that takes a list of numbers and returns the sum of the even numbers in the list.\n# Input: [3, 5, 8, 9, 10]\ndef even_sum(numbers):"
+          },
+          {
+            "id": 34011,
+            "tok": 160,
+            "preview": "# Create an algorithm in Python that takes an array of integers and returns an array of the same elements in ascending order.\n# Input: [3, 5, 2, 1, 4]\ndef sort("
+          },
+          {
+            "id": 32005,
+            "tok": 103,
+            "preview": "# Suggest a code optimization to make this python snippet run faster.\n# Input: def add_numbers_in_list(l):\n    sum = 0\n    for i in l:\n        sum += i\n    retu"
+          },
+          {
+            "id": 31674,
+            "tok": 131,
+            "preview": "# Define a sorting algorithm in Python that sorts numbers in ascending order.\n# Input: [3, 7, 5, 4, 1]\ndef sort(A):\n    A_len = len(A)\n\n    for i in range(A_len"
+          },
+          {
+            "id": 42111,
+            "tok": 138,
+            "preview": "# Write a Python program that takes an input list of integers and finds out the sum of all the odd elements in the list.\n# Input: List: [2, 3, 4, 5, 6]\ndef sum_"
+          },
+          {
+            "id": 41372,
+            "tok": 74,
+            "preview": "# Write a Python program that reads in a list of numbers and sorts them in the ascending order.\n# Input: [2, 3, 4, 5, 1]\ndef sort_list(lst):\n    lst.sort()\n    "
+          },
+          {
+            "id": 43213,
+            "tok": 101,
+            "preview": "# Build an algorithm in Python that creates output based on the given input.\n# Input: Input: [1, 2, 5, 8, 11]\ndef algorithm(input_list):\n    output_list = []\n  "
+          },
+          {
+            "id": 43108,
+            "tok": 135,
+            "preview": "# Design a Python program which sorts a list of integers from lowest to highest.\n# Input: [5, 2, 4, 1, 3]\ndef sort_list(list):\n     for i in range(0, len(list))"
+          }
+        ]
+      }
+    ],
+    "dsir": [
+      {
+        "method": "dsir",
+        "selection_seed": 42,
+        "n_docs": 14328,
+        "tokens": 2000150,
+        "tok_len": {
+          "mean": 139.5972920156337,
+          "median": 98.0,
+          "p10": 49.0,
+          "p90": 241.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.06246510329424902,
+          "python_code_instructions_18k_alpaca": 0.937534896705751
+        },
+        "timing": {
+          "wall_s": 43.075090646743774,
+          "main_proc_cpu_s": 43.0767230649999
+        },
+        "spearman_score_vs_len": -0.7935063421182468,
+        "top20": [
+          {
+            "id": 7774,
+            "tok": 1025,
+            "preview": "# Sebastian Raschka 2015\n# mlxtend Machine Learning Library Extensions\n\nimport numpy as np\n\ndef iris_data():\n    \"\"\"Iris flower dataset.\n\n    Returns\n    ------"
+          },
+          {
+            "id": 8237,
+            "tok": 1025,
+            "preview": "# coding=UTF8\n# \u0421\u0442\u0440\u043e\u0447\u043a\u0430 \u0432\u044b\u0448\u0435 \u043d\u0443\u0436\u043d\u0430 \u043d\u0430 \u0441\u043b\u0443\u0447\u0430\u0439 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u044f Non-ASCII \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432, \u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440 \u043a\u0438\u0440\u0438\u043b\u043b\u0438\u0446\u044b.\n\nms_RxTx = {\n#     RX           .1.3.6.1.2.1.31.1.1.1.6\t\t\t\tif"
+          },
+          {
+            "id": 12089,
+            "tok": 1025,
+            "preview": "# coding=UTF8\n# \u0421\u0442\u0440\u043e\u0447\u043a\u0430 \u0432\u044b\u0448\u0435 \u043d\u0443\u0436\u043d\u0430 \u043d\u0430 \u0441\u043b\u0443\u0447\u0430\u0439 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u044f Non-ASCII \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432, \u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440 \u043a\u0438\u0440\u0438\u043b\u043b\u0438\u0446\u044b.\n\nms_RxTx = {\n#     RX           .1.3.6.1.2.1.31.1.1.1.6\t\t\t\tif"
+          },
+          {
+            "id": 25202,
+            "tok": 1025,
+            "preview": "\nimport pygame\nfrom pygame.locals import *\nfrom lib.gameelements import *\n\n\n__version__ = \"0.1.1\"\n\n__author__ = 'MaxA <max.mazin@gmail.com>'\n\n\nWINDOWWIDTH = 480"
+          },
+          {
+            "id": 25583,
+            "tok": 1025,
+            "preview": "# python\n# This file is generated by a program (mib2py). \n\nimport HP_ICF_CHASSIS\n\nOIDMAP = {\n'1.3.6.1.4.1.11.2.14.10.2.3': HP_ICF_CHASSIS.hpicfChassisMib,\n'1.3."
+          },
+          {
+            "id": 16097,
+            "tok": 1025,
+            "preview": "input = \"\"\"\n1 13 3 2 14 19 16\n1 35 3 2 70 6 68\n1 5 3 2 47 62 91\n1 91 3 1 33 15 57\n1 26 3 2 27 28 2\n1 22 3 2 68 2 17\n1 18 3 1 60 16 17\n1 44 3 2 8 6 33\n1 39 3 2 4"
+          },
+          {
+            "id": 6220,
+            "tok": 1025,
+            "preview": "from time import time\nfrom math import sqrt\n\n# Time some code\ndef timeIt(code):\n\tstart = time()\n\texec code\n\treturn time()-start\n\n# Find primes up to a certain n"
+          },
+          {
+            "id": 1922,
+            "tok": 1025,
+            "preview": "import yt\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom matplotlib import pylab\nfrom yt.analysis_modules.halo_finding.api import HaloFinder\nfrom pylab"
+          },
+          {
+            "id": 9287,
+            "tok": 1025,
+            "preview": "import csv\nfrom state import State\n\n# 2016 12 25: changed saveCurrentConfigAsPreset to allow for both save to disk and not to disk\n\n# this is where I put all th"
+          },
+          {
+            "id": 10289,
+            "tok": 1025,
+            "preview": "\"\"\"\nTESTS is a dict with all you tests.\nKeys for this will be categories' names.\nEach test is dict with\n    \"input\" -- input data for user function\n    \"answer\""
+          },
+          {
+            "id": 2866,
+            "tok": 1025,
+            "preview": "# Copyright 2018 The TensorFlow Authors All Rights Reserved.\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file exc"
+          },
+          {
+            "id": 10516,
+            "tok": 1025,
+            "preview": "#!/usr/bin/env python\n# -*- coding: utf-8 -*-\n\ndef niceCubicPolynomial(p):\n    tmp = \"\"\n    if p[\"a\"] == 1:\n        tmp += \" x^3\"\n    elif p[\"a\"] != 0:\n        "
+          },
+          {
+            "id": 1251,
+            "tok": 1001,
+            "preview": "from Numberjack import *\n\n\ndef get_model(k, v, n):\n    design = Matrix(v, n)\n    pairs = Matrix(v * (v - 1) // 2, n)\n    index = [[0 for i in range(v)] for j in"
+          },
+          {
+            "id": 713,
+            "tok": 1025,
+            "preview": "\"\"\"\n****************\nISMAGS Algorithm\n****************\n\nProvides a Python implementation of the ISMAGS algorithm. [1]_\n\nIt is capable of finding (subgraph) isom"
+          },
+          {
+            "id": 14448,
+            "tok": 1025,
+            "preview": "import copy\nimport unittest\nfrom poly import Poly, monomial\n\n\ndef pass_to(func, convert=(True, True), star=False):\n    def wrapper(meth):\n        def inner(self"
+          },
+          {
+            "id": 28347,
+            "tok": 788,
+            "preview": "import copy\r\n\r\ndef pprint(A):\r\n    n = len(A)\r\n    for i in range(0, n):\r\n        line = \"\"\r\n        for j in range(0, n+1):\r\n            A[i][j] = float(A[i][j"
+          },
+          {
+            "id": 19346,
+            "tok": 755,
+            "preview": "<<<<<<< HEAD\n<<<<<<< HEAD\ndef count(sequence, item):\n   number = 0\n   for i in sequence:\n     if i is item:\n        number += 1\n   return number\n  \ndef purify(x"
+          },
+          {
+            "id": 20807,
+            "tok": 862,
+            "preview": "# -*- coding: utf-8 -*-\n\nimport os\n\n\"\"\"\nthe operation ( =, -, +, * for respectively keep, delete, insert, substitute)\nthe coordinate in the first\nand in the sec"
+          },
+          {
+            "id": 23509,
+            "tok": 1025,
+            "preview": "#!python3\r\ndef sort_by_stupid_algorithm(in_list, iter_count):\r\n    ''' (list, int) -> None\r\n\r\n    Applies iter_count iterations of \"stupid sort\" algorithm to th"
+          },
+          {
+            "id": 7326,
+            "tok": 782,
+            "preview": "\nN = 0   #  character never appears in text\nA = 1   #  character appears in plain ASCII text\nI = 2   #  character appears in ISO-8859 text\nX = 3   #  character "
+          }
+        ]
+      },
+      {
+        "method": "dsir",
+        "selection_seed": 43,
+        "n_docs": 14310,
+        "tokens": 2000100,
+        "tok_len": {
+          "mean": 139.76939203354297,
+          "median": 98.0,
+          "p10": 49.0,
+          "p90": 241.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.06261355695317959,
+          "python_code_instructions_18k_alpaca": 0.9373864430468204
+        },
+        "timing": {
+          "wall_s": 43.075090646743774,
+          "main_proc_cpu_s": 43.0767230649999
+        }
+      },
+      {
+        "method": "dsir",
+        "selection_seed": 44,
+        "n_docs": 14315,
+        "tokens": 2000022,
+        "tok_len": {
+          "mean": 139.7151239958086,
+          "median": 98.0,
+          "p10": 49.0,
+          "p90": 241.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.06238211666084527,
+          "python_code_instructions_18k_alpaca": 0.9376178833391547
+        },
+        "timing": {
+          "wall_s": 43.075090646743774,
+          "main_proc_cpu_s": 43.0767230649999
+        }
+      }
+    ],
+    "zipfit_lz4_l0": [
+      {
+        "method": "zipfit_lz4_l0",
+        "selection_seed": null,
+        "n_docs": 16431,
+        "tokens": 2000084,
+        "tok_len": {
+          "mean": 121.72624916316718,
+          "median": 102.0,
+          "p10": 51.0,
+          "p90": 223.0
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.055930862394254766,
+          "python_code_instructions_18k_alpaca": 0.9440691376057453
+        },
+        "timing": {
+          "wall_s": 2.9211156368255615,
+          "main_proc_cpu_s": 1.1922198830006892
+        },
+        "spearman_score_vs_len": -0.9110311721598787,
+        "top20": [
+          {
+            "id": 46039,
+            "tok": 83,
+            "preview": "# Create a Python function that accepts a list of numbers as input and returns a new list with the numbers in reversed order.\n# Input: myList = [1, 2, 3, 4, 5]\n"
+          },
+          {
+            "id": 46549,
+            "tok": 82,
+            "preview": "# Create a python function that given an input array of integers produces a new array that contains the unique integers of the input array.\n# Input: [1, 1, 2, 2"
+          },
+          {
+            "id": 32133,
+            "tok": 67,
+            "preview": "# Write a function in Python to create a list containing all even numbers between 1 and 20 (inclusive).\ndef even_numbers():\n    even_list = []\n    for number in"
+          },
+          {
+            "id": 34006,
+            "tok": 73,
+            "preview": "# Using the comment, create a python program to find the highest number in a series\ndef find_max(nums):\n    \"\"\"This function takes a series of numbers as input "
+          },
+          {
+            "id": 40627,
+            "tok": 84,
+            "preview": "# Generate a code in Python to find the index of the smallest element in a given list of numbers.\n# Input: [4, 2, 5, 12, 7]\ndef index_min(arr):\n    min_index = "
+          },
+          {
+            "id": 34214,
+            "tok": 88,
+            "preview": "# Create a Python function that takes an integer as an input and returns all positive integers less than the input number.\n# Input: Integer: 10\ndef get_pos_int("
+          },
+          {
+            "id": 33037,
+            "tok": 91,
+            "preview": "# Write a Python program for a given list of numbers to generate a new sorted list containing only the even numbers in the list.\ndef get_even_list(list):\n    \"\""
+          },
+          {
+            "id": 36500,
+            "tok": 69,
+            "preview": "# Create a function in Python that takes an ID and returns a list of all the numbers in its range.\n# Input: ID = 5\ndef get_numbers(id):\n    nums = []\n    for i "
+          },
+          {
+            "id": 33297,
+            "tok": 55,
+            "preview": "# Write a Python function to find all factors of a given number\ndef all_factors(num):\n    results = []\n    for i in range(1, num + 1):\n        if num % i == 0:\n"
+          },
+          {
+            "id": 32561,
+            "tok": 122,
+            "preview": "# Build a collection of functions in python that can help analyze a text\ndef find_words(text):\n    \"\"\"Find all the words in the given text.\"\"\"\n    return text.s"
+          },
+          {
+            "id": 37023,
+            "tok": 49,
+            "preview": "# Write a function in Python that parses a given string and extracts the numbers from it.\ndef extract_numbers(string):\n    numbers = []\n    for char in string:\n"
+          },
+          {
+            "id": 32356,
+            "tok": 83,
+            "preview": "# Write a Python program to create a dictionary from a given list of integers that contains elements from 1 to the given number.\n# Input: number = 5\ndef create_"
+          },
+          {
+            "id": 46984,
+            "tok": 76,
+            "preview": "# Write a function in Python which takes a list of numbers as input and outputs a list with each element multiplied by two.\n# Input: [3, 5, 8, 9]\ndef list_multi"
+          },
+          {
+            "id": 42769,
+            "tok": 101,
+            "preview": "# In python, write a function that takes in two numbers and returns the sum of their digits.\ndef sum_digits(a,b):\n    #convert each number to string\n    a = str"
+          },
+          {
+            "id": 31106,
+            "tok": 103,
+            "preview": "# Generate a Python function to classify the given list of numbers into two subgroups (positives and negatives).\n# Input: list = [4, 5, -2, -7, 5]\ndef classify_"
+          },
+          {
+            "id": 40261,
+            "tok": 63,
+            "preview": "# Write a function in python which creates a list containing the squares of all numbers between 1 and 100\ndef create_squares_list():\n    squares_list = []\n    f"
+          },
+          {
+            "id": 31102,
+            "tok": 67,
+            "preview": "# Create a program in Python that takes an array of integers and returns a new array with each element multiplied by its index.\n# Input: [6, 3, 10, 4]\ndef multi"
+          },
+          {
+            "id": 36548,
+            "tok": 98,
+            "preview": "# Create a function in Python to perform a linear search on a list of numbers.\n# Input: def linear_search(numbers, x):\ndef linear_search(numbers, x):\n    \"\"\"Thi"
+          },
+          {
+            "id": 36054,
+            "tok": 125,
+            "preview": "# Create a function in Python that takes two list of numbers and outputs the product of each element in both lists.\n# Input: [1, 2, 3], [3, 4, 5]\ndef productOfL"
+          },
+          {
+            "id": 30471,
+            "tok": 91,
+            "preview": "# Write a Python program that takes a list of numbers and creates a new list of even numbers only.\n# Input: lst = [2, 3, 5, 6, 7, 8, 10, 11]\ndef get_even_number"
+          }
+        ]
+      }
+    ],
+    "zipfit_sym_gzip_l6": [
+      {
+        "method": "zipfit_sym_gzip_l6",
+        "selection_seed": null,
+        "n_docs": 8146,
+        "tokens": 2000384,
+        "tok_len": {
+          "mean": 245.56641296341763,
+          "median": 138.0,
+          "p10": 85.0,
+          "p90": 654.5
+        },
+        "src_frac": {
+          "codeparrot-clean-valid": 0.18733120549963173,
+          "python_code_instructions_18k_alpaca": 0.8126687945003683
+        },
+        "timing": {
+          "wall_s": 34.020874977111816,
+          "main_proc_cpu_s": 1.344160478000049,
+          "length_residual_beta": [
+            -0.03873644624143703,
+            0.29425191344840046
+          ]
+        },
+        "spearman_score_vs_len": -0.8977085266101141,
+        "top20": [
+          {
+            "id": 33666,
+            "tok": 191,
+            "preview": "# Calculate the number of unique prime factors from a given number in Python.\n# Input: 24\ndef count_unique_prime_factors(num):\n    unique_prime_factors = []\n\n  "
+          },
+          {
+            "id": 19346,
+            "tok": 755,
+            "preview": "<<<<<<< HEAD\n<<<<<<< HEAD\ndef count(sequence, item):\n   number = 0\n   for i in sequence:\n     if i is item:\n        number += 1\n   return number\n  \ndef purify(x"
+          },
+          {
+            "id": 38393,
+            "tok": 117,
+            "preview": "# Write a function in Python to return the kth smallest element in the given array.\n# Input: arr = [7, 10, 4, 3, 20, 15]\nk=3\ndef find_kth_smallest(arr, k):\n    "
+          },
+          {
+            "id": 32197,
+            "tok": 127,
+            "preview": "# Create a Python function that takes a list of integers and returns the summation of the largest and smallest numbers.\n# Input: [-3, 10, 6]\ndef sum_of_min_max("
+          },
+          {
+            "id": 30544,
+            "tok": 128,
+            "preview": "# Design a function in Python that takes two lists as input and returns the elements in common.\n# Input: list1 = [2, 3, 4, 5]\nlist2 = [1, 2, 4, 5]\nlist1 = [2, 3"
+          },
+          {
+            "id": 44252,
+            "tok": 159,
+            "preview": "# Write a Python script that takes a list of numbers and returns the median.\n# Input: numbers = [2,4,7,10,11]\ndef calculate_median(numbers):\n    \"\"\"\n    Calcula"
+          },
+          {
+            "id": 32399,
+            "tok": 127,
+            "preview": "# Create a function in Python to compute the sum of all the natural numbers in a given range.\n# Input: start = 1\nend = 10\ndef sum_natural_numbers(start, end):\n "
+          },
+          {
+            "id": 39437,
+            "tok": 161,
+            "preview": "# Develop an algorithm in Python for finding the maximum index of an array's sub-array.\n# Input: arr = [2, 3, 4, 5, 7, 9, 11]\ndef findMaxIndex(arr):\n    \"\"\"This"
+          },
+          {
+            "id": 35268,
+            "tok": 131,
+            "preview": "# Write a Python program that sorts a given array of numbers in ascending order.\n# Input: [1, 3, 5, 2, 6]\ndef sort_ascending(arr):\n    for x in range(len(arr)-1"
+          },
+          {
+            "id": 31373,
+            "tok": 129,
+            "preview": "# Generate code for a function in Python for finding the sum of a given list of numbers.\n# Input: [4, 7, 6, 2]\ndef add_numbers(numbers):\n    \"\"\"\n    Find the su"
+          },
+          {
+            "id": 36685,
+            "tok": 135,
+            "preview": "# Write a function to remove all elements from a Python list that are divisible by a given number.\n# Input: mylist = [7, 8, 15, 21, 24]\nnum = 3\ndef remove_divis"
+          },
+          {
+            "id": 39991,
+            "tok": 95,
+            "preview": "# Write a Python function that returns the second-largest number from an input list of integers.\ndef second_largest_num(numbers):\n    largest_num = max(numbers)"
+          },
+          {
+            "id": 33200,
+            "tok": 194,
+            "preview": "# Can you implement a function in Python that takes two strings, and return the longest common substring?\ndef longest_common_substring(s1, s2):\n    dp = [[0 for"
+          },
+          {
+            "id": 31005,
+            "tok": 130,
+            "preview": "# Write a Python program to generate an array of all the prime numbers within a given range.\n# Input: lower = 20\nupper = 40\ndef generate_primes(lower, upper):\n "
+          },
+          {
+            "id": 45669,
+            "tok": 130,
+            "preview": "# Given a list of integers, write a Python program to filter out all numbers that are divisible by 5.\n# Input: [11, 23, 7, 20, 44, 16, 9]\ndef filter_divisible_b"
+          },
+          {
+            "id": 32906,
+            "tok": 184,
+            "preview": "# Write a Python program to check if elements in two given lists are the same.\n# Input: list1 = [1, 2, 3, 4, 5];\nlist2 = [3, 4, 5, 6, 7];\ndef compareLists(list1"
+          },
+          {
+            "id": 38332,
+            "tok": 129,
+            "preview": "# Write a python program to generate the Cartesian product of a given list\n# Input: lst = [1, 2, 3]\ndef cartesian_product(lst):\n    \"\"\"Generate the Cartesian pr"
+          },
+          {
+            "id": 34467,
+            "tok": 137,
+            "preview": "# Create a python program to identify all the duplicate elements in the given list.\n# Input: list = [1, 2, 3, 2, 1]\ndef find_duplicates(list):\n    \"\"\"Identify a"
+          },
+          {
+            "id": 34100,
+            "tok": 120,
+            "preview": "# Given an array of numbers, write a Python program to calculate the sum of the integers in the array.\n# Input: [5, 2, 8, 4, 23]\ndef sum_integer(arr):\n    \"\"\"\n "
+          },
+          {
+            "id": 34660,
+            "tok": 159,
+            "preview": "# Write a Python program that implements a search algorithm on a given list of numbers.\n# Input: numbers = [2, 8, 9, 5, 15, 12, 4]\nkey = 12\ndef linearSearch(num"
+          }
+        ]
+      }
+    ]
+  },
+  "jaccard": {
+    "bm25": {
+      "bm25": 1.0,
+      "char_ngram_tfidf": 0.1719190366384832,
+      "dsir_seed42": 0.057072113896626434,
+      "dsir_seed43": 0.057070268930474656,
+      "dsir_seed44": 0.05711807706603891,
+      "embedding_knn": 0.0726701723634239,
+      "gzip_level0_control": 0.03304127520320912,
+      "length_matched_random_seed42": 0.02672,
+      "length_matched_random_seed43": 0.027052985433007843,
+      "length_matched_random_seed44": 0.027024140140995512,
+      "random_seed42": 0.03282035175879397,
+      "random_seed43": 0.032859399684044235,
+      "random_seed44": 0.03495630461922597,
+      "zipfit_gzip_l6": 0.03629356030191103,
+      "zipfit_lz4_l0": 0.03832828064097012,
+      "zipfit_sym_gzip_l6": 0.08775958466453675
+    },
+    "char_ngram_tfidf": {
+      "bm25": 0.1719190366384832,
+      "char_ngram_tfidf": 1.0,
+      "dsir_seed42": 0.3019472361809045,
+      "dsir_seed43": 0.3020433825840931,
+      "dsir_seed44": 0.30211214483278853,
+      "embedding_knn": 0.36142252579998513,
+      "gzip_level0_control": 0.24735456840522105,
+      "length_matched_random_seed42": 0.23815960207612458,
+      "length_matched_random_seed43": 0.23960588999566912,
+      "length_matched_random_seed44": 0.2396380776940998,
+      "random_seed42": 0.05596282911719153,
+      "random_seed43": 0.052261929353439374,
+      "random_seed44": 0.052513051489405264,
+      "zipfit_gzip_l6": 0.2537598081952921,
+      "zipfit_lz4_l0": 0.25909993381866314,
+      "zipfit_sym_gzip_l6": 0.2861437792908303
+    },
+    "dsir_seed42": {
+      "bm25": 0.057072113896626434,
+      "char_ngram_tfidf": 0.3019472361809045,
+      "dsir_seed42": 1.0,
+      "dsir_seed43": 0.9934567729360991,
+      "dsir_seed44": 0.9929724464236015,
+      "embedding_knn": 0.6992948178818659,
+      "gzip_level0_control": 0.7459365541979599,
+      "length_matched_random_seed42": 0.7018105542062265,
+      "length_matched_random_seed43": 0.6998621450234354,
+      "length_matched_random_seed44": 0.6996193523473272,
+      "random_seed42": 0.0663064544546896,
+      "random_seed43": 0.06702397078744331,
+      "random_seed44": 0.06790594030375886,
+      "zipfit_gzip_l6": 0.7665734026152001,
+      "zipfit_lz4_l0": 0.7686734517854062,
+      "zipfit_sym_gzip_l6": 0.41044307769549393
+    },
+    "dsir_seed43": {
+      "bm25": 0.057070268930474656,
+      "char_ngram_tfidf": 0.3020433825840931,
+      "dsir_seed42": 0.9934567729360991,
+      "dsir_seed43": 1.0,
+      "dsir_seed44": 0.9936620699261736,
+      "embedding_knn": 0.6994496600841696,
+      "gzip_level0_control": 0.7452211446829979,
+      "length_matched_random_seed42": 0.700910847364063,
+      "length_matched_random_seed43": 0.6987759153065726,
+      "length_matched_random_seed44": 0.6986263584707895,
+      "random_seed42": 0.06650202857646852,
+      "random_seed43": 0.06728387781578016,
+      "random_seed44": 0.06791500352195351,
+      "zipfit_gzip_l6": 0.7658480868075386,
+      "zipfit_lz4_l0": 0.7682484900776532,
+      "zipfit_sym_gzip_l6": 0.41099591580270184
+    },
+    "dsir_seed44": {
+      "bm25": 0.05711807706603891,
+      "char_ngram_tfidf": 0.30211214483278853,
+      "dsir_seed42": 0.9929724464236015,
+      "dsir_seed43": 0.9936620699261736,
+      "dsir_seed44": 1.0,
+      "embedding_knn": 0.6993332901805942,
+      "gzip_level0_control": 0.7455014294523236,
+      "length_matched_random_seed42": 0.7013747032518081,
+      "length_matched_random_seed43": 0.6991452991452991,
+      "length_matched_random_seed44": 0.6991834032222467,
+      "random_seed42": 0.06635711766780299,
+      "random_seed43": 0.06707532712483791,
+      "random_seed44": 0.06783241403591128,
+      "zipfit_gzip_l6": 0.7660327793958084,
+      "zipfit_lz4_l0": 0.7686378278877128,
+      "zipfit_sym_gzip_l6": 0.4106010173962193
+    },
+    "embedding_knn": {
+      "bm25": 0.0726701723634239,
+      "char_ngram_tfidf": 0.36142252579998513,
+      "dsir_seed42": 0.6992948178818659,
+      "dsir_seed43": 0.6994496600841696,
+      "dsir_seed44": 0.6993332901805942,
+      "embedding_knn": 1.0,
+      "gzip_level0_control": 0.5841044282881692,
+      "length_matched_random_seed42": 0.5567354535004653,
+      "length_matched_random_seed43": 0.5564860426929392,
+      "length_matched_random_seed44": 0.5560970267754476,
+      "random_seed42": 0.06297195253505933,
+      "random_seed43": 0.06392910296306319,
+      "random_seed44": 0.06524373821707515,
+      "zipfit_gzip_l6": 0.6044511886697016,
+      "zipfit_lz4_l0": 0.6144434327338948,
+      "zipfit_sym_gzip_l6": 0.4231859410430839
+    },
+    "gzip_level0_control": {
+      "bm25": 0.03304127520320912,
+      "char_ngram_tfidf": 0.24735456840522105,
+      "dsir_seed42": 0.7459365541979599,
+      "dsir_seed43": 0.7452211446829979,
+      "dsir_seed44": 0.7455014294523236,
+      "embedding_knn": 0.5841044282881692,
+      "gzip_level0_control": 1.0,
+      "length_matched_random_seed42": 0.8653792331374195,
+      "length_matched_random_seed43": 0.8659424347631314,
+      "length_matched_random_seed44": 0.8651433691756273,
+      "random_seed42": 0.07233357565686988,
+      "random_seed43": 0.07036402347198421,
+      "random_seed44": 0.07118468701500259,
+      "zipfit_gzip_l6": 0.9064264127273765,
+      "zipfit_lz4_l0": 0.8786509236766284,
+      "zipfit_sym_gzip_l6": 0.3512826063426778
+    },
+    "length_matched_random_seed42": {
+      "bm25": 0.02672,
+      "char_ngram_tfidf": 0.23815960207612458,
+      "dsir_seed42": 0.7018105542062265,
+      "dsir_seed43": 0.700910847364063,
+      "dsir_seed44": 0.7013747032518081,
+      "embedding_knn": 0.5567354535004653,
+      "gzip_level0_control": 0.8653792331374195,
+      "length_matched_random_seed42": 1.0,
+      "length_matched_random_seed43": 0.8376768014255485,
+      "length_matched_random_seed44": 0.8379025966789256,
+      "random_seed42": 0.07191816935568912,
+      "random_seed43": 0.06845347796324575,
+      "random_seed44": 0.07159753982021763,
+      "zipfit_gzip_l6": 0.8420115709835336,
+      "zipfit_lz4_l0": 0.82575673578002,
+      "zipfit_sym_gzip_l6": 0.32097111313575216
+    },
+    "length_matched_random_seed43": {
+      "bm25": 0.027052985433007843,
+      "char_ngram_tfidf": 0.23960588999566912,
+      "dsir_seed42": 0.6998621450234354,
+      "dsir_seed43": 0.6987759153065726,
+      "dsir_seed44": 0.6991452991452991,
+      "embedding_knn": 0.5564860426929392,
+      "gzip_level0_control": 0.8659424347631314,
+      "length_matched_random_seed42": 0.8376768014255485,
+      "length_matched_random_seed43": 1.0,
+      "length_matched_random_seed44": 0.8355874659097234,
+      "random_seed42": 0.07136457070573973,
+      "random_seed43": 0.06987291040447187,
+      "random_seed44": 0.07262393432270288,
+      "zipfit_gzip_l6": 0.8421521170644857,
+      "zipfit_lz4_l0": 0.8253880266075388,
+      "zipfit_sym_gzip_l6": 0.32151858008472306
+    },
+    "length_matched_random_seed44": {
+      "bm25": 0.027024140140995512,
+      "char_ngram_tfidf": 0.2396380776940998,
+      "dsir_seed42": 0.6996193523473272,
+      "dsir_seed43": 0.6986263584707895,
+      "dsir_seed44": 0.6991834032222467,
+      "embedding_knn": 0.5560970267754476,
+      "gzip_level0_control": 0.8651433691756273,
+      "length_matched_random_seed42": 0.8379025966789256,
+      "length_matched_random_seed43": 0.8355874659097234,
+      "length_matched_random_seed44": 1.0,
+      "random_seed42": 0.0706980177140447,
+      "random_seed43": 0.06892369350841111,
+      "random_seed44": 0.07195873032584092,
+      "zipfit_gzip_l6": 0.8441261703076237,
+      "zipfit_lz4_l0": 0.8233795013850416,
+      "zipfit_sym_gzip_l6": 0.3232496910429316
+    },
+    "random_seed42": {
+      "bm25": 0.03282035175879397,
+      "char_ngram_tfidf": 0.05596282911719153,
+      "dsir_seed42": 0.0663064544546896,
+      "dsir_seed43": 0.06650202857646852,
+      "dsir_seed44": 0.06635711766780299,
+      "embedding_knn": 0.06297195253505933,
+      "gzip_level0_control": 0.07233357565686988,
+      "length_matched_random_seed42": 0.07191816935568912,
+      "length_matched_random_seed43": 0.07136457070573973,
+      "length_matched_random_seed44": 0.0706980177140447,
+      "random_seed42": 1.0,
+      "random_seed43": 0.037173202614379085,
+      "random_seed44": 0.03684281296221595,
+      "zipfit_gzip_l6": 0.07066897165907067,
+      "zipfit_lz4_l0": 0.06952803294266709,
+      "zipfit_sym_gzip_l6": 0.05572209486862987
+    },
+    "random_seed43": {
+      "bm25": 0.032859399684044235,
+      "char_ngram_tfidf": 0.052261929353439374,
+      "dsir_seed42": 0.06702397078744331,
+      "dsir_seed43": 0.06728387781578016,
+      "dsir_seed44": 0.06707532712483791,
+      "embedding_knn": 0.06392910296306319,
+      "gzip_level0_control": 0.07036402347198421,
+      "length_matched_random_seed42": 0.06845347796324575,
+      "length_matched_random_seed43": 0.06987291040447187,
+      "length_matched_random_seed44": 0.06892369350841111,
+      "random_seed42": 0.037173202614379085,
+      "random_seed43": 1.0,
+      "random_seed44": 0.04253295284685419,
+      "zipfit_gzip_l6": 0.07042031799338826,
+      "zipfit_lz4_l0": 0.06984126984126984,
+      "zipfit_sym_gzip_l6": 0.057598582188746125
+    },
+    "random_seed44": {
+      "bm25": 0.03495630461922597,
+      "char_ngram_tfidf": 0.052513051489405264,
+      "dsir_seed42": 0.06790594030375886,
+      "dsir_seed43": 0.06791500352195351,
+      "dsir_seed44": 0.06783241403591128,
+      "embedding_knn": 0.06524373821707515,
+      "gzip_level0_control": 0.07118468701500259,
+      "length_matched_random_seed42": 0.07159753982021763,
+      "length_matched_random_seed43": 0.07262393432270288,
+      "length_matched_random_seed44": 0.07195873032584092,
+      "random_seed42": 0.03684281296221595,
+      "random_seed43": 0.04253295284685419,
+      "random_seed44": 1.0,
+      "zipfit_gzip_l6": 0.07052186177715092,
+      "zipfit_lz4_l0": 0.0713004957282987,
+      "zipfit_sym_gzip_l6": 0.0571227700149398
+    },
+    "zipfit_gzip_l6": {
+      "bm25": 0.03629356030191103,
+      "char_ngram_tfidf": 0.2537598081952921,
+      "dsir_seed42": 0.7665734026152001,
+      "dsir_seed43": 0.7658480868075386,
+      "dsir_seed44": 0.7660327793958084,
+      "embedding_knn": 0.6044511886697016,
+      "gzip_level0_control": 0.9064264127273765,
+      "length_matched_random_seed42": 0.8420115709835336,
+      "length_matched_random_seed43": 0.8421521170644857,
+      "length_matched_random_seed44": 0.8441261703076237,
+      "random_seed42": 0.07066897165907067,
+      "random_seed43": 0.07042031799338826,
+      "random_seed44": 0.07052186177715092,
+      "zipfit_gzip_l6": 1.0,
+      "zipfit_lz4_l0": 0.9377749105624303,
+      "zipfit_sym_gzip_l6": 0.38743484839993275
+    },
+    "zipfit_lz4_l0": {
+      "bm25": 0.03832828064097012,
+      "char_ngram_tfidf": 0.25909993381866314,
+      "dsir_seed42": 0.7686734517854062,
+      "dsir_seed43": 0.7682484900776532,
+      "dsir_seed44": 0.7686378278877128,
+      "embedding_knn": 0.6144434327338948,
+      "gzip_level0_control": 0.8786509236766284,
+      "length_matched_random_seed42": 0.82575673578002,
+      "length_matched_random_seed43": 0.8253880266075388,
+      "length_matched_random_seed44": 0.8233795013850416,
+      "random_seed42": 0.06952803294266709,
+      "random_seed43": 0.06984126984126984,
+      "random_seed44": 0.0713004957282987,
+      "zipfit_gzip_l6": 0.9377749105624303,
+      "zipfit_lz4_l0": 1.0,
+      "zipfit_sym_gzip_l6": 0.3915973047958779
+    },
+    "zipfit_sym_gzip_l6": {
+      "bm25": 0.08775958466453675,
+      "char_ngram_tfidf": 0.2861437792908303,
+      "dsir_seed42": 0.41044307769549393,
+      "dsir_seed43": 0.41099591580270184,
+      "dsir_seed44": 0.4106010173962193,
+      "embedding_knn": 0.4231859410430839,
+      "gzip_level0_control": 0.3512826063426778,
+      "length_matched_random_seed42": 0.32097111313575216,
+      "length_matched_random_seed43": 0.32151858008472306,
+      "length_matched_random_seed44": 0.3232496910429316,
+      "random_seed42": 0.05572209486862987,
+      "random_seed43": 0.057598582188746125,
+      "random_seed44": 0.0571227700149398,
+      "zipfit_gzip_l6": 0.38743484839993275,
+      "zipfit_lz4_l0": 0.3915973047958779,
+      "zipfit_sym_gzip_l6": 1.0
+    }
+  },
+  "total_wall_s": 4583.4625470638275
+}

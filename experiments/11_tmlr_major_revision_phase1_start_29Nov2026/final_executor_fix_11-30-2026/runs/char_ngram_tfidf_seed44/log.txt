@@ -1,0 +1,16 @@
+[train] step 1/122 loss 1.1286 lr 6.67e-05
+[train] step 11/122 loss 1.1891 lr 1.96e-04
+[train] step 21/122 loss 1.0656 lr 1.86e-04
+[train] step 31/122 loss 1.1258 lr 1.70e-04
+[train] step 41/122 loss 1.0853 lr 1.49e-04
+[train] step 51/122 loss 1.0812 lr 1.25e-04
+[train] step 61/122 loss 1.1467 lr 1.00e-04
+[train] step 71/122 loss 1.1210 lr 7.45e-05
+[train] step 81/122 loss 1.1012 lr 5.07e-05
+[train] step 91/122 loss 1.0754 lr 3.02e-05
+[train] step 101/122 loss 1.0797 lr 1.43e-05
+[train] step 111/122 loss 1.1102 lr 3.99e-06
+[train] step 121/122 loss 1.0514 lr 3.32e-08
+[train] step 122/122 loss 1.0275 lr 0.00e+00
+[eval] generation 302s
+[done] char_ngram_tfidf seed 44: {'pass@1': 0.3128048780487805, 'pass@10': 0.622413595993978, 'greedy_pass@1': 0.4024390243902439, 'ce_canonical_solution': 0.4870589516745819, 'eval_s': 318.16574716567993}

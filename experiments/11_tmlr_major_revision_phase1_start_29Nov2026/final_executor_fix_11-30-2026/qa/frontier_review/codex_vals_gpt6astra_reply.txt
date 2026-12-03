@@ -1,0 +1,21 @@
+**Three numerical mismatches:**
+
+- Narrative ZIP-FIT versus random CI: **[+2.46, +5.75] → [+2.48, +5.73] pp** (two incorrect endpoints). The paired table is correct.
+- Narrative symmetric ZIP-FIT versus random CI: **[−0.45, +1.97] → [−0.45, +1.99] pp**.
+
+All other comparable table values and narrative effect sizes match after rounding; Holm p = 0.004 reasonably rounds 0.0036.
+
+**Unsupported or overstated claims:**
+
+- “The gain … is explained by its preference for short documents” asserts causality. These results suggest length/source composition as possible explanations; they do not establish mediation or exclude other explanations.
+- “Length-residualized” is unverified and misleading without qualification: symmetric ZIP-FIT still has a strong length correlation, **ρ ≈ −0.90**.
+- “Within noise” should mean **no statistically significant difference detected**, not demonstrated equivalence.
+- “Ranks by length” overstates the evidence: level-0’s correlation is approximately **−0.96**, and its implementation is unavailable.
+- Jaccard **0.84** applies specifically to **lmr42**, not demonstrated across all seeds.
+- “Cheap length/lexical filter” is an interpretation: computational cost and a lexical mechanism are not established. PREREG §5 was not supplied.
+- Provenance/QA claims remain unverified: dates, job IDs/statuses, harvesting/access history, model/configuration, exact training tokens, seed identities, per-cell completeness/sample counts, logs, evaluator hash, secret scan, bootstrap count/procedure, SD convention, and comparisons against the original aggregation (**<1e−13**, **≤0.15**, unchanged decisions). Empty `issues` does not independently substantiate these. Split sizes, overlap, and split-hash agreement are supported.
+- Report zero bootstrap p-values as empirical estimates, not exact population probabilities.
+
+**Verdict:** NOT SUPPORTED correctly follows the quoted rule: BM25’s contrast excludes zero; length-matched random’s includes zero. Level-0 superiority does not trigger the specified refutation rule.
+
+QA VERDICT: FIX NEEDED: three CI endpoints; unsupported interpretations; seed scope; unverified provenance/QA claims.
