@@ -5,7 +5,11 @@ set -uo pipefail
 W=/lfs/skampere3/0/brando9/zipfit_exp12
 CODE=$W/repo/experiments/12_lean4_autoformalization_length_control_start_02Dec2026
 OUT=$W/out; PY=$W/venv/bin/python
-export HF_HOME=$W/hf PATH=$HOME/.elan/bin:$PATH LEAN_TMP=$W/leantmp TOKENIZERS_PARALLELISM=false
+# skampere3 login env puts CUDA 12.4 libs on LD_LIBRARY_PATH, which breaks the pip cuDNN (SUBLIBRARY_LOADING_FAILED) and
+# the CUDA 12.4 nvcc cannot JIT FlashInfer kernels for sm_100 (B200). Use the venv's own libs and CUDA 12.8 nvcc.
+unset LD_LIBRARY_PATH
+export CUDA_HOME=/usr/local/cuda-12.8
+export HF_HOME=$W/hf PATH=/usr/local/cuda-12.8/bin:$HOME/.elan/bin:$PATH LEAN_TMP=$W/leantmp TOKENIZERS_PARALLELISM=false VLLM_USE_FLASHINFER_SAMPLER=0
 MODEL=Qwen/Qwen2.5-1.5B
 JUDGE=/lfs/skampere3/0/brando9/hf_cache/hub/models--Qwen--Qwen3.6-27B/snapshots/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9
 MATHLIB=/dfs/scratch0/brando9/mathlib4

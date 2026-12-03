@@ -30,7 +30,7 @@ def jkey(pid, stmt):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out_dir", required=True); ap.add_argument("--judge_model", required=True)
-    ap.add_argument("--max_tokens", type=int, default=256); ap.add_argument("--tp", type=int, default=1)
+    ap.add_argument("--max_tokens", type=int, default=512); ap.add_argument("--tp", type=int, default=1)
     a = ap.parse_args()
     os.makedirs(f"{a.out_dir}/judge", exist_ok=True)
     cache_p = f"{a.out_dir}/judge/judge_cache.jsonl"

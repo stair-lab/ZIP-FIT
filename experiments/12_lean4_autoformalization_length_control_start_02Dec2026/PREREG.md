@@ -46,4 +46,4 @@ Single model size (1.5B). The compile-with-`sorry` metric checks elaboration onl
 
 ## 9. Deviations
 
-(none yet; any change after launch is logged here with time and reason)
+- 12-02-2026 ~22:00 PST, before any cell produced results: an environment-only fix. The first smoke cell failed in cuDNN SDPA because the login `LD_LIBRARY_PATH` points at CUDA 12.4. vLLM's FlashInfer JIT failed with the CUDA 12.4 nvcc on B200. `run_all.sh` now unsets `LD_LIBRARY_PATH`, uses CUDA 12.8 nvcc and sets `VLLM_USE_FLASHINFER_SAMPLER=0` (sampling falls back to vLLM's PyTorch sampler). No protocol, data, metric or decision-rule change. In the same pre-results window, the judge's `max_tokens` went from 256 to 512 after a smoke test showed REASON lines long enough to risk truncating the VERDICT. Unparsed replies still count as UNFAITHFUL and are reported. One smoke cell (`zipfit_gzip_l6` seed 42) ran with the final code and environment. Its outputs are kept as the real cell. They were checked only for format (99.9% shape-ok), not for scores.
