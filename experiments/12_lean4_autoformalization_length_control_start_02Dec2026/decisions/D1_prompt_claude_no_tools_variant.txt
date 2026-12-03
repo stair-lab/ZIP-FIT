@@ -1,0 +1,19 @@
+IMPORTANT: You have no tools and need none. Do not read files. Answer directly from the text below.
+You are a senior ML reviewer advising on ONE research decision. Answer in <=250 words. First line must be exactly "CHOICE: <letter>".
+
+Context: TMLR rejected ZIP-FIT (data selection by gzip Normalized Compression Distance to a small target set). Reviewers/AE demanded: random + length-matched baselines, downstream task metrics (not just cross-entropy), a Lean 4 compile metric for the Autoformalization (AF) claim, within-domain pools, multiple seeds/models, CIs.
+
+Preregistered Phase 1 just finished (Qwen2.5-1.5B LoRA r=64, exactly 1,998,848 training tokens per method, 3 seeds, within-domain Python pool of 47k docs (codeparrot + python-alpaca-18k, decontaminated vs HumanEval), target = 82 HumanEval problems (A), eval = disjoint 82 HumanEval problems (B), Pass@1 n=20):
+- length-matched random 36.24, gzip-level-0 control (store-only, i.e. pure length filter) 37.66, ZIP-FIT gzip-6 35.24, ZIP-FIT lz4 33.35, embedding kNN 31.44, base 31.40, random 31.20, char-ngram 30.75, DSIR 30.30, BM25 29.86.
+- ZIP-FIT vs length-matched random: -1.00 pp, 95% CI [-2.44, +0.43]; gzip-0 control beats ZIP-FIT by +2.42 [+0.96, +3.86]. ZIP-FIT score vs doc length Spearman -0.91; ZIP-FIT and length-matched random selections overlap Jaccard 0.84.
+- Preregistered decision rule => H* NOT SUPPORTED. The gain over random is explained by selecting short documents.
+
+Tonight's compute: one SNAP node with 3 idle B200 GPUs + 288 CPU cores, Lean 4 + Mathlib (v4.18) built, ~8 hours, open-weight models only, no paid API for training/eval.
+
+Options for the single next experiment:
+A) AF domain: Lean-only pool (e.g. Lean Workbook / Herald NL-FL pairs + Mathlib statements), target = ProofNet-valid, eval = autoformalization of ProofNet-test statements, Lean 4 compile pass@k (statement + ':= by sorry'), comparing ZIP-FIT gzip-6 vs length-matched random vs gzip-0 length control vs BM25 vs DSIR vs random, 3 seeds, Qwen2.5-1.5B. Tests whether the "length, not content" finding also holds in the paper's second headline domain.
+B) Second code benchmark: retrain the Phase 1 selections and evaluate on MBPP+ (MBPP not in pool), same seeds.
+C) Second model (e.g. Qwen2.5-Coder-1.5B or Llama-3.2-1B) on HumanEval-B with the frozen Phase 1 selections.
+D) Length-controlled ZIP-FIT on code: select by NCD within length strata (or NCD residualized on length) vs length-matched random, to measure any content signal beyond length.
+
+Which single option most increases the paper's chance of an honest acceptance (likely reframed as a diagnostic/negative-result paper), and what is the one design detail that must not be gotten wrong?

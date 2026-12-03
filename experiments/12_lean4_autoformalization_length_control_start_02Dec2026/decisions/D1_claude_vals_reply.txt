@@ -1,0 +1,16 @@
+CHOICE: A
+
+**Why A:** The reviewers explicitly demanded a Lean 4 compile metric, and the autoformalization (AF) claim is the paper's second headline result. A diagnostic or negative-result paper is only honest if it checks whether "length, not content" holds there too. B and C are replications of a result that is already clear. D is a useful ablation, but Phase 1 already shows Spearman -0.91 with length and Jaccard 0.84 overlap with length-matched random, so it would most likely return a null on code and leave the AF claim and the Lean metric request unanswered. Run D afterwards if time allows.
+
+**The one design detail not to get wrong:** the compile metric is gameable by length. Statement + `:= by sorry` compiles far more often when the statement is short or trivial (e.g. `True`, or a tautology). A length-selected model will therefore drift toward short outputs and inflate compile pass@k, which recreates the Phase 1 confound inside the metric. Preregister the following before any run:
+- Report compile pass@k alongside output-length statistics.
+- Add a non-triviality or fidelity check that does not use a paid API, such as an open-weight judge or a back-translation comparison against the reference statement.
+- Keep the gzip-0 and length-matched arms at identical token budgets, as in Phase 1.
+
+Secondary check: decontaminate the pool against ProofNet-test, since Herald and Mathlib-derived data can leak it.
+
+**Next steps:**
+1. [p 9/10] Preregister the metric, the length statistics and the fidelity check, then launch A.
+2. [p 6/10] Run D on code with leftover compute.
+
+**TLDR-end:** [zipfit: next experiment] Run A (Lean autoformalization), and guard the compile metric against the length confound with a fidelity check and reported output lengths.

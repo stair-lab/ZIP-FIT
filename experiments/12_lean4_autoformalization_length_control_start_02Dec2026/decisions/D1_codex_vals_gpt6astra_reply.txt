@@ -1,0 +1,13 @@
+CHOICE: A
+
+A has the highest marginal value for an honest revision: it tests the length-confounding explanation in the paper’s second headline domain and directly addresses the missing Lean evaluation. Either outcome is informative: replication supports a broader diagnostic contribution; a reversal establishes domain dependence. B and C extend code robustness; D tests a modified method and leaves the original autoformalization claim unresolved.
+
+**The one detail that must be right is what counts as autoformalization success.** Compiling a generated statement with `:= by sorry` checks whether it elaborates, not whether it faithfully expresses the requested mathematics. Even an unrelated or false proposition can compile with `sorry`. [Lean reference](https://lean-lang.org/doc/reference/latest/Axioms)
+
+Keep compile pass@k—the fraction of problems with at least one compiling statement among k attempts—as an explicitly labeled secondary metric. Preregister a blinded, method-balanced semantic assessment against the intended statement, covering hypotheses, quantifiers, and conclusion. A predefined random sample is acceptable if full assessment is infeasible; report its sampling uncertainty. Otherwise, restrict conclusions to compilability, not correct autoformalization.
+
+Preserve equal training-token budgets, length controls, three seeds, and paired comparisons with confidence intervals. Decontaminate ProofNet-test against every selection source, including Mathlib statements. A nonsignificant difference alone does not establish equivalence.
+
+- **[p 10/10]** Choose A; validate its scoring procedure before training.
+
+**TLDR-end:** [ZIP-FIT: next experiment] Test the second domain, but make semantic fidelity distinguishable from compilation.

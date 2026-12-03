@@ -1,0 +1,14 @@
+CHOICE: A
+
+Option A maximizes honest Transactions on Machine Learning Research (TMLR) acceptance as a reframed diagnostic paper.
+
+Why A wins:
+- Closes the Action Editor's explicit gap: reviewers demanded a Lean 4 compile metric for Autoformalization (AF). Options B (Mostly Basic Python Problems Plus, MBPP+), C (second model on HumanEval B), and D (length-controlled Normalized Compression Distance, NCD) leave AF untested.
+- Tests generality: one 82-problem Python split looks narrow. Running length-matched random and gzip level 0 controls in AF either confirms a cross-domain length confound or reveals where compression actually helps.
+- Lowers D's urgency: in Phase 1, pure length filtering (gzip level 0) beat ZIP-FIT gzip 6 by +2.42 percentage points (pp), 95% confidence interval (CI) [+0.96, +3.86], showing no net compression gain beyond length.
+
+One design detail not to get wrong: never report `:= by sorry` compilation alone. Shorter or vacuous statements (e.g., `True`) typecheck easily, letting a short-document selector game compile pass@k (probability at least 1 of k samples compiles) without faithful translation. Pair Lean 4 compilation (fixed v4.18 headers; uniform, decontaminated informal-to-formal pool without bare Mathlib statements) with a non-triviality filter and an open-weight semantic check on compiling outputs.
+
+Next: [p 9/10] Run Option A with semantic gating.
+
+**TLDR-end:** [zipfit: next experiment] Run Option A to test the length confound in AF and meet reviewers' Lean 4 demand.
