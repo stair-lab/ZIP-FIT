@@ -1,0 +1,43 @@
+# ZIP-FIT publishability verdict (arXiv, Stanford SDR/SearchWorks, TMLR/DMLR)
+
+**As of 12-13-2026 23:30 PST.** Draft written while Exp 13 runs; the Exp 13 lines get filled in when its preregistered verdict lands (see `STATUS.md`). Nothing has been submitted or deposited.
+
+## 1. Main hypothesis, honest status
+*ZIP-FIT's gzip-NCD selection beats strong controls, especially length-matched random, because it captures target-aligned structure, not just length.*
+
+| Evidence | Result | Reading |
+|---|---|---|
+| Exp 11, code (HumanEval disjoint 82/82, Qwen2.5-1.5B, 10 selectors × 3 seeds) | ZIP-FIT − length-matched random **−1.00 pp [−2.44, +0.43]**; ZIP-FIT − BM25 **+5.39 [+3.64, +7.24]**; gzip-0 (length only) **beat** ZIP-FIT by +2.42 pp (Holm p 0.0036) | NOT SUPPORTED; length explains the gain |
+| Exp 12, Lean 4 autoformalization (Qwen2.5-1.5B, ProofNet#-test 186, faithful@1) | − LMR **+0.59 [−0.25, +1.65]**; − gzip-0 **+0.25 [−0.34, +0.97]**; − BM25 **+1.74 [+0.54, +3.21]** | NOT SUPPORTED, underpowered (base rate ~2–3%) |
+| Exp 13, Lean 4, Qwen2.5-7B, n=16, autoImplicit off, non-superiority margin 1.5 pp + within-length top/bottom-NCD arms | **PENDING** (ETA ~06:00 PST 12-14) | decides H13a (vs length controls) and H13b (structure within length) |
+| Exp 14, HumanEval 164-vs-82 target/eval leakage audit (CPU) | see `../14_*/results.md` | quantifies how much using eval problems as the target pulls eval-overlapping docs in |
+
+**Verdict today: the "because it captures structure, not just length" clause is not supported in either domain tested, and in code it is contradicted (a pure length filter does better).** Unless Exp 13 shows a significant, seed-consistent within-length top − bottom gap AND a win over both length controls, the paper cannot claim the mechanism.
+
+## 2. Venue verdicts
+- **arXiv: YES, publishable** as a v2 replacement of arXiv 2410.18194 (or a new companion note) with the reframed claim below. arXiv has no novelty bar; a careful negative/clarifying result with preregistration is a legitimate preprint. Blockers are administrative, not scientific: all 7 authors must agree to the new framing and to being listed, and the leaked HF token must be revoked first.
+- **Stanford SDR / SearchWorks: YES** once arXiv-ready. SDR accepts a PDF + code/data snapshot from a Stanford affiliate (Brando deposits; license e.g. CC-BY 4.0); it gets a PURL/DOI and appears in SearchWorks. Same author-consent requirement. No peer review, so the reframed version is fine.
+- **TMLR (Paper 10742, major revision): POSSIBLE, only with the reframe.** TMLR judges whether claims are supported, not significance. The AE's core complaint (length confound, leakage, missing baselines) is now answered with preregistered evidence — but the answer is that the original mechanism claim is wrong. A revision that states this plainly, keeps the useful positive (cheap target-aware filter beats BM25/random in two domains), and reports length controls as first-class results is acceptable-in-principle. Submitting the original framing would be rejected.
+- **DMLR (v2 submission prepared, not submitted): POSSIBLE, same reframe.** DMLR values data-centric negative results and audits. Still waits on Brando's Funding text, competing interests, 7-author consent, OpenReview sign-in, explicit Submit approval. Recommend not submitting to both TMLR and DMLR simultaneously (dual-submission policy) — pick one.
+
+## 3. Reframed paper outline
+**Working title:** "Compression Similarity for Data Selection Is Mostly a Length Filter: A Preregistered Re-examination of ZIP-FIT"
+1. Intro: compression-based selection is attractive (no embeddings, CPU-only); question whether its gains come from target alignment or from document length.
+2. Method recap: NCD, why gzip similarity is length-biased (Spearman −0.82 with length in the Lean pool); gzip-0 store-only as a pure length probe.
+3. Protocol: disjoint target/eval splits (HumanEval 82/82, ProofNet# valid/test), 13-gram decontamination, matched token budgets, length-matched random, gzip-0, BM25, DSIR, (embedding kNN in code), paired problem bootstrap + Holm, preregistration.
+4. Results, code (Exp 11): ZIP-FIT ≫ BM25, ≈ length-matched random, < gzip-0.
+5. Results, Lean (Exp 12 + Exp 13): power, compile vs faithful, autoImplicit control, within-length top vs bottom NCD.
+6. Leakage audit (Exp 14): why the original 164-on-164 HumanEval numbers overstate the effect.
+7. Discussion: when compression similarity can still help (cheap target-aware pre-filter; removing off-domain junk / bad tail), recommendations (always report length-matched and length-only controls).
+8. Limitations: small models (1.5B/7B), LoRA budgets of 2M tokens, one judge model, two domains.
+
+## 4. Checklist of what's left
+- [ ] Exp 13 finishes; preregistered verdict, independent recompute, frontier review (D2) → fill section 1.
+- [ ] Exp 14 results.md committed (in progress).
+- [ ] **Revoke the Hugging Face token that leaked in git history** (`experiments/rebuttals/zipfit/ft_and_eval.py`, commits from 2024-11-29/30). Revoking at huggingface.co/settings/tokens is the fix; history rewrite optional. Needs Brando (his HF account).
+- [ ] **Consent of all 7 authors** to the reframed claim and author list (arXiv v2, SDR, TMLR/DMLR). Needs Brando to email them.
+- [ ] Rewrite abstract/intro/conclusion around the length finding; move original 164-on-164 numbers to an appendix with the leakage caveat.
+- [ ] Human or second-family audit of 50–100 judge verdicts (mega-QA D1 deferred item).
+- [ ] Optional strengtheners: embedding-kNN and D4 at matched budget on the Lean pool; a third domain.
+- [ ] Choose ONE of TMLR revision or DMLR; Brando approves the final PDF and clicks Submit himself.
+- [ ] SDR deposit form (license, abstract, files) — Brando's Stanford login.
