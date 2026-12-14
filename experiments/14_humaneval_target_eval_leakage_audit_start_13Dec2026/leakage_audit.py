@@ -96,6 +96,12 @@ def main():
     for k, r in rep["selections"].items():
         for n in (13, 10):
             r[f"amplification_vs_random_{n}gram"] = float(r[f"frac_docs_overlapping_B_{n}gram"] / base[n]) if base[n] > 0 else None
+    from scipy.stats import spearmanr
+    S = {k: set(v) for k, v in sels.items()}
+    rep["jaccard"] = {x: {y: len(S[x] & S[y]) / max(1, len(S[x] | S[y])) for y in S} for x in S}
+    ks = list(sc)
+    rep["score_spearman"] = {x: {y: float(spearmanr(sc[x], sc[y]).correlation) for y in ks} for x in ks}
+    rep["score_spearman_vs_len"] = {x: float(spearmanr(sc[x], ntok).correlation) for x in ks}
     rep["wall_s"] = time.time() - t0
     json.dump(rep, open(f"{OUT}/leakage_audit.json", "w"), indent=1)
     print(json.dumps(rep, indent=1), flush=True)
