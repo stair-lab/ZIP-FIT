@@ -10,7 +10,7 @@
 | Exp 11, code (HumanEval disjoint 82/82, Qwen2.5-1.5B, 10 selectors × 3 seeds) | ZIP-FIT − length-matched random **−1.00 pp [−2.44, +0.43]**; ZIP-FIT − BM25 **+5.39 [+3.64, +7.24]**; gzip-0 (length only) **beat** ZIP-FIT by +2.42 pp (Holm p 0.0036) | NOT SUPPORTED; length explains the gain |
 | Exp 12, Lean 4 autoformalization (Qwen2.5-1.5B, ProofNet#-test 186, faithful@1) | − LMR **+0.59 [−0.25, +1.65]**; − gzip-0 **+0.25 [−0.34, +0.97]**; − BM25 **+1.74 [+0.54, +3.21]** | NOT SUPPORTED, underpowered (base rate ~2–3%) |
 | Exp 13, Lean 4, Qwen2.5-7B, n=16, autoImplicit off, non-superiority margin 1.5 pp + within-length top/bottom-NCD arms | **PENDING** (ETA ~06:00 PST 12-14) | decides H13a (vs length controls) and H13b (structure within length) |
-| Exp 14, HumanEval 164-vs-82 target/eval leakage audit (CPU) | see `../14_*/results.md` | quantifies how much using eval problems as the target pulls eval-overlapping docs in |
+| Exp 14, HumanEval 164-vs-82 target/eval leakage audit (CPU, done) | target = eval vs disjoint: ZIP-FIT score Spearman **0.9999**, selection Jaccard 0.99; ZIP-FIT vs gzip-0 Jaccard **0.92**; ZIP-FIT has 2x random's rate of eval-13-gram-overlapping docs (4.9% vs 2.4%) but the within-source rate is the same (5.0% vs 4.9-5.7%) | on code ZIP-FIT is a target-insensitive length filter; legacy undecontaminated numbers carry a contamination confound |
 
 **Verdict today: the "because it captures structure, not just length" clause is not supported in either domain tested, and in code it is contradicted (a pure length filter does better).** Unless Exp 13 shows a significant, seed-consistent within-length top − bottom gap AND a win over both length controls, the paper cannot claim the mechanism.
 
