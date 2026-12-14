@@ -1,6 +1,6 @@
 # Exp 14 results: HumanEval 164-vs-82 target/eval leakage audit (CPU)
 
-**As of 12-14-2026 00:05 PST. DONE** (v2, revised after QA D1: agy Gemini, verdict FIX, all items addressed). Ran on SNAP skampere3 CPU (64 workers, ~105 s). Script: `leakage_audit.py`. Raw numbers: `results/leakage_audit.json`. This is an exploratory audit with no preregistered decision rule. It covers gap (e) from the TMLR review list.
+**As of 12-13-2026 23:40 PST. DONE** (v2, revised after QA D1: agy Gemini, verdict FIX, all items addressed). Ran on SNAP skampere3 CPU (64 workers, ~105 s). Script: `leakage_audit.py`. Raw numbers: `results/leakage_audit.json`. This is an exploratory audit with no preregistered decision rule. It covers gap (e) from the TMLR review list.
 
 ## Question
 The original ZIP-FIT HumanEval experiments used HumanEval as the selection target and evaluated on the same 164 problems. Two questions:
