@@ -1,0 +1,24 @@
+VERDICT: GO WITH CHANGES
+
+The arms can stay. The decision rules cannot. As written, a small effect can be both CONFIRMED and REFUTED, and a CONFIRMED would not mean “structure, not just length.”
+
+1. **Make the three labels mutually exclusive, and let H13b kill the mechanism sentence.** A 95% CI can exclude 0 while the 90% CI sits inside ±1.5 pp. Under a binomial approximation at Exp 12’s ~3% rate, the problem-level SE of a paired faithful@1 difference is a few tenths of a point, so that overlap is the likely region, not an edge case. Lock this order: control or learning failure → INVALID; else TOST equivalent → no meaningful win; else 95% CI entirely above 0 → win; else entirely below 0 → loss; else INCONCLUSIVE. A win on H13a with a loss or an equivalence on H13b refutes “because structure, not length.” INCONCLUSIVE stays a real outcome.
+
+2. **Change the equivalence margin.** δ = 1.5 pp is tied to Exp 12’s noisy +1.1 pp on these same 186 items. At a ~3% rate it treats about a 50% relative lift as equivalent, which turns an underpowered replication into REFUTED. A raw “25% of the control rate,” or the max of that and 1.5 pp, is worse: the first blows up if the control rate is near 0, and the max lets the data pick the easier bar. Primary TOST is an odds ratio inside [1/1.25, 1.25], both one-sided tests taken inside the problem bootstrap. If the control arm’s 95% CI on faithful@1 includes 2% or below, do not declare relative equivalence. Keep ±1.5 pp as a predeclared practical sensitivity that cannot flip the verdict.
+
+3. **Freeze the estimand: source mix is inside the treatment.** Top vs bottom is length-matched (KS 0.005, median 166, Jaccard 0) and still 16.4% vs 2.6% Lean-Workbook (random 11.5%, ZIP-FIT 24%). One frozen selection per arm cannot partial that out. Write the source shares for all six arms into the prereg now. H13b estimates the total effect of within-length NCD rank, domain shift included. “Not length alone” is fair. “Structure beyond source” is not identified.
+
+4. **Mark H13a as a protocol replication.** Those selections were already scored on this ProofNet# split in Exp 12, and the old margin was set from that gap. autoImplicit off, 7B, and n=16 make the number non-exchangeable with Exp 12’s 1.1 pp. Only H13b can carry a new confirmatory sentence, and only for the total effect in item 3.
+
+5. **Block a no-learning “refutation.”** The budget is 122 steps (2e6 / (1024·16)). Equivalence is what you get if LoRA barely adapts 7B. Add an untuned Qwen2.5-7B generation eval before unblinding. A REFUTED verdict requires gold cross-entropy better than that untuned base on every trained arm, or at least one trained arm beating the untuned base on faithful@1 with a 95% CI above 0. Lean or judge control failure makes every hypothesis call INVALID.
+
+6. **Fix the error-rate details.** H13b’s only primary contrast is top − bottom. Top − random is secondary and stays out of that Holm family. Use one two-sided bootstrap p from the same 10,000 resamples as the CI. The problem bootstrap ignores seed noise: if the three seed-level paired differences do not share a sign, the verdict is INCONCLUSIVE.
+
+Nice-to-haves:
+
+1. Freeze Jaccard and token overlap of ZIP-FIT vs gzip-0 and vs length-matched random, plus within-bin score–length Spearman. A near-duplicate pair is an uninformative contrast; say so before eval.
+2. A faithful@1 win with a compile@1 point estimate of the opposite sign is judge-driven and cannot be the paper’s main sentence. `sorry`, `True`, and empty extractions score 0.
+3. Write the measurement-contract predictions now: gold near the judge-control rate, garbage at 0, untuned base equal to the new eval.
+4. Predeclare a non-gating sensitivity table: OR margins 1.1 and 1.5, absolute margins 0.5, 1.5, and 3.0 pp.
+
+This is one review seat (Grok 4.7), not a four-model mega-QA. Patch the prereg before any Exp 13 metric is computed.

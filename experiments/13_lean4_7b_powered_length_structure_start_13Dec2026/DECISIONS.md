@@ -1,0 +1,11 @@
+# Exp 13 decisions log (mega-QA consensus; Brando asleep, standing instruction: follow frontier consensus, don't wait)
+
+## D0 — 12-13-2026 22:35 PST: which gaps to run tonight
+Brando's relayed list: (a) powered Lean rerun, (b) length-hard pool, (c) embedding-kNN/D4, (d) top vs bottom NCD at matched length, (e) HumanEval 164-vs-82 leakage audit.
+Choice: one SNAP GPU run covering (a)+(b)+(d) together (Exp 13), plus (e) as a CPU audit on the box (Exp 14). (c) deferred: embedding-kNN was already in Exp 11 code; D4 needs an extra embedding+clustering stage and doesn't decide the length question. Rationale: the decisive question is "structure beyond length"; a within-length top/bottom-NCD intervention answers it directly, and the 7B/16-sample/autoImplicit-off rerun fixes Exp 12's power and control problems. GPUs on skampere3 were all partially used by other users, so cells run only where ≥72 GB is free.
+
+## D1 — 12-13-2026 ~22:45–23:00 PST: pre-results review of PREREG
+Reviewers: Gemini via agy (high effort) and cursor-agent, prompt in Brando's voice (`decisions/D1_prompt.txt`). Replies: `decisions/D1_agy_gemini_reply.txt`, `decisions/D1_cursor_agent_reply.txt`. Both: **GO WITH CHANGES** (keep arms; fix decision rules before outcomes).
+Consensus adopted (PREREG §7 A1): untuned-base eval + learning gate (both); refutation via non-superiority with a floor gate instead of two-sided TOST (Gemini #1; Cursor #1–2 on mutual exclusivity); seed sign-consistency required for a WIN (both); H13b gating on top−bottom only with top−random as a qualifier (Cursor #6; Gemini #2's "bad-tail filtering only" label); source mix frozen as part of the H13b estimand with all shares written pre-results (both); judge-driven flag (Cursor nice-to-have 2); hard-negative judge control (Gemini nice-to-have 1).
+Disagreement resolved: margin form. Cursor wanted an odds-ratio TOST primary; Gemini wanted absolute 1.5 pp primary plus a relative check and said relative-only margins blow up at high base rates. Resolution: FUTILE requires BOTH absolute (<1.5 pp) and relative (<25%) one-sided bounds plus a 5% floor — the conservative intersection, so it is harder to call REFUTED.
+Deferred: blinded human / second-family judge audit of 50–100 outputs (both suggested; needs Brando or another long run) → publishability checklist.

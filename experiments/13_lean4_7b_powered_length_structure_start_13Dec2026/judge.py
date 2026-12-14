@@ -51,6 +51,16 @@ def main():
     for i, pid in enumerate(ids):
         other = gold[ids[(i + 1) % len(ids)]]
         items[jkey(pid, "MISMATCH\x00" + other)] = (pid, other, "control_mismatch")
+    import re as _re
+    def corrupt(st):  # A1 hard negatives: one meaning-changing edit (expect UNFAITHFUL)
+        for x, y in (("≤", "<"), ("<", "≤"), ("≥", ">"), (">", "≥"), ("∀", "∃"), ("∃", "∀"), ("≠", "="), ("∧", "∨")):
+            if x in st:
+                return st.replace(x, y, 1)
+        return None
+    for p in probs:
+        cg = corrupt(gold[p["id"]])
+        if cg and cg != gold[p["id"]]:
+            items[jkey(p["id"], "CORRUPT\x00" + cg)] = (p["id"], cg, "control_corrupt")
     for g in sorted(glob.glob(f"{a.out_dir}/runs/*/generations.json")):
         for rec in json.load(open(g))["problems"]:
             for it in [rec["greedy"]] + rec["samples"]:
@@ -78,9 +88,10 @@ def main():
                 r = {"key": k, "id": pid, "kind": kind, "faithful": (m.group(1) == "FAITHFUL") if m else False, "parsed": bool(m), "reply": txt[-500:]}
                 f.write(json.dumps(r) + "\n"); cache[k] = r
         print(f"[judge] judged {len(need)} in {time.time()-t0:.0f}s", flush=True)
-    ctl = {kind: [cache[k]["faithful"] for k, v in items.items() if v[2] == kind] for kind in ("control_gold", "control_mismatch")}
+    ctl = {kind: [cache[k]["faithful"] for k, v in items.items() if v[2] == kind] for kind in ("control_gold", "control_mismatch", "control_corrupt")}
     rep = {"judge_model": a.judge_model, "gold_faithful_rate": sum(ctl["control_gold"]) / len(ctl["control_gold"]),
            "mismatch_faithful_rate": sum(ctl["control_mismatch"]) / len(ctl["control_mismatch"]),
+           "corrupt_faithful_rate": (sum(ctl["control_corrupt"]) / len(ctl["control_corrupt"])) if ctl["control_corrupt"] else None, "n_corrupt": len(ctl["control_corrupt"]),
            "unparsed": sum(not cache[k]["parsed"] for k in items), "n_items": len(items)}
     json.dump(rep, open(f"{a.out_dir}/judge/controls.json", "w"), indent=1)
     print(f"[judge] controls {rep}", flush=True)

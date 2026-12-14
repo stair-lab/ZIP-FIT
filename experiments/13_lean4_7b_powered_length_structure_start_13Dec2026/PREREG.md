@@ -40,3 +40,17 @@ Paired bootstrap over the 186 problems (10,000 resamples, seed 0) on the seed-av
 
 ## 7. Deviations
 Any change after this file is committed is logged here with time and reason.
+
+### A1 — 12-13-2026 ~23:00 PST, mega-QA D1 (agy Gemini high effort + cursor-agent; both "GO WITH CHANGES"), BEFORE any generation, compile, judge or metric output was read
+Only analysis/evaluation-side changes; arms, selections and training are unchanged. Implemented in `aggregate13.py`, `judge.py`, `run13.py`.
+1. **Untuned base eval added** (`base`, Qwen2.5-7B, seed 42, same generation/compile/judge). **Learning gate:** a verdict other than INVALID needs at least one trained arm beating base on faithful@1 (95% CI > 0) OR every trained arm having lower gold CE than base.
+2. **Refutation by non-superiority, not two-sided TOST.** For each contrast A − B on faithful@1: FUTILE iff the one-sided 95% upper bound (= 90% CI upper) of the absolute difference is < +1.5 pp AND the one-sided 95% upper bound of the relative lift (A − B)/B, computed inside each bootstrap resample, is < +25%, AND B's faithful@1 ≥ 5% (floor gate; below 5% the contrast is "floor-censored" and cannot be FUTILE). Two-sided TOST (±1.5 pp) is reported only.
+3. **Mutually exclusive calls per contrast, in this order:** INVALID (any control fails or no learning) → WIN (95% CI > 0 and all 3 per-seed paired differences > 0; WIN-SMALL if also FUTILE, i.e. significant but below the practical margin) → LOSS (95% CI < 0; Holm over the two H13a contrasts for this disjunctive call) → FUTILE → INCONCLUSIVE.
+4. **H13a:** CONFIRMED iff both contrasts are WIN (intersection–union test, no Holm needed); CONFIRMED-SMALL iff both are WIN or WIN-SMALL; REFUTED if either is LOSS or either is FUTILE; else INCONCLUSIVE.
+5. **H13b:** the only gating contrast is ncd_top − ncd_bottom (same calls). ncd_top − random is a secondary qualifier: if top is not significantly above random, H13b is labelled "bad-tail filtering only" and cannot support the overall CONFIRMED.
+6. **Overall H13:** CONFIRMED iff H13a = CONFIRMED and H13b = CONFIRMED without the bad-tail label; REFUTED if H13a or H13b is REFUTED; else INCONCLUSIVE. H13a and H13b are always reported separately. H13a is a protocol replication of Exp 12's selections (same frozen selections, new model/protocol); H13b is the new confirmatory test.
+7. **Estimand of H13b:** the total effect of within-length NCD rank, including the source shift it induces. Pre-results source shares (Lean-Workbook fraction): zipfit 24.0%, gzip-0 32.4%, length-matched random 19.2–19.6%, random 11.5–11.9%, ncd_top 16.4%, ncd_bottom 2.6%. Token-length medians: zipfit 104, LMR 104, gzip-0 94, random 166–168, top 166, bottom 166 (KS top vs bottom 0.005). Jaccard top/bottom 0, top/zipfit 0.26. So H13b can say "not length alone"; it cannot say "structure beyond source".
+8. **Extra judge control:** hard negatives = each gold statement with one meaning-changing edit (≤↔<, ≥↔>, ∀↔∃, ≠→=, ∧→∨). Reported (expected FAITHFUL ≤ 20%); exploratory, not gating.
+9. **Flags (reported):** a faithful@1 WIN with a negative compile@1 point estimate is flagged as judge-driven. Unparsed judge outputs count as UNFAITHFUL (unchanged). Per-seed paired differences are reported for every contrast.
+10. Not adopted (logged in DECISIONS.md): relative-only or odds-ratio-only margins (Cursor suggested OR primary; Gemini argued against relative-only); a human/second-family judge audit (deferred, listed in publishability checklist).
+

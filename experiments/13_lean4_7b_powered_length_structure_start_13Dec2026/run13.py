@@ -32,7 +32,7 @@ def main():
         status("selection done")
     from huggingface_hub import snapshot_download
     snapshot_download(MODEL); status(f"model cached {MODEL}")
-    cells = [(m, s) for m in METHODS for s in SEEDS]
+    cells = [(m, s) for m in METHODS for s in SEEDS] + [("base", 42)]  # A1: untuned base eval
     pending = [c for c in cells if not os.path.exists(f"{OUT}/runs/{c[0]}_seed{c[1]}/generations.json")]
     tries = {c: 0 for c in cells}; running = {}
     status(f"cells pending {len(pending)}/{len(cells)}")
