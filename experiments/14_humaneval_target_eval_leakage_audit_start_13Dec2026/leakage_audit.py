@@ -61,6 +61,12 @@ def main():
             flags[f"A{n}"][i] = bool(gx & G[("A", n)]); flags[f"B{n}"][i] = bool(gx & G[("B", n)])
             if flags[f"B{n}"][i]:
                 hitB[n][i] = {j for j, bg in enumerate(Bg[n]) if gx & bg}
+    BP = {n: set().union(*[grams(p["prompt"], n) for p in B]) for n in (13,)}
+    BS = {n: set().union(*[grams(p["canonical_solution"], n) for p in B]) for n in (13,)}
+    flags["Bprompt13"] = np.array([bool(grams(x, 13) & BP[13]) for x in texts])
+    flags["Bsol13"] = np.array([bool(grams(x, 13) & BS[13]) for x in texts])
+    flags["all164_13"] = flags["A13"] | flags["B13"]
+    src = np.array([d["src"] for d in pool])
     print("[flags] " + str({k: int(v.sum()) for k, v in flags.items()}), flush=True)
     from transformers import AutoTokenizer
     tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-1.5B")
@@ -75,12 +81,17 @@ def main():
         sels["zipfit_" + k if not k.startswith("gzip0") else k] = s11.fill_budget(np.argsort(-v, kind="stable"), ntok, BUDGET)[0]
     for s in (42, 43, 44):
         sels[f"random_seed{s}"] = s11.fill_budget(np.random.default_rng(s).permutation(len(texts)), ntok, BUDGET)[0]
-    decon = ~(flags["A13"] | flags["B13"])  # Exp 11 pool: drop anything overlapping any of the 164 problems
+    decon = ~(flags["A13"] | flags["B13"])
+    for s_ in (42, 43, 44):
+        idd = np.where(decon)[0]
+        sels[f"random_decontaminated_seed{s_}"] = [int(idd[i]) for i in s11.fill_budget(np.random.default_rng(s_).permutation(len(idd)), ntok[idd], BUDGET)[0]]  # Exp 11 pool: drop anything overlapping any of the 164 problems
     idx_d = np.where(decon)[0]
     sd = s11.zipfit_scores([texts[i] for i in idx_d], tgt(A), "gzip", 6, False, False, WORKERS)
     sels["exp11_style_decontaminated_target_A82"] = [int(idx_d[i]) for i in s11.fill_budget(np.argsort(-sd, kind="stable"), ntok[idx_d], BUDGET)[0]]
     rep = {"pool_docs": len(texts), "pool_tokens": int(ntok.sum()), "budget": BUDGET,
-           "pool_rates": {k: float(v.mean()) for k, v in flags.items()}, "pool_counts": {k: int(v.sum()) for k, v in flags.items()}, "selections": {}}
+           "pool_rates": {k: float(v.mean()) for k, v in flags.items()}, "pool_counts": {k: int(v.sum()) for k, v in flags.items()}, "selections": {},
+           "pool_by_source": {sname: {"docs": int((src == sname).sum()), "B13_rate": float(flags["B13"][src == sname].mean()), "tok_median": float(np.median(ntok[src == sname]))} for sname in ("codeparrot", "alpaca")},
+           "scoring_note": "ZIP-FIT score = mean over targets of (1 - NCD(doc, single target)); targets are never concatenated, so no 32 KB DEFLATE window issue"}
     rnd = {}
     for k, ids in sels.items():
         ids = np.array(ids)
@@ -91,8 +102,16 @@ def main():
             r[f"frac_tokens_in_B_overlap_docs_{n}gram"] = float(ntok[ids][flags[f"B{n}"][ids]].sum() / ntok[ids].sum())
             cov = set().union(*[hitB[n][i] for i in ids]) if len(ids) else set()
             r[f"B_problems_touched_{n}gram"] = len(cov)
+        r["frac_docs_overlapping_all164_13gram"] = float(flags["all164_13"][ids].mean())
+        r["frac_docs_Bprompt13"] = float(flags["Bprompt13"][ids].mean()); r["frac_docs_Bsolution13"] = float(flags["Bsol13"][ids].mean())
+        r["count_docs_overlapping_B_13gram"] = int(flags["B13"][ids].sum())
+        r["by_source"] = {sname: {"frac_of_selection": float((src[ids] == sname).mean()),
+                                  "B13_rate_within_source": float(flags["B13"][ids][src[ids] == sname].mean()) if (src[ids] == sname).any() else None}
+                          for sname in ("codeparrot", "alpaca")}
         rep["selections"][k] = r
     base = {n: np.mean([rep["selections"][f"random_seed{s}"][f"frac_docs_overlapping_B_{n}gram"] for s in (42, 43, 44)]) for n in (13, 10)}
+    based = np.mean([rep["selections"][f"random_decontaminated_seed{s}"]["frac_docs_overlapping_B_10gram"] for s in (42, 43, 44)])
+    rep["selections"]["exp11_style_decontaminated_target_A82"]["amplification_vs_decontaminated_random_10gram"] = float(rep["selections"]["exp11_style_decontaminated_target_A82"]["frac_docs_overlapping_B_10gram"] / based)
     for k, r in rep["selections"].items():
         for n in (13, 10):
             r[f"amplification_vs_random_{n}gram"] = float(r[f"frac_docs_overlapping_B_{n}gram"] / base[n]) if base[n] > 0 else None
