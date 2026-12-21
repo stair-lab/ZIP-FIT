@@ -1,0 +1,204 @@
+{
+  "parity_exp13_exp15": {
+    "pool.jsonl": [
+      true,
+      "985ec9e915f122f1"
+    ],
+    "target_valid.jsonl": [
+      true,
+      "7f9af991c026498a"
+    ],
+    "eval_test.jsonl": [
+      true,
+      "284026407ec6356a"
+    ]
+  },
+  "pool_test_13g_total": 0,
+  "pool_test_exact_total": 0,
+  "arms": {
+    "zipfit_gzip_l6": {
+      "n_docs": 18498,
+      "doc_len_median": 104.0,
+      "doc_len_iqr": [
+        87.0,
+        127.0
+      ],
+      "tok_weighted_len_mean": 115.8,
+      "decile_fracs": [
+        0.3462,
+        0.2686,
+        0.1682,
+        0.1134,
+        0.0655,
+        0.0301,
+        0.0061,
+        0.0017,
+        0.0001,
+        0.0001
+      ],
+      "test_13gram_overlap_rate": 0.0,
+      "test_exact_nl_overlap_n": 0
+    },
+    "ncd_top_lenstrat": {
+      "n_docs": 10942,
+      "doc_len_median": 166.0,
+      "doc_len_iqr": [
+        123.0,
+        223.0
+      ],
+      "tok_weighted_len_mean": 224.6,
+      "decile_fracs": [
+        0.0993,
+        0.0997,
+        0.0951,
+        0.1,
+        0.1016,
+        0.1033,
+        0.0982,
+        0.0996,
+        0.102,
+        0.1011
+      ],
+      "test_13gram_overlap_rate": 0.0,
+      "test_exact_nl_overlap_n": 0
+    },
+    "ncd_ols_resid": {
+      "n_docs": 8597,
+      "doc_len_median": 215.0,
+      "doc_len_iqr": [
+        184.0,
+        259.0
+      ],
+      "tok_weighted_len_mean": 258.7,
+      "decile_fracs": [
+        0.0017,
+        0.004,
+        0.0111,
+        0.0283,
+        0.0698,
+        0.1452,
+        0.1867,
+        0.2168,
+        0.1919,
+        0.1446
+      ],
+      "test_13gram_overlap_rate": 0.0,
+      "test_exact_nl_overlap_n": 0
+    },
+    "zstd_dict_gain": {
+      "n_docs": 18748,
+      "doc_len_median": 100.0,
+      "doc_len_iqr": [
+        81.0,
+        125.0
+      ],
+      "tok_weighted_len_mean": 118.4,
+      "decile_fracs": [
+        0.4125,
+        0.2366,
+        0.1397,
+        0.0869,
+        0.0556,
+        0.0357,
+        0.019,
+        0.0094,
+        0.0041,
+        0.0004
+      ],
+      "test_13gram_overlap_rate": 0.0,
+      "test_exact_nl_overlap_n": 0
+    },
+    "zstd_dict_lenstrat": {
+      "n_docs": 10953,
+      "doc_len_median": 166.0,
+      "doc_len_iqr": [
+        123.0,
+        224.0
+      ],
+      "tok_weighted_len_mean": 223.9,
+      "decile_fracs": [
+        0.0999,
+        0.0997,
+        0.0951,
+        0.0999,
+        0.1015,
+        0.1032,
+        0.0981,
+        0.0994,
+        0.1018,
+        0.1013
+      ],
+      "test_13gram_overlap_rate": 0.0,
+      "test_exact_nl_overlap_n": 0
+    },
+    "embedding_knn": {
+      "n_docs": 11008,
+      "doc_len_median": 171.0,
+      "doc_len_iqr": [
+        130.0,
+        219.0
+      ],
+      "tok_weighted_len_mean": 210.5,
+      "decile_fracs": [
+        0.0666,
+        0.0914,
+        0.0966,
+        0.0967,
+        0.1106,
+        0.1285,
+        0.1167,
+        0.1157,
+        0.1076,
+        0.0697
+      ],
+      "test_13gram_overlap_rate": 0.0,
+      "test_exact_nl_overlap_n": 0
+    },
+    "length_matched_random_seed42": {
+      "n_docs": 18497,
+      "doc_len_median": 104.0,
+      "doc_len_iqr": [
+        87.0,
+        127.0
+      ],
+      "tok_weighted_len_mean": 116.0,
+      "decile_fracs": [
+        0.3462,
+        0.2686,
+        0.1682,
+        0.1134,
+        0.0655,
+        0.0301,
+        0.0061,
+        0.0017,
+        0.0001,
+        0.0001
+      ],
+      "test_13gram_overlap_rate": 0.0,
+      "test_exact_nl_overlap_n": 0
+    },
+    "random_seed42": {
+      "n_docs": 10873,
+      "doc_len_median": 167.0,
+      "doc_len_iqr": [
+        124.0,
+        225.0
+      ],
+      "tok_weighted_len_mean": 224.8,
+      "decile_fracs": [
+        0.099,
+        0.0974,
+        0.0909,
+        0.096,
+        0.1074,
+        0.1032,
+        0.1011,
+        0.1005,
+        0.1065,
+        0.098
+      ],
+      "test_13gram_overlap_rate": 0.0,
+      "test_exact_nl_overlap_n": 0
+    }
+  }
+}
