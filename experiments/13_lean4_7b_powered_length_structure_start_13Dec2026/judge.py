@@ -71,7 +71,7 @@ def main():
     print(f"[judge] items={len(items)} to_judge={len(need)}", flush=True)
     if need:
         from vllm import LLM, SamplingParams
-        llm = LLM(model=a.judge_model, dtype="bfloat16", tensor_parallel_size=a.tp, max_model_len=4096, gpu_memory_utilization=a.gpu_mem, seed=0)
+        llm = LLM(model=a.judge_model, dtype="bfloat16", tensor_parallel_size=a.tp, max_model_len=4096, max_num_seqs=256, gpu_memory_utilization=a.gpu_mem, seed=0)
         tok = llm.get_tokenizer()
         def prompt(pid, cand):
             msg = [{"role": "user", "content": TEMPLATE.format(nl=P[pid]["nl"].strip(), gold=gold[pid], cand=cand)}]
