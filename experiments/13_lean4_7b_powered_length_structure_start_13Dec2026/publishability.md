@@ -57,3 +57,21 @@
   - **arXiv & Stanford Digital Repository (SDR): GO NOW** with the preregistration deviation table (disclosing the `3.56%` unparsed judge rate and `< 1.5 pp` point estimate) and narrowed claims.
   - **TMLR: Plausible after targeted revision** — requires blinded adjudication of the 244 unparsed judge cases, adding Exp 15's dense `embedding_knn` & `zstd_dict` baselines (currently running on `skampere3`), and scoping claims honestly.
   - **DMLR: Weak** unless paired with a released data artifact and a second clean benchmark.
+
+---
+
+## Final Series Synthesis (Exp 11–15, Updated 2026-12-21 Post-Exp 15 Completion & 2-Account Post-QA)
+
+- **What Exp 11–15 collectively establish:**
+  - **Exp 11 & 12 (1.5B scale / Phase 1):** Uncovered the severe length confound in raw gzip-6 ZIP-FIT (`rho_len = -0.82`, OLS `R^2 = 0.726`) and showed that at 1.5B scale (`~2%` faithful@1 floor) ZIP-FIT was indistinguishable from length controls.
+  - **Exp 14 (HumanEval leakage audit):** Showed legacy HumanEval numbers carried a source-mix contamination confound (97% Alpaca; 4.9% vs 2.4% 13-gram overlap).
+  - **Exp 13 (7B Lean 4 ProofNet#, `3ed8318`):** On a clean, zero-contamination benchmark (`0/114,656` 13-gram overlap), roughly half of raw ZIP-FIT's `+2.54 pp` gain over random (`6.44%` vs `3.90%`) is explained by length (`+1.25 pp` random -> LMR) and roughly half (`+1.21` to `+1.29 pp`, Holm `p <= 0.0066`, `compile@1` `+2.95 pp`) remains after length matching; within length bins (KS = `0.005`), NCD separates top from bottom by `+3.84 pp` (`+12.49 pp` `compile@1`).
+  - **Exp 15 (7B Lean 4 ProofNet#, deconfounded compression vs Zstd dict vs BGE Embedding-kNN):**
+    - A 52 KB **`zstd --train` target dictionary** (`zstd_dict_gain`, `0.98 s` CPU) ranked #1 overall (`7.00%` `faithful@1`, `21.17%` `compile@1`), beating LMR by **`+1.85 pp`** (Holm `p < 0.0001`, 3/3 seeds, survives adversarial unparsed bounds `+1.47 pp` `[+0.53, +2.58]`).
+    - **Length-stratified Zstd dictionary (`zstd_dict_lenstrat`, KS = `0.012` vs random)** beat `random` by **`+1.92 pp`** `[+0.96, +3.15]` (Holm `p < 0.0001`, `compile@1` `+6.27 pp`, survives adversarial unparsed bounds `+1.40 pp` `[+0.41, +2.65]`) — proving genuine beyond-length target-compression signal.
+    - **Dense `embedding_knn` (`BAAI/bge-base-en-v1.5`, Gap c, `155.7 s` GPU)** beat `random` (`+1.74 pp`, Holm `p = 0.0072`) but was **no better than compression** (`-0.81 pp` vs `zipfit_gzip_l6`, Holm `p = 0.16`; **`-3.25 pp`** worse on deterministic `compile@1`, Holm `p = 0.0004`; `-1.37 pp` exploratory vs `zstd_dict_gain`).
+- **Final Venue Verdict (2-account Reviewer-2 consensus: `stanford-claude` + `vals-codex`, both GO WITH CAVEATS):**
+  - **arXiv & Stanford Digital Repository (SDR): GO NOW** with the honest length-confound + Zstd-dict + BGE-kNN narrative and explicit disclosure of the `3.56%` (Exp 13) / `3.87%` (Exp 15) unparsed judge gate breach.
+  - **TMLR: GO WITH CAVEATS / CONDITIONAL** — reachable once the 226–244 unparsed judge items are re-judged (higher token budget) and claims are strictly scoped to the verified Lean 4 7B evidence (optional: add a second model/domain for extra strength).
+  - **DMLR: Conditional on protocol/artifact framing** (frozen contamination-checked split, length-confound controls, and released selection code; weak as a pure method paper).
+  - **NeurIPS main track: No** (single model, single domain, `n = 186`).

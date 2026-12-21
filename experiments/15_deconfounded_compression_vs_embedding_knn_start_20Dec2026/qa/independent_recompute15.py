@@ -34,7 +34,7 @@ res = {"methods": {m: {"faithful@1": float(avg(m, 0).mean()), "compile@1": float
 rng = np.random.default_rng(54321)
 I = rng.integers(0, len(ids), (10000, len(ids)))
 pairs = [("embedding_knn", "zipfit_gzip_l6"), ("embedding_knn", "length_matched_random"), ("embedding_knn", "random"),
-         ("zstd_dict_gain", "zipfit_gzip_l6"), ("zstd_dict_lenstrat", "random"), ("ncd_ols_resid", "random"), ("ncd_ols_resid", "length_matched_random")]
+         ("zstd_dict_gain", "zipfit_gzip_l6"), ("zstd_dict_lenstrat", "random"), ("zstd_dict_gain", "length_matched_random"), ("zstd_dict_gain", "zstd_dict_lenstrat"), ("ncd_ols_resid", "random"), ("ncd_ols_resid", "length_matched_random")]
 for A, B in pairs:
     if A in per and B in per:
         for j, nm in ((0, "faithful@1"), (1, "compile@1")):

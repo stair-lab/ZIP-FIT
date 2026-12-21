@@ -25,6 +25,7 @@ CONTRASTS = [
     ("embedding_knn", "ncd_top_lenstrat"),
     ("zstd_dict_gain", "zipfit_gzip_l6"),
     ("zstd_dict_gain", "length_matched_random"),
+    ("zstd_dict_gain", "zstd_dict_lenstrat"),
     ("zstd_dict_lenstrat", "random"),
     ("zstd_dict_lenstrat", "length_matched_random"),
     ("zstd_dict_lenstrat", "ncd_top_lenstrat"),
@@ -145,6 +146,7 @@ def main():
         ("embedding_knn", "random"),
         ("zstd_dict_lenstrat", "random"),
         ("zstd_dict_gain", "length_matched_random"),
+    ("zstd_dict_gain", "zstd_dict_lenstrat"),
         ("zstd_dict_gain", "zstd_dict_lenstrat"),
     }
     for c in contrasts:
