@@ -6,7 +6,7 @@ exp15_out, exp13_out, dst = sys.argv[1], sys.argv[2], sys.argv[3]
 probs = [json.loads(l) for l in open(f"{exp15_out}/data/eval_test.jsonl")]
 H = {p["id"]: p["header"] for p in probs}; ids = [p["id"] for p in probs]
 ck = lambda h, s: hashlib.sha256((h + "\n\x00\n" + s).encode()).hexdigest()
-jk = lambda pid, s: hashlib.sha256((pid + "\n\x00\n" + s).encode()).hexdigest()
+jk = lambda pid, s: hashlib.sha256((pid + "\x00" + s).encode()).hexdigest()
 comp, jud = {}, {}
 for d in (exp13_out, exp15_out):
     if os.path.exists(f"{d}/lean/compile_cache.jsonl"):
