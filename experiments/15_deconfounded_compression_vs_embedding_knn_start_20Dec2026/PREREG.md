@@ -36,3 +36,15 @@ Experiments 11-13 established that raw ZIP-FIT (gzip-6 NCD) has a severe negativ
   - **H15a (Deconfounded compression)**: `zstd_dict_lenstrat` or `ncd_ols_resid` beats both `random` and `length_matched_random` under the superiority rule.
   - **H15b (Target dictionary vs gzip)**: `zstd_dict_gain` beats `zipfit_gzip_l6`, or `zstd_dict_lenstrat` beats `ncd_top_lenstrat`.
   - **H15c (Embedding-kNN - Gap c)**: `embedding_knn` beats `zipfit_gzip_l6`, `zstd_dict_gain`, `zstd_dict_lenstrat`, `ncd_ols_resid`, and `length_matched_random`.
+
+## 5. Pre-Results Amendment A1 (2026-12-20, from 2-Account Round-Robin Reviewer-2 Pre-QA)
+Both independent pre-results reviewers (`vals-codex` gpt-6.2-astra and `stanford-claude` Claude) returned **GO WITH CHANGES** before any GPU cell completed. Per their consensus, we freeze the following before viewing any downstream outcomes:
+- **Primary Holm-controlled family (5 contrasts only; all others explicitly labeled exploratory):**
+  1. `embedding_knn` vs `zipfit_gzip_l6` (Gap c: modern dense retrieval vs raw ZIP-FIT)
+  2. `embedding_knn` vs `random` (length-comparable: median 171 vs 167 tok, KS=0.039)
+  3. `zstd_dict_lenstrat` vs `random` (pure within-length Zstd dictionary gain: median 166 vs 167 tok, KS=0.012)
+  4. `zstd_dict_gain` vs `length_matched_random` (length-comparable short-doc regime: median 100 vs 104 tok)
+  5. `zstd_dict_gain` vs `zstd_dict_lenstrat` (within-scorer effect of removing Zstd's -0.713 length bias)
+- **Wording guardrails:** Reserve "length-stratified" strictly for `zstd_dict_lenstrat` and `ncd_top_lenstrat`. Describe `ncd_ols_resid` explicitly as pool-wide OLS-residualized whose heteroscedastic tail shifts the selected median to 215 tokens (deciles 6-10 carry 88.5% of selected docs). Treat BGE rank correlation (+0.349 -> +0.495) strictly as inter-scorer agreement, not independent proof of semantic validity. Note pretrained-model scale (110M-param BGE on GPU vs 52KB CPU dictionary) when comparing cost/accuracy.
+- **Contamination & parity audit (`pre_audit15.json`):** Confirmed 0/114,656 pool docs have exact NL or 13-gram overlap with the 186 ProofNet# test problems, and SHA-256 byte-for-byte parity with Exp 13 on `pool.jsonl`, `target_valid.jsonl`, and `eval_test.jsonl`.
+- **Reporting:** Report deterministic Lean `compile@1` alongside judge `faithful@1`, per-seed values (all 3 seeds), problem-level win/loss/tie counts out of 186, and both doc-weighted and token-weighted length distributions.

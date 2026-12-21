@@ -131,13 +131,29 @@ def main():
             common_seeds = sorted(set(runs[A]) & set(runs[B]))
             s_diffs = [float(np.mean([runs[A][s][t][met] - runs[B][s][t][met] for t in tids])) for s in common_seeds]
             c["seed_diffs"] = s_diffs
+            diff_vec = va - vb
+            c["prob_wins_A"] = int(np.sum(diff_vec > 1e-9))
+            c["prob_wins_B"] = int(np.sum(diff_vec < -1e-9))
+            c["prob_ties"] = int(np.sum(np.abs(diff_vec) <= 1e-9))
             c["seed_consistent_pos"] = bool(len(s_diffs) >= 3 and all(x > 0 for x in s_diffs))
             c["seed_consistent_neg"] = bool(len(s_diffs) >= 3 and all(x < 0 for x in s_diffs))
             c["floor_censored"] = bool(c["B_rate"] < FLOOR)
             c["futility"] = bool(c["ci90"][1] < DELTA and c["rel_upper95_1s"] < DELTA_REL and not c["floor_censored"])
             contrasts.append(c)
-    holm([c for c in contrasts if c["metric"] == "faithful@1"])
-    holm([c for c in contrasts if c["metric"] == "compile@1"])
+    PRIMARY_SET = {
+        ("embedding_knn", "zipfit_gzip_l6"),
+        ("embedding_knn", "random"),
+        ("zstd_dict_lenstrat", "random"),
+        ("zstd_dict_gain", "length_matched_random"),
+        ("zstd_dict_gain", "zstd_dict_lenstrat"),
+    }
+    for c in contrasts:
+        c["family"] = "primary" if (c["A"], c["B"]) in PRIMARY_SET else "exploratory"
+    for fam in ("primary", "exploratory"):
+        for met in ("faithful@1", "compile@1"):
+            sub = [c for c in contrasts if c["metric"] == met and c["family"] == fam]
+            if sub:
+                holm(sub)
 
     out_json = {"missing_judge": missing, "n_problems": len(tids), "methods": summary, "contrasts": contrasts}
     json.dump(out_json, open(f"{a.exp15_out}/aggregate15.json", "w"), indent=2)
