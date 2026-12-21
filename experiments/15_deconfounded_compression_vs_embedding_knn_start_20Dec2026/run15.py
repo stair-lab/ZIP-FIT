@@ -86,7 +86,7 @@ def main():
                     f"rc=$?; rm -rf {md}; exit $rc"
                 )
                 env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(g))
-                running[g] = (c, subprocess.Popen(["bash", "-c", cmd], cwd=CODE13, env=env))
+                running[g] = (c, subprocess.Popen(["bash", "--norc", "--noprofile", "-c", cmd], cwd=CODE13, env=env))
                 status(f"cell {c[0]} seed {c[1]} try {tries[c]} on gpu {g} (free {fm[g]} MiB) pid {running[g][1].pid}")
                 time.sleep(90)
                 break
