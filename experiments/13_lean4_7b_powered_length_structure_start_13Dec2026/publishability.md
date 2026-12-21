@@ -41,3 +41,19 @@
 - [ ] Optional strengtheners: embedding-kNN and D4 at matched budget on the Lean pool; a third domain.
 - [ ] Choose ONE of TMLR revision or DMLR; Brando approves the final PDF and clicks Submit himself.
 - [ ] SDR deposit form (license, abstract, files) — Brando's Stanford login.
+
+---
+
+## Final Update (2026-12-21, Post-Exp 13 Completion & 2-Account Reviewer-2 Post-QA)
+
+- **Exp 13 (`Qwen2.5-7B`, Lean 4 ProofNet#-test `n=186`, 3 seeds, `autoImplicit false`, `Qwen3.6-27B` judge — commit `3ed8318`):**
+  - Independent QA recompute (`qa/qa_recompute.json`) matched `aggregate13.py` to `1e-6` on all methods and contrasts.
+  - **Strict PREREG verdict:** Did not pass the strict preregistered bar due to (1) judge unparsed rate `244/6,853 = 3.56%` exceeding the `2.0%` gate (all other controls passed: Lean positive `177/186 = 95.2%`, Lean negative `0/5`, judge gold `98.4%`, mismatch `0.0%`, corrupt `0.79%`) and (2) point estimates `+1.29 pp` vs LMR and `+1.21 pp` vs `gzip_level0_control` falling slightly below the `+1.5 pp` minimum.
+  - **Narrowed scientific conclusion (vetted by `vals-codex` + `vals-claude`, both GO WITH CAVEATS):**
+    - `zipfit_gzip_l6` (`6.44%` faithful@1, `19.47%` compile@1) beat `length_matched_random` (`5.15%`, `16.52%`) by **+1.29 pp** `[+0.32, +2.37]` (Holm `p = 0.0066`, 3/3 seeds; compile@1 **+2.95 pp**, `p < 0.0001`) and `gzip_level0_control` (`5.23%`, `17.24%`) by **+1.21 pp** `[+0.44, +2.05]` (Holm `p = 0.0024`, 3/3 seeds; compile@1 **+2.23 pp**, `p < 0.0001`).
+    - Within tightly matched length bins (KS = 0.005), `ncd_top_lenstrat` (`5.13%` f@1, `18.25%` c@1) beat `ncd_bottom_lenstrat` (`1.29%`, `5.76%`) by **+3.84 pp** `[+1.84, +6.22]` (`p < 0.0001`, 3/3 seeds; compile@1 **+12.49 pp**) and `random` (`3.90%`, `12.66%`) by **+1.23 pp** `[+0.25, +2.41]` (`p = 0.0084`, 3/3 seeds; compile@1 **+5.59 pp**).
+    - Roughly half of ZIP-FIT's `+2.54 pp` gain over random (`6.44%` vs `3.90%`) is explained by length (`+1.25 pp` for random -> LMR) and roughly half (`+1.21` to `+1.29 pp`) remains after length matching.
+- **Updated Venue Verdict (2-account Reviewer-2 consensus):**
+  - **arXiv & Stanford Digital Repository (SDR): GO NOW** with the preregistration deviation table (disclosing the `3.56%` unparsed judge rate and `< 1.5 pp` point estimate) and narrowed claims.
+  - **TMLR: Plausible after targeted revision** — requires blinded adjudication of the 244 unparsed judge cases, adding Exp 15's dense `embedding_knn` & `zstd_dict` baselines (currently running on `skampere3`), and scoping claims honestly.
+  - **DMLR: Weak** unless paired with a released data artifact and a second clean benchmark.
